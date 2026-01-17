@@ -5,8 +5,8 @@ export const createOrder = (orderType: OrderType, tableNo?: string) =>
   api.post<Order>("/orders", { orderType, tableNo });
 
 export const addItemToOrder = (
-  orderId: number,
-  menuItemId: number,
+  orderId: string,
+  menuItemId: string,
   qty: number,
   notes?: string
 ) =>
@@ -21,3 +21,9 @@ export const updateOrderStatus = (orderId: number, status: string) =>
 
 export const getActiveOrders = () =>
   api.get<Order[]>("/orders?active=true");
+
+export const cancelOrderApi = (orderId: string, reason: string) =>
+  api.post(`/orders/${orderId}/cancel`, { reason });
+
+export const getOrderByTable = (tableNo: string) =>
+  api.get(`/orders/by-table/${tableNo}`);

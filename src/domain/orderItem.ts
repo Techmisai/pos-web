@@ -1,8 +1,7 @@
 export interface OrderItem {
-  id: number;
-  orderId: number;
-  menuItemId: number;
-  name: string;
+  id: string;
+  orderId: string;
+  menuItemId: string;
   qty: number;
   price: number;
   notes?: string;

@@ -1,10 +1,9 @@
 import { create } from "zustand";
-import { MenuItem, ItemCategory } from "@/domain";
-import { getMenuItems, getCategories } from "@/api";
+import { MenuItem } from "@/domain";
+import { getMenuItems } from "@/api";
 
 interface MenuState {
   items: MenuItem[];
-  categories: ItemCategory[];
   loading: boolean;
   loadMenu: () => Promise<void>;
 }
@@ -16,16 +15,22 @@ export const useMenuStore = create<MenuState>((set) => ({
 
   loadMenu: async () => {
     set({ loading: true });
+
     try {
-      const [itemsRes, catRes] = await Promise.all([
-        getMenuItems(),
-        getCategories(),
-      ]);
+      const itemsRes = await getMenuItems();
+      const items = Array.isArray(itemsRes.data)
+        ? itemsRes.data
+        : [];
+
       set({
-        items: itemsRes.data,
-        categories: catRes.data,
+        items,
       });
-    } finally {
+    }
+    catch (err) {
+      console.warn("Menu load failed", err);
+      set({ items: [] });
+    }
+    finally {
       set({ loading: false });
     }
   },

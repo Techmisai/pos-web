@@ -9,7 +9,7 @@ export type OrderStatus =
   | "CANCELLED";
 
 export interface Order {
-  id: number;
+  id: string;
   orderType: OrderType;
   status: OrderStatus;
   tableNo?: string;

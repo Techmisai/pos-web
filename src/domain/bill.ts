@@ -1,7 +1,7 @@
 export interface Bill {
-  id: number;
-  orderId: number;
+  id: string;
+  orderId: string;
   billNo: string;
-  totalAmount: number;
+  total: number;
   createdAt: string;
 }
