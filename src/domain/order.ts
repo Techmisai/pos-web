@@ -1,3 +1,5 @@
+import { OrderItem } from "./orderItem";
+
 export type OrderType = "DINE_IN" | "PARCEL" | "DELIVERY";
 
 export type OrderStatus =
@@ -14,5 +16,6 @@ export interface Order {
   status: OrderStatus;
   tableNo?: string;
   totalAmount: number;
+  items?: OrderItem[];
   createdAt: string;
 }

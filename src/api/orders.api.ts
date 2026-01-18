@@ -27,3 +27,6 @@ export const cancelOrderApi = (orderId: string, reason: string) =>
 
 export const getOrderByTable = (tableNo: string) =>
   api.get(`/orders/by-table/${tableNo}`);
+
+export const getTodayActiveOrders = () =>
+  api.get("/orders/today");

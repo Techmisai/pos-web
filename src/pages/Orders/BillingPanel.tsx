@@ -1,13 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import { useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
 
+type SplitPayment = {
+  mode: "CASH" | "UPI" | "CARD";
+  amount: number;
+};
+
 export function BillingPanel() {
-  const { order, items, reset: resetOrder } = useOrderStore();
+  const { order, items } = useOrderStore();
   const { bill, createBill, pay } = useBillingStore();
-  const { loadTables } = useTableStore();
-  const { selectedTable, setStatus } = useTableStore();
+  const { selectedTable, loadTables } = useTableStore();
+
+  const [payments, setPayments] = useState<SplitPayment[]>([
+    { mode: "CASH", amount: 0 },
+  ]);
 
   if (!order) {
     return (
@@ -23,23 +31,76 @@ export function BillingPanel() {
     0
   );
 
-  const handlePay = async (mode: "CASH" | "UPI" | "CARD") => {
-    if (!bill || !selectedTable) return;
+  const totalPaid = payments.reduce(
+    (s, p) => s + Number(p.amount || 0),
+    0
+  );
 
-    const ok = await pay(bill.total, mode);
-    if (ok) {
-      await setStatus(selectedTable.id, "CLEANING"); 
+  const remaining = bill ? bill.total - totalPaid : 0;
+  const isValid = remaining === 0;
+
+  const updatePayment = (
+    index: number,
+    key: keyof SplitPayment,
+    value: any
+  ) => {
+    setPayments((prev) =>
+      prev.map((p, i) =>
+        i === index ? { ...p, [key]: value } : p
+      )
+    );
+  };
+
+  const addPaymentRow = () => {
+    setPayments((p) => [...p, { mode: "UPI", amount: 0 }]);
+  };
+
+  const confirmPayment = async () => {
+    if (!bill) return;
+
+    if (remaining !== 0) {
+      alert(`Payment mismatch. Remaining ₹${remaining}`);
+      return;
     }
+
+    const ok = window.confirm(
+      `Confirm total payment of ₹${bill.total}?`
+    );
+    if (!ok) return;
+
+    for (const p of payments) {
+      if (p.amount > 0) {
+        await pay(p.amount, p.mode);
+      }
+    }
+
+    const { order } = useOrderStore.getState();
+    const { selectedTable } = useTableStore.getState();
+
+    if (order?.orderType === "DINE_IN" && selectedTable) {
+      await loadTables();
+      useTableStore.getState().reset();
+    }
+
+    useBillingStore.getState().reset();
+    useOrderStore.getState().reset();
   };
 
   return (
-    <div style={{ minHeight: 160 }}>
+    <div style={{ minHeight: 180 }}>
       <h3>Billing</h3>
 
       <div>Subtotal: ₹{subtotal}</div>
 
       {!bill && (
-        <button onClick={() => createBill(order.id)}>
+        <button
+          onClick={() => {
+            const ok = window.confirm(
+              "Generate bill for this order?"
+            );
+            if (ok) createBill(order.id);
+          }}
+        >
           Generate Bill
         </button>
       )}
@@ -48,18 +109,55 @@ export function BillingPanel() {
         <>
           <div>Total: ₹{bill.total}</div>
 
-          <button onClick={() => handlePay("CASH")}>Cash</button>
-          <button onClick={() => handlePay("UPI")}>UPI</button>
-          <button onClick={() => handlePay("CARD")}>Card</button>
+          <hr />
+
+          {payments.map((p, i) => (
+            <div
+              key={i}
+              style={{ display: "flex", gap: 8, marginBottom: 6 }}
+            >
+              <select
+                value={p.mode}
+                onChange={(e) =>
+                  updatePayment(i, "mode", e.target.value)
+                }
+              >
+                <option value="CASH">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="CARD">Card</option>
+              </select>
+
+              <input
+                type="number"
+                placeholder="Amount"
+                value={p.amount}
+                onChange={(e) =>
+                  updatePayment(i, "amount", Number(e.target.value))
+                }
+              />
+            </div>
+          ))}
+
+          <button onClick={addPaymentRow}>
+            + Add Payment
+          </button>
+
+          <div style={{ marginTop: 8 }}>
+            Remaining: ₹{remaining}
+          </div>
 
           <button
-            onClick={async () => {
-              if (!selectedTable) return;
-              await setStatus(selectedTable.id, "CLEANING");
-              await loadTables();
+            disabled={!isValid}
+            onClick={confirmPayment}
+            style={{
+              marginTop: 10,
+              background: isValid ? "#2e7d32" : "#888",
+              color: "#fff",
+              padding: "8px 12px",
+              cursor: isValid ? "pointer" : "not-allowed",
             }}
           >
-            Complete Order
+            Confirm Payment
           </button>
         </>
       )}

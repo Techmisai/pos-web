@@ -1,13 +1,12 @@
 import { create } from "zustand";
-import { generateBill, addPayment } from "@/api/billing.api";
+import { generateBill, addPayment, cancelBillApi } from "@/api/billing.api";
 import { Bill } from "@/domain";
-import { cancelBillApi } from "@/api/billing.api";
 
 interface BillingState {
   bill: Bill | null;
   loading: boolean;
   createBill: (orderId: string) => Promise<void>;
-  pay: (amount: number, mode: "CASH" | "UPI" | "CARD") => Promise<boolean>;
+  pay: (amount: number, mode: "CASH" | "UPI" | "CARD") => Promise<void>;
   cancelBill: (reason: string) => Promise<void>;
   loadBill: (bill: Bill | null) => void;
   reset: () => void;
@@ -34,10 +33,9 @@ export const useBillingStore = create<BillingState>((set, get) => ({
 
   pay: async (amount, mode) => {
     const { bill } = get();
-    if (!bill) return false;
+    if (!bill) return;
 
     await addPayment(bill.id, amount, mode);
-    return true;
   },
 
   cancelBill: async (reason) => {
@@ -49,6 +47,5 @@ export const useBillingStore = create<BillingState>((set, get) => ({
   },
 
   loadBill: (bill) => set({ bill }),
-
   reset: () => set({ bill: null }),
 }));

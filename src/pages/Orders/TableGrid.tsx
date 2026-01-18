@@ -26,7 +26,11 @@ export function TableGrid() {
 
     const res = await getOrderByTable(t.name);
 
-    if (res.data && res.data.id) {
+    if (
+      res.data &&
+      res.data.id &&
+      !["COMPLETED", "CANCELLED"].includes(res.data.status)
+    ) {
       loadOrder(res.data, res.data.items ?? []);
       const billRes = await getBillByOrder(res.data.id);
       loadBill(billRes.data ?? null);

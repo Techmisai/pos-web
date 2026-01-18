@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { Order, OrderItem, OrderType } from "@/domain";
-import { createOrder, addItemToOrder } from "@/api";
+import { createOrder, addItemToOrder, getTodayActiveOrders } from "@/api";
 import { cancelOrderApi } from "@/api";
 import { useTableStore } from "./table.store";
 import { useMenuStore } from "./menu.store";
@@ -8,20 +8,25 @@ import { useMenuStore } from "./menu.store";
 interface OrderState {
   order: Order | null;
   items: OrderItem[];
-  createNewOrder: (type: OrderType, tableNo?: string) => Promise<void>;
+  activeOrders: Order[];
+  createNewOrder: (type: OrderType, tableNo?: string) => Promise<Order>;
+
   addItem: (menuItemId: string, qty: number) => Promise<void>;
   cancelOrder: (reason: string) => Promise<void>;
   loadOrder: (order: Order, items: OrderItem[]) => Promise<void>;
+  loadActiveOrders: () => Promise<void>;
   reset: () => void;
 }
 
 export const useOrderStore = create<OrderState>((set, get) => ({
   order: null,
   items: [],
+  activeOrders: [],
 
   createNewOrder: async (type, tableNo) => {
     const res = await createOrder(type, tableNo);
     set({ order: res.data, items: [] });
+    return res.data;
   },
 
   addItem: async (menuItemId, qty) => {
@@ -82,6 +87,11 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
   loadOrder: async (order: Order, items: OrderItem[]) => {
     set({ order, items });
+  },
+
+  loadActiveOrders: async () => {
+    const res = await getTodayActiveOrders();
+    set({ activeOrders: res.data ?? [] });
   },
 
   reset: () => set({ order: null, items: [] }),

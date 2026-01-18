@@ -1,12 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useMenuStore, useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
 import { BillingPanel } from "./BillingPanel";
 
 export function OrderPanel() {
-  const { order, items: orderItems, cancelOrder, reset: resetOrder } =
-    useOrderStore();
+  const {
+    order,
+    items: orderItems,
+    activeOrders,
+    loadActiveOrders,
+    cancelOrder,
+    reset: resetOrder,
+  } = useOrderStore();
 
   const { items: menuItems } = useMenuStore();
 
@@ -23,6 +29,18 @@ export function OrderPanel() {
     reset: resetTable,
   } = useTableStore();
 
+  const formatTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  useEffect(() => {
+    if (!selectedTable && !order) {
+      loadActiveOrders();
+    }
+  }, [selectedTable, order]);
+
   return (
     <div
       style={{
@@ -34,63 +52,95 @@ export function OrderPanel() {
       }}
     >
       <div style={{ flex: 1, overflowY: "auto" }}>
-        <h3>Current Order</h3>
+        {/* ───────── NO TABLE SELECTED → SHOW ACTIVE ORDERS ───────── */}
+        {!selectedTable && !order && (
+          <>
+            <h3>Recent Orders (Today)</h3>
 
-        {!order && <p>No active order</p>}
+            {activeOrders.length === 0 && (
+              <p>No recent orders</p>
+            )}
 
-        {orderItems.map((i) => {
-          const menuItem = menuItems.find(
-            (m) => m.id === i.menuItemId
-          );
+            {activeOrders.map((o) => (
+              <div
+                key={o.id}
+                style={{
+                  padding: 10,
+                  borderBottom: "1px solid #333",
+                }}
+              >
+                <strong>
+                  {o.orderType}
+                  {o.tableNo && ` — Table ${o.tableNo}`}
+                </strong>
+                <br />
+                <small>
+                  {formatTime(o.createdAt)} · {o.status}
+                </small>
+              </div>
+            ))}
+          </>
+        )}
 
-          return (
-            <div key={i.id}>
-              {menuItem?.name ?? "Item"} × {i.qty}
-            </div>
-          );
-        })}
+        {/* ───────── TABLE SELECTED → SHOW CURRENT ORDER ───────── */}
+        {order && (
+          <>
+            <h3>Current Order</h3>
 
-        {order && selectedTable && (
-          <button
-            onClick={async () => {
-              const reason = prompt(
-                bill
-                  ? "Cancel bill reason?"
-                  : "Cancel order reason?"
+            {orderItems.map((i) => {
+              const menuItem = menuItems.find(
+                (m) => m.id === i.menuItemId
               );
-              if (!reason) return;
 
-              if (bill) {
-                await cancelBill(reason);
-                await setStatus(selectedTable.id, "CLEANING");
-              }
-              else {
-                await cancelOrder(reason);
-                await setStatus(selectedTable.id, "FREE");
-              }
+              return (
+                <div key={i.id}>
+                  {menuItem?.name ?? "Item"} × {i.qty}
+                </div>
+              );
+            })}
 
-              await loadTables();
-              resetOrder();
-              resetBilling();
-              resetTable();
-            }}
-            style={{ marginTop: 12 }}
-          >
-            {bill ? "Cancel Bill" : "Cancel Order"}
-          </button>
+            <button
+              onClick={async () => {
+                const reason = prompt(
+                  bill
+                    ? "Cancel bill reason?"
+                    : "Cancel order reason?"
+                );
+                if (!reason) return;
+
+                if (bill) {
+                  await cancelBill(reason);
+                  resetBilling();
+                }
+                else {
+                  await cancelOrder(reason);
+                  resetOrder();
+                  resetBilling();
+                  resetTable();
+                }
+
+                await loadTables();
+              }}
+              style={{ marginTop: 12 }}
+            >
+              {bill ? "Cancel Bill" : "Cancel Order"}
+            </button>
+          </>
         )}
       </div>
 
-      {/* ───── BILLING PANEL ───── */}
-      <div
-        style={{
-          borderTop: "1px solid #666",
-          paddingTop: 12,
-          marginTop: 12,
-        }}
-      >
-        <BillingPanel />
-      </div>
+      {/* ───────── BILLING PANEL (ONLY RELEVANT INSIDE TABLE) ───────── */}
+      {order && (
+        <div
+          style={{
+            borderTop: "1px solid #666",
+            paddingTop: 12,
+            marginTop: 12,
+          }}
+        >
+          <BillingPanel />
+        </div>
+      )}
     </div>
   );
 }
