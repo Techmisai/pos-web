@@ -16,6 +16,14 @@ export const addItemToOrder = (
     notes,
   });
 
+export const updateOrderItemQty = (
+  orderItemId: string,
+  delta: 1 | -1
+) =>
+  api.patch(`/orders/items/${orderItemId}/qty`, {
+    delta,
+  });
+
 export const updateOrderStatus = (orderId: number, status: string) =>
   api.post(`/orders/${orderId}/status`, { status });
 

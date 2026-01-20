@@ -1,17 +1,16 @@
 import { create } from "zustand";
 import { Order, OrderItem, OrderType } from "@/domain";
-import { createOrder, addItemToOrder, getTodayActiveOrders } from "@/api";
+import { createOrder, addItemToOrder, getTodayActiveOrders, updateOrderItemQty } from "@/api";
 import { cancelOrderApi } from "@/api";
 import { useTableStore } from "./table.store";
-import { useMenuStore } from "./menu.store";
 
 interface OrderState {
   order: Order | null;
   items: OrderItem[];
   activeOrders: Order[];
   createNewOrder: (type: OrderType, tableNo?: string) => Promise<Order>;
-
   addItem: (menuItemId: string, qty: number) => Promise<void>;
+  updateItemQty: (orderItemId: string, delta: 1 | -1) => Promise<void>;
   cancelOrder: (reason: string) => Promise<void>;
   loadOrder: (order: Order, items: OrderItem[]) => Promise<void>;
   loadActiveOrders: () => Promise<void>;
@@ -30,51 +29,74 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   },
 
   addItem: async (menuItemId, qty) => {
-    const { order } = get();
+    const { order, items } = get();
     if (!order) return;
 
-    await addItemToOrder(order.id, menuItemId, qty);
+    const isFirstItem = items.length === 0;
 
-    let markOccupied = false;
+    const res = await addItemToOrder(
+      order.id,
+      menuItemId,
+      qty
+    );
+
+    const backendItem = res.data;
 
     set((state) => {
       const existing = state.items.find(
-        (i) => i.menuItemId === menuItemId
+        (i) => i.id === backendItem.id
       );
 
-      const menuItem = useMenuStore.getState().items.find(m => m.id === menuItemId);
-
-      if (!existing) {
-        markOccupied = state.items.length === 0;
+      if (existing) {
         return {
-          items: [
-            ...state.items,
-            {
-              id: crypto.randomUUID(),
-              orderId: order.id,
-              menuItemId,
-              qty: 1,
-              price: menuItem?.price ?? 0,
-            },
-          ],
+          items: state.items.map((i) =>
+            i.id === backendItem.id
+              ? { ...i, qty: backendItem.qty }
+              : i
+          ),
+        };
+      }
+
+      return {
+        items: [...state.items, backendItem],
+      };
+    });
+
+    if (isFirstItem) {
+      const { selectedTable, setStatus } =
+        useTableStore.getState();
+
+      if (selectedTable) {
+        await setStatus(selectedTable.id, "OCCUPIED");
+      }
+    }
+  },
+
+  updateItemQty: async (orderItemId: string, delta: 1 | -1) => {
+    await updateOrderItemQty(orderItemId, delta);
+
+    set((state) => {
+      const existing = state.items.find(
+        (i) => i.id === orderItemId
+      );
+      if (!existing) return state;
+
+      const newQty = existing.qty + delta;
+
+      if (newQty <= 0) {
+        return {
+          items: state.items.filter((i) => i.id !== orderItemId),
         };
       }
 
       return {
         items: state.items.map((i) =>
-          i.menuItemId === menuItemId
-            ? { ...i, qty: i.qty + 1 }
+          i.id === orderItemId
+            ? { ...i, qty: newQty }
             : i
         ),
       };
     });
-
-    if (markOccupied) {
-      const { selectedTable, setStatus } = useTableStore.getState();
-      if (selectedTable) {
-        await setStatus(selectedTable.id, "OCCUPIED");
-      }
-    }
   },
 
   cancelOrder: async (reason: string) => {

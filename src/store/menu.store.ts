@@ -10,7 +10,6 @@ interface MenuState {
 
 export const useMenuStore = create<MenuState>((set) => ({
   items: [],
-  categories: [],
   loading: false,
 
   loadMenu: async () => {

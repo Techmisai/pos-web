@@ -1,0 +1,76 @@
+import React from "react";
+
+export function AppLayout({
+  sidebar,
+  header,
+  children,
+}: {
+  sidebar: React.ReactNode;
+  header: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        height: "100vh",
+        background: "#121212",
+        color: "#fff",
+      }}
+    >
+      {/* ───── LEFT SIDEBAR ───── */}
+      <aside
+        style={{
+          width: 220,
+          background: "#1a1a1a",
+          borderRight: "1px solid #333",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {sidebar}
+      </aside>
+
+      {/* ───── RIGHT CONTENT AREA ───── */}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          minWidth: 0,
+        }}
+      >
+        {/* ───── TOP HEADER ───── */}
+        <header
+          style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 100,
+            height: 50,
+            background: "#242424",
+            borderBottom: "1px solid #333",
+            display: "flex",
+            alignItems: "center",
+            padding: "0 12px",
+          }}
+        >
+          {header}
+        </header>
+
+        {/* ───── PAGE CONTENT ───── */}
+        <main
+          style={{
+            flex: 1,
+            display: "flex",
+            overflow: "auto",
+            padding: 2,
+            width: "100%",
+            alignSelf: "stretch",
+          }}
+        >
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

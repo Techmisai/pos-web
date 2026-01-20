@@ -1,7 +1,7 @@
 export type TableStatus =
   | "FREE"
   | "OCCUPIED"
-  | "CLEANING"
+  | "BILLING"
   | "MAINTENANCE";
 
 export interface Table {

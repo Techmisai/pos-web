@@ -6,5 +6,5 @@ export const getTables = () =>
 
 export const updateTableStatus = (
   tableId: string,
-  status: "FREE" | "OCCUPIED" | "CLEANING" | "MAINTENANCE"
+  status: "FREE" | "OCCUPIED" | "BILLING" | "MAINTENANCE"
 ) => api.patch(`/tables/${tableId}/status`, { status });

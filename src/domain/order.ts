@@ -17,5 +17,6 @@ export interface Order {
   tableNo?: string;
   totalAmount: number;
   items?: OrderItem[];
+  sequence?: number,
   createdAt: string;
 }

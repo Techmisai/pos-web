@@ -15,6 +15,7 @@ export function OrderPanel() {
   } = useOrderStore();
 
   const { items: menuItems } = useMenuStore();
+  const { updateItemQty } = useOrderStore();
 
   const {
     bill,
@@ -35,6 +36,8 @@ export function OrderPanel() {
     minute: "2-digit",
   });
 
+  const isLocked = !!bill || order.status === "COMPLETED" || order.status === "CANCELLED";
+
   useEffect(() => {
     if (!selectedTable && !order) {
       loadActiveOrders();
@@ -53,7 +56,7 @@ export function OrderPanel() {
     >
       <div style={{ flex: 1, overflowY: "auto" }}>
         {/* ───────── NO TABLE SELECTED → SHOW ACTIVE ORDERS ───────── */}
-        {!selectedTable && !order && (
+        {/* {!selectedTable && !order && (
           <>
             <h3>Recent Orders (Today)</h3>
 
@@ -80,25 +83,50 @@ export function OrderPanel() {
               </div>
             ))}
           </>
-        )}
+        )} */}
 
         {/* ───────── TABLE SELECTED → SHOW CURRENT ORDER ───────── */}
         {order && (
           <>
             <h3>Current Order</h3>
-
             {orderItems.map((i) => {
               const menuItem = menuItems.find(
                 (m) => m.id === i.menuItemId
               );
-
               return (
-                <div key={i.id}>
-                  {menuItem?.name ?? "Item"} × {i.qty}
+                <div
+                  key={i.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginBottom: 6,
+                  }}
+                >
+                  <button
+                    disabled={isLocked}
+                    onClick={() => updateItemQty(i.id, -1)}
+                    style={{ width: 28 }}
+                  >
+                    −
+                  </button>
+
+                  <div style={{ flex: 1 }}>
+                    {menuItem?.name ?? "Item"}
+                  </div>
+
+                  <strong>× {i.qty}</strong>
+
+                  <button
+                    disabled={isLocked}
+                    onClick={() => updateItemQty(i.id, +1)}
+                    style={{ width: 28 }}
+                  >
+                    +
+                  </button>
                 </div>
               );
             })}
-
             <button
               onClick={async () => {
                 const reason = prompt(
