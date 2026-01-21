@@ -16,6 +16,7 @@ export function AppLayout({
         height: "100vh",
         background: "#121212",
         color: "#fff",
+        overflow: "hidden",
       }}
     >
       {/* ───── LEFT SIDEBAR ───── */}
@@ -26,6 +27,7 @@ export function AppLayout({
           borderRight: "1px solid #333",
           display: "flex",
           flexDirection: "column",
+          flexShrink: 0,
         }}
       >
         {sidebar}
@@ -52,6 +54,7 @@ export function AppLayout({
             display: "flex",
             alignItems: "center",
             padding: "0 12px",
+            flexShrink: 0,
           }}
         >
           {header}
@@ -62,13 +65,22 @@ export function AppLayout({
           style={{
             flex: 1,
             display: "flex",
-            overflow: "auto",
             padding: 2,
             width: "100%",
             alignSelf: "stretch",
+            minHeight: 0, // 🔑 REQUIRED
           }}
         >
-          {children}
+          {/* ✅ ONLY SCROLLING CONTAINER */}
+          <div
+            style={{
+              flex: 1,
+              overflow: "auto",
+              minHeight: 0,
+            }}
+          >
+            {children}
+          </div>
         </main>
       </div>
     </div>

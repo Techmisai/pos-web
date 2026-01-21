@@ -1,45 +1,94 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useMenuStore, useOrderStore } from "@/store";
 
+const PAGE_SIZE = 12;
+
 export function MenuPanel() {
-  const { items, loadMenu } = useMenuStore();
+  const { items, loadMenus } = useMenuStore();
   const { addItem, order } = useOrderStore();
 
+  const [page, setPage] = useState(1);
+
   useEffect(() => {
-    loadMenu().catch(() => {
+    loadMenus().catch(() => {
       console.warn("Menu load failed – offline mode");
     });
   }, []);
 
   const handleAdd = async (id: string) => {
     if (!order) {
-      console.warn("No active order. Select table first.");
+      alert("Please select a table first");
       return;
     }
 
     try {
       await addItem(id, 1);
-    }
-    catch {
+    } catch {
       alert("Order action failed");
     }
   };
 
+  /* ───────── Pagination logic ───────── */
+  const totalPages = Math.ceil(items.length / PAGE_SIZE);
+
+  const startIndex = (page - 1) * PAGE_SIZE;
+  const paginatedItems = items.slice(
+    startIndex,
+    startIndex + PAGE_SIZE
+  );
+
   return (
-    <div style={{ flex: 2, padding: 16 }}>
-      <h3>Menu</h3>
+    <div className="menu-container">
+      <div className="menu-header">
+        <h3 className="menu-title">Menu</h3>
+        <span className="menu-count">
+          {items.length} Items
+        </span>
+      </div>
 
-      {items.length === 0 && <p>No menu loaded</p>}
+      {items.length === 0 && (
+        <div className="menu-empty">No menu loaded</div>
+      )}
 
-      {items.map((i) => (
-        <button
-          key={i.id}
-          disabled={!i.isEnabled}
-          onClick={() => handleAdd(i.id)}
-        >
-          {i.name} – ₹{i.price}
-        </button>
-      ))}
+      {/* ───────── MENU GRID ───────── */}
+      <div className="menu-grid">
+        {paginatedItems.map((i) => (
+          <button
+            key={i.id}
+            disabled={!i.isEnabled}
+            className={`menu-card ${
+              i.isEnabled ? "enabled" : "disabled"
+            }`}
+            onClick={() => handleAdd(i.id)}
+          >
+            <div className="menu-name">{i.name}</div>
+            <div className="menu-price">₹{i.price}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* ───────── PAGINATION ───────── */}
+      {totalPages > 1 && (
+        <div className="menu-pagination">
+          <button
+            disabled={page === 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            ◀ Prev
+          </button>
+
+          <span className="menu-page-info">
+            Page {page} / {totalPages}
+          </span>
+
+          <button
+            disabled={page === totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next ▶
+          </button>
+        </div>
+      )}
     </div>
   );
 }

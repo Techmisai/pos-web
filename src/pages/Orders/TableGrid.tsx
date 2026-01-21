@@ -223,7 +223,7 @@ export function TableGrid() {
           >
             {pagedRecentOrders.length === 0 && (
               <p style={{ opacity: 0.6 }}>
-                No recent orders
+                No completed / cancelled orders
               </p>
             )}
 

@@ -9,27 +9,40 @@ type SplitPayment = {
 };
 
 export function BillingPanel() {
-  const { order, items } = useOrderStore();
+  const { order, items, openOrderDialog } = useOrderStore();
   const { bill, createBill, pay } = useBillingStore();
-  const { selectedTable, loadTables } = useTableStore();
+  const { loadTables } = useTableStore();
 
   const [payments, setPayments] = useState<SplitPayment[]>([
     { mode: "CASH", amount: 0 },
   ]);
 
+  const PAYMENT_MODES: SplitPayment["mode"][] = [
+    "CASH",
+    "UPI",
+    "CARD",
+  ];
+
+  const usedModes = payments.map((p) => p.mode);
+
+  const remainingModes = PAYMENT_MODES.filter(
+    (m) => !usedModes.includes(m)
+  );
+
+  const canAddPayment = payments.length < 3 && remainingModes.length > 0;
+
+  /* ───── NO ORDER ───── */
   if (!order) {
     return (
-      <div style={{ minHeight: 120, opacity: 0.5 }}>
-        <h3>Billing</h3>
+      <div className="billing-panel billing-empty">
+        <h3 className="billing-title">Billing</h3>
         <p>No order yet</p>
       </div>
     );
   }
 
-  const subtotal = items.reduce(
-    (s, i) => s + i.qty * i.price,
-    0
-  );
+  /* ───── CALCULATIONS ───── */
+  const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
 
   const totalPaid = payments.reduce(
     (s, p) => s + Number(p.amount || 0),
@@ -39,6 +52,7 @@ export function BillingPanel() {
   const remaining = bill ? bill.total - totalPaid : 0;
   const isValid = remaining === 0;
 
+  /* ───── HELPERS ───── */
   const updatePayment = (
     index: number,
     key: keyof SplitPayment,
@@ -52,7 +66,9 @@ export function BillingPanel() {
   };
 
   const addPaymentRow = () => {
-    setPayments((p) => [...p, { mode: "UPI", amount: 0 }]);
+    if (!canAddPayment) return;
+    const nextMode = remainingModes[0];
+    setPayments((p) => [...p, { mode: nextMode, amount: 0 }]);
   };
 
   const confirmPayment = async () => {
@@ -86,81 +102,138 @@ export function BillingPanel() {
     useOrderStore.getState().reset();
   };
 
+  /* ───── RENDER ───── */
   return (
-    <div style={{ minHeight: 180 }}>
-      <h3>Billing</h3>
-
-      <div>Subtotal: ₹{subtotal}</div>
-
-      {!bill && (
-        <button
-          onClick={() => {
-            const ok = window.confirm(
-              "Generate bill for this order?"
-            );
-            if (ok) createBill(order.id);
-          }}
-        >
-          Generate Bill
-        </button>
-      )}
-
-      {bill && (
-        <>
-          <div>Total: ₹{bill.total}</div>
-
-          <hr />
-
-          {payments.map((p, i) => (
-            <div
-              key={i}
-              style={{ display: "flex", gap: 8, marginBottom: 6 }}
-            >
-              <select
-                value={p.mode}
-                onChange={(e) =>
-                  updatePayment(i, "mode", e.target.value)
-                }
-              >
-                <option value="CASH">Cash</option>
-                <option value="UPI">UPI</option>
-                <option value="CARD">Card</option>
-              </select>
-
-              <input
-                type="number"
-                placeholder="Amount"
-                value={p.amount}
-                onChange={(e) =>
-                  updatePayment(i, "amount", Number(e.target.value))
-                }
-              />
-            </div>
-          ))}
-
-          <button onClick={addPaymentRow}>
-            + Add Payment
-          </button>
-
-          <div style={{ marginTop: 8 }}>
-            Remaining: ₹{remaining}
-          </div>
-
+    <div className="billing-panel">
+      {/* ───── BODY ───── */}
+      <div className="billing-body">
+        {!bill && (
           <button
-            disabled={!isValid}
-            onClick={confirmPayment}
-            style={{
-              marginTop: 10,
-              background: isValid ? "#2e7d32" : "#888",
-              color: "#fff",
-              padding: "8px 12px",
-              cursor: isValid ? "pointer" : "not-allowed",
+            className="billing-primary-btn"
+            onClick={() => {
+              const ok = window.confirm(
+                "Generate bill for this order?"
+              );
+              if (ok) createBill(order.id);
             }}
           >
-            Confirm Payment
+            Generate Bill
           </button>
-        </>
-      )}
+        )}
+
+        {bill && (
+          <>
+            {/* PAYMENTS */}
+            <div className="billing-payments">
+              {payments.map((p, i) => (
+                <div key={i} className="billing-payment-card">
+                  <select
+                    value={p.mode}
+                    onChange={(e) =>
+                      updatePayment(i, "mode", e.target.value)
+                    }
+                  >
+                    {PAYMENT_MODES.map((mode) => (
+                      <option
+                        key={mode}
+                        value={mode}
+                        disabled={
+                          usedModes.includes(mode) && mode !== p.mode
+                        }
+                      >
+                        {mode === "CASH"
+                          ? "Cash"
+                          : mode === "UPI"
+                          ? "UPI"
+                          : "Card"}
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="number"
+                    placeholder="Amount"
+                    value={p.amount}
+                    onChange={(e) =>
+                      updatePayment(
+                        i,
+                        "amount",
+                        Number(e.target.value)
+                      )
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* ACTIONS */}
+            <div className="billing-actions-row">
+              <button
+                className="billing-secondary-btn"
+                onClick={openOrderDialog}
+              >
+                👁 View Current Order
+              </button>
+
+              <button
+                className="billing-secondary-btn"
+                onClick={addPaymentRow}
+                disabled={!canAddPayment}
+              >
+                + Add Payment
+              </button>
+            </div>
+
+            {/* REMAINING */}
+            <div className="billing-remaining">
+              <span>Remaining</span>
+              <span
+                className={
+                  remaining === 0
+                    ? "billing-ok"
+                    : "billing-warn"
+                }
+              >
+                ₹{remaining}
+              </span>
+            </div>
+
+            {/* CONFIRM */}
+            <button
+              disabled={!isValid}
+              onClick={confirmPayment}
+              className={`billing-confirm-btn ${
+                isValid ? "active" : "disabled"
+              }`}
+            >
+              Confirm Payment
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* ───── FOOTER ───── */}
+      <div className="billing-footer">
+        <h3 className="billing-title">Billing :</h3>
+
+        <div className="billing-summary">
+          <div className="billing-row">
+            <span>Subtotal</span>
+            <span className="billing-total-amount">
+              ₹{subtotal}
+            </span>
+          </div>
+
+          {bill && (
+            <div className="billing-row billing-total">
+              <span>Total</span>
+              <span className="billing-total-amount">
+                ₹{bill.total}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

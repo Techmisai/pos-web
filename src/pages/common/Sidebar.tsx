@@ -1,6 +1,13 @@
 import React from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export function Sidebar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const isActive = (path: string) =>
+    location.pathname.startsWith(path);
+
   return (
     <>
       <div
@@ -13,20 +20,69 @@ export function Sidebar() {
         POS
       </div>
 
-      <button style={btnStyle}>Orders</button>
-      <button style={btnStyle}>Billing</button>
-      <button style={btnStyle}>Kitchen</button>
-      <button style={btnStyle}>Reports</button>
-      <button style={btnStyle}>Settings</button>
+      <SidebarBtn
+        label="Orders"
+        active={isActive("/orders")}
+        onClick={() => navigate("/orders")}
+      />
+      <SidebarBtn
+        label="Tables"
+        active={isActive("/tables")}
+        onClick={() => navigate("/tables")}
+      />
+      <SidebarBtn
+        label="Menus"
+        active={isActive("/menus")}
+        onClick={() => navigate("/menus")}
+      />
+      <SidebarBtn
+        label="Sessions"
+        active={isActive("/sessions")}
+        onClick={() => navigate("/sessions")}
+      />
+      <SidebarBtn
+        label="Kitchen"
+        active={isActive("/kitchen")}
+        onClick={() => navigate("/kitchen")}
+      />
+      <SidebarBtn
+        label="Reports"
+        active={isActive("/reports")}
+        onClick={() => navigate("/reports")}
+      />
+      <SidebarBtn
+        label="Settings"
+        active={isActive("/settings")}
+        onClick={() => navigate("/settings")}
+      />
     </>
   );
 }
 
-const btnStyle: React.CSSProperties = {
-  padding: "10px 12px",
-  background: "transparent",
-  border: "none",
-  color: "#ddd",
-  textAlign: "left",
-  cursor: "pointer",
-};
+function SidebarBtn({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        padding: "10px 12px",
+        background: active ? "#2e7d32" : "transparent",
+        border: "none",
+        color: active ? "#fff" : "#ddd",
+        textAlign: "left",
+        cursor: "pointer",
+        width: "100%",
+        fontWeight: active ? 600 : 400,
+      }}
+    >
+      {label}
+    </button>
+  );
+}

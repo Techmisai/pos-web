@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { Order, OrderItem, OrderType } from "@/domain";
-import { createOrder, addItemToOrder, getTodayActiveOrders, updateOrderItemQty } from "@/api";
+import {
+  createOrder,
+  addItemToOrder,
+  getTodayActiveOrders,
+  updateOrderItemQty,
+} from "@/api";
 import { cancelOrderApi } from "@/api";
 import { useTableStore } from "./table.store";
 
@@ -14,6 +19,9 @@ interface OrderState {
   cancelOrder: (reason: string) => Promise<void>;
   loadOrder: (order: Order, items: OrderItem[]) => Promise<void>;
   loadActiveOrders: () => Promise<void>;
+  showOrderDialog: boolean;
+  openOrderDialog: () => void;
+  closeOrderDialog: () => void;
   reset: () => void;
 }
 
@@ -34,12 +42,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
     const isFirstItem = items.length === 0;
 
-    const res = await addItemToOrder(
-      order.id,
-      menuItemId,
-      qty
-    );
-
+    const res = await addItemToOrder(order.id, menuItemId, qty);
     const backendItem = res.data;
 
     set((state) => {
@@ -57,9 +60,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
         };
       }
 
-      return {
-        items: [...state.items, backendItem],
-      };
+      return { items: [...state.items, backendItem] };
     });
 
     if (isFirstItem) {
@@ -72,7 +73,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     }
   },
 
-  updateItemQty: async (orderItemId: string, delta: 1 | -1) => {
+  updateItemQty: async (orderItemId, delta) => {
     await updateOrderItemQty(orderItemId, delta);
 
     set((state) => {
@@ -85,7 +86,9 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
       if (newQty <= 0) {
         return {
-          items: state.items.filter((i) => i.id !== orderItemId),
+          items: state.items.filter(
+            (i) => i.id !== orderItemId
+          ),
         };
       }
 
@@ -99,15 +102,14 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     });
   },
 
-  cancelOrder: async (reason: string) => {
+  cancelOrder: async (reason) => {
     const { order } = get();
     if (!order) return;
-
     await cancelOrderApi(order.id, reason);
     set({ order: null, items: [] });
   },
 
-  loadOrder: async (order: Order, items: OrderItem[]) => {
+  loadOrder: async (order, items) => {
     set({ order, items });
   },
 
@@ -117,4 +119,8 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   },
 
   reset: () => set({ order: null, items: [] }),
+
+  showOrderDialog: false,
+  openOrderDialog: () => set({ showOrderDialog: true }),
+  closeOrderDialog: () => set({ showOrderDialog: false }),
 }));
