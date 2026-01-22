@@ -1,12 +1,5 @@
+import { Session } from "@/domain/session";
 import { api } from "./http";
-
-export interface Session {
-  id: string;
-  name: string;
-  isDeleted: boolean;
-  isActive: boolean;
-  createdAt: string;
-}
 
 export const getSessions = () =>
   api.get<Session[]>("/sessions");

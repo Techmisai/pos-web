@@ -1,0 +1,23 @@
+import { KitchenItem, KitchenOrderSummary, KitchenTicket } from "@/domain/kitchen";
+import { api } from "./http";
+
+export const getKitchenOrders = () =>
+  api.get<KitchenTicket[]>("/kitchen/orders");
+
+export const updateKitchenItemStatus = (
+  itemId: string,
+  status: KitchenItem["status"]
+) =>
+  api.patch(`/kitchen/items/${itemId}/status`, { status });
+
+export const completeKitchenTicket = (ticketId: string) =>
+  api.post(`/kitchen/ticket/${ticketId}/complete`);
+
+export const sendToKitchenApi = (orderId: string) =>
+  api.post(`/kitchen/send/${orderId}`);
+
+export const getKitchenOrderSummary = (orderId: string) =>
+  api.get<KitchenOrderSummary>(`/kitchen/order/${orderId}/summary`);
+
+export const notifyCaptainApi = (orderId: string) =>
+  api.post(`/kitchen/order/${orderId}/notify-captain`);

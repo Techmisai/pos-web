@@ -80,6 +80,21 @@ button:focus-visible {
   }
 }
 
+@keyframes pulse-ready {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .pos-scroll {
   scrollbar-gutter: stable;
   scrollbar-width: auto;

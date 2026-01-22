@@ -2,10 +2,14 @@ import React, { useEffect, useState } from "react";
 import { useOrderStore } from "@/store";
 import { getBillByOrder } from "@/api/billing.api";
 import { useBillingStore } from "@/store/billing.store";
+import { useKitchenStore } from "@/store";
+import { CookingPot } from "lucide-react";
+import { notifyCaptainApi } from "@/api/kitchen.api";
 
 const ORDER_COLORS: Record<string, string> = {
   CREATED: "#546e7a",
   BILLING: "#f9a825",
+  READY: "#0604ac",
   COMPLETED: "#2e7d32",
   CANCELLED: "#424242",
 };
@@ -26,6 +30,7 @@ export function ParcelEntryPanel({
   } = useOrderStore();
 
   const { loadBill } = useBillingStore();
+  const { summaries, loadSummariesForOrders, markCapNotified } = useKitchenStore();
 
   const [page, setPage] = useState(0);
   const [recentPage, setRecentPage] = useState(0);
@@ -38,6 +43,16 @@ export function ParcelEntryPanel({
     setPage(0);
     setRecentPage(0);
   }, [activeOrders.length]);
+
+  useEffect(() => {
+    const orderIds = activeOrders
+      .filter(o => o.orderType === mode)
+      .map(o => o.id);
+
+    if (orderIds.length > 0) {
+      loadSummariesForOrders(orderIds);
+    }
+  }, [activeOrders, mode]);
 
   const orders = activeOrders.filter(
     (o) => o.orderType === mode
@@ -84,16 +99,21 @@ export function ParcelEntryPanel({
 
   const onSelectOrder = async (o: any) => {
     loadOrder(o, o.items ?? []);
+
     const billRes = await getBillByOrder(o.id);
     loadBill(billRes.data ?? null);
+
+    // const summary = summaries[o.id];
+    // if (summary && summary.isReady && !summary.isCapNotified) {
+    //   notifyCaptainApi(o.id).catch(() => {});
+    // }
 
     const index = active.findIndex(
       (x) => x.id === o.id
     );
+
     if (index !== -1) {
-      setPage(
-        Math.floor(index / ORDERS_PER_PAGE)
-      );
+      setPage(Math.floor(index / ORDERS_PER_PAGE));
     }
   };
 
@@ -124,7 +144,7 @@ export function ParcelEntryPanel({
         style={{
           display: "flex",
           gap: 16,
-          alignItems: "stretch", // ✅ FIX
+          alignItems: "stretch",
         }}
       >
         {/* ───── LEFT: ACTIVE GRID ───── */}
@@ -180,8 +200,66 @@ export function ParcelEntryPanel({
                   background: ORDER_COLORS[o.status],
                   color: "#fff",
                   border: "1px solid #444",
+                  position: "relative",
                 }}
               >
+                {(() => {
+                  const summary = summaries[o.id];
+                  if (!summary) return null;
+
+                  if (
+                    summary.pendingItems > 0 &&
+                    ["CREATED", "PREPARING", "READY"].includes(o.status)
+                  ) {
+                    return (
+                      <CookingPot
+                        size={14}
+                        color="#ffa726"
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          right: 6,
+                        }}
+                      />
+                    );
+                  }
+                  
+                  if (
+                    summary.isReady === true &&
+                    summary.isCapNotified !== true &&
+                    ["CREATED", "PREPARING", "READY"].includes(o.status)
+                  ) {
+                    return (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markCapNotified(o.id);
+                          notifyCaptainApi(o.id).catch(() => {});
+                        }}
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          right: 6,
+                          background: "transparent",
+                          border: "none",
+                          padding: 0,
+                          cursor: "pointer",
+                        }}
+                      >
+                        <CookingPot
+                          size={16}
+                          color="#259af9"
+                          style={{
+                            animation: "pulse-ready 1.2s ease-in-out infinite",
+                          }}
+                        />
+                      </button>
+                    );
+                  }
+
+                  return null;
+                })()}
+
                 <strong>
                   {mode} - {o.sequence}
                 </strong>

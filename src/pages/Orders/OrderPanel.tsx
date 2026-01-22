@@ -12,6 +12,8 @@ export function OrderPanel() {
     cancelOrder,
     reset: resetOrder,
     updateItemQty,
+    sendToKitchen,
+    sentToKitchen,
   } = useOrderStore();
 
   const { items: menuItems } = useMenuStore();
@@ -91,9 +93,50 @@ export function OrderPanel() {
       {/* ===============================
           ORDER ACTIONS (FIXED)
       =============================== */}
-      <div className="order-actions-fixed">
+      <div
+        className="order-actions-fixed"
+        style={{ display: "flex", gap: 10 }}
+      >
+        {/* SEND TO KITCHEN (only if NO bill) */}
+        {!bill && (
+          <button
+            disabled={
+              sentToKitchen ||
+              orderItems.length === 0 ||
+              isLocked
+            }
+            onClick={async () => {
+              const ok = confirm(
+                "Send this order to kitchen?"
+              );
+              if (!ok) return;
+
+              await sendToKitchen();
+            }}
+            style={{
+              flex: 1,
+              padding: "12px",
+              borderRadius: 10,
+              fontWeight: 700,
+              background: sentToKitchen
+                ? "#14532d"
+                : "#16a34a",
+              color: "#fff",
+              cursor: sentToKitchen
+                ? "not-allowed"
+                : "pointer",
+            }}
+          >
+            {sentToKitchen
+              ? "✓ Sent to Kitchen"
+              : "Send to Kitchen"}
+          </button>
+        )}
+
+        {/* CANCEL */}
         <button
           className="order-cancel-btn"
+          style={{ flex: 1 }}
           onClick={async () => {
             const reason = prompt(
               bill

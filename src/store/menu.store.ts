@@ -10,8 +10,8 @@ import {
 } from "@/api/menu.api";
 
 interface MenuState {
-  items: MenuItem[];     // active + enabled (order screen)
-  allItems: MenuItem[];  // admin screen
+  items: MenuItem[];
+  allItems: MenuItem[];
   loading: boolean;
 
   loadMenus: () => Promise<void>;
@@ -27,13 +27,11 @@ export const useMenuStore = create<MenuState>((set) => ({
   allItems: [],
   loading: false,
 
-  /* ---------- LOADERS ---------- */
-
   loadMenus: async () => {
     set({ loading: true });
     try {
       const res = await getMenuItems();
-      set({ items: Array.isArray(res.data) ? res.data : [] });
+      set({ items: res.data ?? [] });
     } finally {
       set({ loading: false });
     }
@@ -43,13 +41,11 @@ export const useMenuStore = create<MenuState>((set) => ({
     set({ loading: true });
     try {
       const res = await getAllMenuItems();
-      set({ allItems: Array.isArray(res.data) ? res.data : [] });
+      set({ allItems: res.data ?? [] });
     } finally {
       set({ loading: false });
     }
   },
-
-  /* ---------- MUTATIONS ---------- */
 
   create: async (name, price, session) => {
     const res = await createMenuItem(name, price, session);
@@ -86,7 +82,10 @@ export const useMenuStore = create<MenuState>((set) => ({
         i.id === id ? { ...i, isEnabled } : i
       ),
       items: isEnabled
-        ? [...state.items, state.allItems.find(i => i.id === id)!]
+        ? [
+            ...state.items,
+            state.allItems.find((i) => i.id === id)!,
+          ]
         : state.items.filter((i) => i.id !== id),
     }));
   },

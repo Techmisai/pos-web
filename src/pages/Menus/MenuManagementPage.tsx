@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMenuStore } from "@/store/menu.store";
+import { useSessionStore } from "@/store/session.store";
 
 const PAGE_SIZE = 8;
 
 export default function MenuManagementPage() {
   const {
-    allItems,        // ✅ IMPORTANT: admin uses allItems
+    allItems,
     loadAllMenus,
     create,
     update,
@@ -13,28 +14,31 @@ export default function MenuManagementPage() {
     remove,
   } = useMenuStore();
 
+  const { sessions, loadSessions } = useSessionStore();
+
   /* ---------- FILTER ---------- */
   const [sessionFilter, setSessionFilter] = useState("ALL");
 
   /* ---------- CREATE ---------- */
   const [newName, setNewName] = useState("");
   const [newPrice, setNewPrice] = useState<number | "">("");
-  const [newSession, setNewSession] = useState("MORNING");
+  const [newSession, setNewSession] = useState("");
 
   /* ---------- EDIT ---------- */
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editPrice, setEditPrice] = useState<number | "">("");
-  const [editSession, setEditSession] = useState("DEFAULT");
+  const [editSession, setEditSession] = useState("");
 
   /* ---------- PAGINATION ---------- */
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     loadAllMenus();
-  }, [loadAllMenus]);
+    loadSessions();
+  }, []);
 
-  /* ---------- FILTER + PAGINATION ---------- */
+  /* ---------- FILTER ---------- */
   const filtered = useMemo(() => {
     return sessionFilter === "ALL"
       ? allItems
@@ -66,14 +70,15 @@ export default function MenuManagementPage() {
           onChange={(e) => setSessionFilter(e.target.value)}
         >
           <option value="ALL">All Sessions</option>
-          <option value="MORNING">Morning</option>
-          <option value="AFTERNOON">Afternoon</option>
-          <option value="EVENING">Evening</option>
-          <option value="DEFAULT">Default</option>
+          {sessions.map((s) => (
+            <option key={s.id} value={s.name}>
+              {s.name}
+            </option>
+          ))}
         </select>
       </div>
 
-      {/* CREATE ROW */}
+      {/* CREATE */}
       <div className="menu-create-row">
         <input
           placeholder="Item name"
@@ -96,18 +101,22 @@ export default function MenuManagementPage() {
           value={newSession}
           onChange={(e) => setNewSession(e.target.value)}
         >
-          <option value="MORNING">Morning</option>
-          <option value="AFTERNOON">Afternoon</option>
-          <option value="EVENING">Evening</option>
-          <option value="DEFAULT">Default</option>
+          <option value="">Select Session</option>
+          {sessions.map((s) => (
+            <option key={s.id} value={s.name}>
+              {s.name}
+            </option>
+          ))}
         </select>
 
         <button
           onClick={() => {
-            if (!newName || newPrice === "") return;
+            if (!newName || newPrice === "" || !newSession)
+              return;
             create(newName, Number(newPrice), newSession);
             setNewName("");
             setNewPrice("");
+            setNewSession("");
           }}
         >
           Add
@@ -135,7 +144,6 @@ export default function MenuManagementPage() {
                 !item.isActive ? "disabled" : ""
               }`}
             >
-              {/* NAME */}
               {isEditing ? (
                 <input
                   value={editName}
@@ -145,7 +153,6 @@ export default function MenuManagementPage() {
                 <span>{item.name}</span>
               )}
 
-              {/* PRICE */}
               {isEditing ? (
                 <input
                   type="number"
@@ -160,37 +167,35 @@ export default function MenuManagementPage() {
                 <span>₹{item.price}</span>
               )}
 
-              {/* SESSION */}
               {isEditing ? (
                 <select
                   value={editSession}
-                  onChange={(e) => setEditSession(e.target.value)}
+                  onChange={(e) =>
+                    setEditSession(e.target.value)
+                  }
                 >
-                  <option value="MORNING">Morning</option>
-                  <option value="AFTERNOON">Afternoon</option>
-                  <option value="EVENING">Evening</option>
-                  <option value="DEFAULT">Default</option>
+                  {sessions.map((s) => (
+                    <option key={s.id} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
                 </select>
               ) : (
                 <span>{item.session}</span>
               )}
 
-              {/* ENABLE TOGGLE */}
-              <div className="menu-toggle-cell">
-                <label className="pos-toggle">
-                  <input
-                    type="checkbox"
-                    checked={item.isEnabled}
-                    disabled={!item.isActive}
-                    onChange={(e) =>
-                      toggle(item.id, e.target.checked)
-                    }
-                  />
-                  <span className="slider" />
-                </label>
-              </div>
+              <label className="pos-toggle">
+                <input
+                  type="checkbox"
+                  checked={item.isEnabled}
+                  disabled={!item.isActive}
+                  onChange={(e) =>
+                    toggle(item.id, e.target.checked)
+                  }
+                />
+                <span className="slider" />
+              </label>
 
-              {/* ACTIONS */}
               {isEditing ? (
                 <div className="menu-actions">
                   <button
@@ -215,13 +220,12 @@ export default function MenuManagementPage() {
                   <button
                     disabled={!item.isActive}
                     onClick={() => {
-                        if (!item.isActive) return;
-                        setEditingId(item.id);
-                        setEditName(item.name);
-                        setEditPrice(item.price);
-                        setEditSession(item.session);
+                      setEditingId(item.id);
+                      setEditName(item.name);
+                      setEditPrice(item.price);
+                      setEditSession(item.session);
                     }}
-                    >
+                  >
                     Edit
                   </button>
                   <button
@@ -250,11 +254,9 @@ export default function MenuManagementPage() {
         >
           Prev
         </button>
-
         <span>
           Page {page} / {totalPages}
         </span>
-
         <button
           disabled={page === totalPages}
           onClick={() => setPage(page + 1)}
