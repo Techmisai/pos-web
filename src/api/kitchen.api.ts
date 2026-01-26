@@ -21,3 +21,6 @@ export const getKitchenOrderSummary = (orderId: string) =>
 
 export const notifyCaptainApi = (orderId: string) =>
   api.post(`/kitchen/order/${orderId}/notify-captain`);
+
+export const completeAllKitchenTickets = () =>
+  api.post("/kitchen/complete-all");

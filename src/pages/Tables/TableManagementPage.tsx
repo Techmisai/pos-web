@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useTableStore } from "@/store/table.store";
-import { TableStatus } from "@/domain/table";
 
 export default function TableManagementPage() {
   const {
@@ -151,7 +150,7 @@ export default function TableManagementPage() {
                 }
             }}
             >
-            Disable
+            DELETE
             </button>
             </div>
           </div>

@@ -7,6 +7,7 @@ export default function KitchenPage() {
     startPolling,
     updateItemStatus,
     completeTicket,
+    completeAllTickets,
   } = useKitchenStore();
 
   useEffect(() => {
@@ -21,6 +22,27 @@ export default function KitchenPage() {
         <span className="menu-count">
           {tickets.length} orders
         </span>
+          {tickets.length > 0 && (
+            <button
+              onClick={() => {
+                if (
+                  confirm(
+                    "Mark ALL kitchen tickets as completed?"
+                  )
+                ) {
+                  completeAllTickets();
+                }
+              }}
+              style={{
+                background: "#05b10d",
+                color: "white",
+                padding: "6px 10px",
+                borderRadius: 6,
+              }}
+            >
+              Complete All
+            </button>
+          )}
       </div>
 
       {/* ✅ EMPTY STATE */}

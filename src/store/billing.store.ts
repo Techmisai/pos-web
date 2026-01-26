@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { generateBill, addPayment, cancelBillApi } from "@/api/billing.api";
 import { Bill } from "@/domain";
+import { getSetting } from "@/api/settings.api";
 
 interface BillingState {
   bill: Bill | null;
   loading: boolean;
-  createBill: (orderId: string) => Promise<void>;
+  createBill: (orderId: string) => Promise<Bill | null>;
   pay: (amount: number, mode: "CASH" | "UPI" | "CARD") => Promise<void>;
   cancelBill: (reason: string) => Promise<void>;
   loadBill: (bill: Bill | null) => void;
@@ -21,12 +22,10 @@ export const useBillingStore = create<BillingState>((set, get) => ({
     try {
       const res = await generateBill(orderId);
       set({ bill: res.data });
-    }
-    catch (e) {
-      console.warn("Bill generation failed", e);
-      set({ bill: null });
-    }
-    finally {
+      return res.data;
+    } catch {
+      return null;
+    } finally {
       set({ loading: false });
     }
   },
@@ -48,4 +47,16 @@ export const useBillingStore = create<BillingState>((set, get) => ({
 
   loadBill: (bill) => set({ bill }),
   reset: () => set({ bill: null }),
+}));
+
+export const useSettingsStore = create((set) => ({
+  gst: {
+    enabled: false,
+    percentage: 0,
+  },
+
+  loadGst: async () => {
+    const res = await getSetting("GST");
+    set({ gst: res.data });
+  },
 }));

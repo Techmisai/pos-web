@@ -1,0 +1,29 @@
+export type SalesSummary = {
+  gross: number;
+  refund: number;
+  net: number;
+  cash: number;
+  upi: number;
+  card: number;
+};
+
+export type DayClose = {
+  date: string;
+  totalSales: number;
+  cashTotal: number;
+  upiTotal: number;
+  cardTotal: number;
+};
+
+export type AuditLog = {
+  id: string;
+  action: string;
+  reason?: string;
+  createdAt: string;
+};
+
+export type DashboardSummary = {
+  sales: SalesSummary;
+  lastDayClose: DayClose | null;
+  audits: AuditLog[];
+};

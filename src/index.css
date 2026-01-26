@@ -812,3 +812,150 @@ button:focus-visible {
   color: #ef4444;
   font-weight: 800;
 }
+
+/* ===== REPORT MANAGEMENT ===== */
+
+.report-container {
+  padding: 16px;
+}
+
+.report-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* ===== DASHBOARD MANAGEMENT ===== */
+
+.dashboard-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dashboard-loading {
+  padding: 40px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.stat-card {
+  background: #0f172a;
+  border-radius: 14px;
+  padding: 20px;
+  color: #e5e7eb;
+}
+
+.stat-card.highlight {
+  background: linear-gradient(135deg, #16a34a, #14532d);
+}
+
+.stat-card.negative {
+  background: linear-gradient(135deg, #dc2626, #7f1d1d);
+}
+
+.stat-title {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.dashboard-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 16px;
+}
+
+.day-close-card {
+  background: #020617;
+  color: #e5e7eb;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.day-close-info {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.close-day-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+.audit-card {
+  background: #020617;
+  border-radius: 14px;
+  padding: 20px;
+  color: #e5e7eb;
+}
+
+.audit-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.audit-item {
+  border-bottom: 1px solid #1e293b;
+  padding: 8px 0;
+}
+
+.audit-action {
+  font-weight: 600;
+}
+
+.audit-reason {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.audit-time {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.audit-empty {
+  opacity: 0.6;
+  font-size: 14px;
+}
+
+/* ===== SETTINGS MANAGEMENT ===== */
+

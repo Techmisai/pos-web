@@ -21,6 +21,11 @@ export function Sidebar() {
       </div>
 
       <SidebarBtn
+        label="Dashboard"
+        active={isActive("/dashboard")}
+        onClick={() => navigate("/dashboard")}
+      />
+      <SidebarBtn
         label="Orders"
         active={isActive("/orders")}
         onClick={() => navigate("/orders")}

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useOrderStore } from "@/store";
-import { useBillingStore } from "@/store/billing.store";
+import { useBillingStore, useSettingsStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
 
 type SplitPayment = {
@@ -12,6 +12,8 @@ export function BillingPanel() {
   const { order, items, openOrderDialog } = useOrderStore();
   const { bill, createBill, pay } = useBillingStore();
   const { loadTables } = useTableStore();
+
+  const gst = useSettingsStore((s: any) => s.gst);
 
   const [payments, setPayments] = useState<SplitPayment[]>([
     { mode: "CASH", amount: 0 },
@@ -44,6 +46,13 @@ export function BillingPanel() {
   /* ───── CALCULATIONS ───── */
   const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
 
+  const gstEnabled = !!gst?.enabled;
+  const gstPercentage = Number(gst?.percentage ?? 0);
+
+  const gstAmount = gstEnabled
+    ? Math.round((subtotal * gstPercentage) / 100)
+    : 0;
+
   const totalPaid = payments.reduce(
     (s, p) => s + Number(p.amount || 0),
     0
@@ -71,6 +80,37 @@ export function BillingPanel() {
     setPayments((p) => [...p, { mode: nextMode, amount: 0 }]);
   };
 
+  // const confirmPayment = async () => {
+  //   if (!bill) return;
+
+  //   if (remaining !== 0) {
+  //     alert(`Payment mismatch. Remaining ₹${remaining}`);
+  //     return;
+  //   }
+
+  //   const ok = window.confirm(
+  //     `Confirm total payment of ₹${bill.total}?`
+  //   );
+  //   if (!ok) return;
+
+  //   for (const p of payments) {
+  //     if (p.amount > 0) {
+  //       await pay(p.amount, p.mode);
+  //     }
+  //   }
+
+  //   const { order } = useOrderStore.getState();
+  //   const { selectedTable } = useTableStore.getState();
+
+  //   if (order?.orderType === "DINE_IN" && selectedTable) {
+  //     await loadTables();
+  //     useTableStore.getState().reset();
+  //   }
+
+  //   useBillingStore.getState().reset();
+  //   useOrderStore.getState().reset();
+  // };
+
   const confirmPayment = async () => {
     if (!bill) return;
 
@@ -83,6 +123,8 @@ export function BillingPanel() {
       `Confirm total payment of ₹${bill.total}?`
     );
     if (!ok) return;
+
+    const orderId = bill.orderId;
 
     for (const p of payments) {
       if (p.amount > 0) {
@@ -98,6 +140,11 @@ export function BillingPanel() {
       useTableStore.getState().reset();
     }
 
+    window.open(
+      `http://localhost:3000/order/${orderId}/receipt`,
+      "_blank"
+    );
+
     useBillingStore.getState().reset();
     useOrderStore.getState().reset();
   };
@@ -110,11 +157,19 @@ export function BillingPanel() {
         {!bill && (
           <button
             className="billing-primary-btn"
-            onClick={() => {
+            onClick={async () => {
               const ok = window.confirm(
                 "Generate bill for this order?"
               );
-              if (ok) createBill(order.id);
+              if (!ok) return;
+
+              const newBill = await createBill(order.id);
+              if (!newBill) return;
+
+              window.open(
+                `http://localhost:3000/billing/${newBill.id}/receipt`,
+                "_blank"
+              );
             }}
           >
             Generate Bill
@@ -217,6 +272,13 @@ export function BillingPanel() {
         <h3 className="billing-title">Billing :</h3>
 
         <div className="billing-summary">
+          <div className="billing-row">
+            <span>GST</span>
+            <span className="billing-total-amount">
+              ₹{gstAmount ?? 0}
+            </span>
+          </div>
+
           <div className="billing-row">
             <span>Subtotal</span>
             <span className="billing-total-amount">

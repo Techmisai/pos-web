@@ -5,6 +5,7 @@ import {
   updateKitchenItemStatus,
   completeKitchenTicket,
   getKitchenOrderSummary,
+  completeAllKitchenTickets,
 } from "@/api/kitchen.api";
 
 interface KitchenState {
@@ -24,6 +25,8 @@ interface KitchenState {
   ) => Promise<void>;
 
   completeTicket: (ticketId: string) => Promise<void>;
+
+  completeAllTickets: () => Promise<void>;
 
   markCapNotified: (orderId: string) => void;
 }
@@ -99,6 +102,11 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         (t) => t.id !== ticketId
       ),
     }));
+  },
+
+  completeAllTickets: async () => {
+    await completeAllKitchenTickets();
+    set({ tickets: [] });
   },
 
   markCapNotified(orderId: string) {

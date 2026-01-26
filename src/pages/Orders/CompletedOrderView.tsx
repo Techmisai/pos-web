@@ -7,11 +7,11 @@ import { getMenuNameById } from "@/helper/menuLookup";
 export function CompletedOrderView() {
   const { order, items } = useOrderStore();
   const { bill } = useBillingStore();
-  const { items: menuItems, loadMenu } = useMenuStore();
+  const { items: menuItems, loadMenus } = useMenuStore();
 
   useEffect(() => {
     if (menuItems.length === 0) {
-      loadMenu();
+      loadMenus();
     }
   }, []);
 
