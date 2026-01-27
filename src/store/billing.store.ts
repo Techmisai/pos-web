@@ -56,7 +56,7 @@ export const useSettingsStore = create((set) => ({
   },
 
   loadGst: async () => {
-    const res = await getSetting("GST");
+    const res = await getSetting("gst");
     set({ gst: res.data });
   },
 }));

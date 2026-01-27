@@ -5,4 +5,5 @@ export interface MenuItem {
   session: string;
   isEnabled: boolean;
   isActive: boolean;
+  sessionOverride: boolean;
 }

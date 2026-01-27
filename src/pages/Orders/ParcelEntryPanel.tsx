@@ -14,6 +14,14 @@ const ORDER_COLORS: Record<string, string> = {
   CANCELLED: "#424242",
 };
 
+/* ───────── GRID CONSTANTS ───────── */
+const CARD_WIDTH = 150;
+const CARD_GAP = 8;
+const GRID_COLUMNS = 3;
+const GRID_WIDTH =
+  GRID_COLUMNS * CARD_WIDTH +
+  (GRID_COLUMNS - 1) * CARD_GAP;
+
 const ORDERS_PER_PAGE = 8;
 const RECENT_PER_PAGE = 5;
 
@@ -30,7 +38,11 @@ export function ParcelEntryPanel({
   } = useOrderStore();
 
   const { loadBill } = useBillingStore();
-  const { summaries, loadSummariesForOrders, markCapNotified } = useKitchenStore();
+  const {
+    summaries,
+    loadSummariesForOrders,
+    markCapNotified,
+  } = useKitchenStore();
 
   const [page, setPage] = useState(0);
   const [recentPage, setRecentPage] = useState(0);
@@ -42,12 +54,12 @@ export function ParcelEntryPanel({
   useEffect(() => {
     setPage(0);
     setRecentPage(0);
-  }, [activeOrders.length]);
+  }, [activeOrders.length, mode]);
 
   useEffect(() => {
     const orderIds = activeOrders
-      .filter(o => o.orderType === mode)
-      .map(o => o.id);
+      .filter((o) => o.orderType === mode)
+      .map((o) => o.id);
 
     if (orderIds.length > 0) {
       loadSummariesForOrders(orderIds);
@@ -66,7 +78,6 @@ export function ParcelEntryPanel({
     (o) => ["COMPLETED", "CANCELLED"].includes(o.status)
   );
 
-  /* ───── LEFT PAGINATION ───── */
   const totalPages = Math.ceil(
     active.length / ORDERS_PER_PAGE
   );
@@ -76,7 +87,6 @@ export function ParcelEntryPanel({
     page * ORDERS_PER_PAGE + ORDERS_PER_PAGE
   );
 
-  /* ───── RIGHT PAGINATION ───── */
   const recentTotalPages = Math.ceil(
     history.length / RECENT_PER_PAGE
   );
@@ -103,11 +113,6 @@ export function ParcelEntryPanel({
     const billRes = await getBillByOrder(o.id);
     loadBill(billRes.data ?? null);
 
-    // const summary = summaries[o.id];
-    // if (summary && summary.isReady && !summary.isCapNotified) {
-    //   notifyCaptainApi(o.id).catch(() => {});
-    // }
-
     const index = active.findIndex(
       (x) => x.id === o.id
     );
@@ -119,12 +124,11 @@ export function ParcelEntryPanel({
 
   return (
     <div style={{ flex: 1, padding: 16, width: "100%" }}>
-      {/* ───────── HEADERS ROW ───────── */}
+      {/* ───────── HEADERS ───────── */}
       <div
         style={{
           display: "flex",
           gap: 16,
-          alignItems: "flex-start",
           marginBottom: 12,
         }}
       >
@@ -134,188 +138,209 @@ export function ParcelEntryPanel({
             : "Delivery Orders"}
         </h3>
 
-        <h3 style={{ margin: 0, flex: 0.3, paddingBottom: 10 }}>
+        <h3 style={{ margin: 0, flex: 0.3 }}>
           Recent orders
         </h3>
       </div>
 
-      {/* ───────── MAIN CONTENT ROW ───────── */}
+      {/* ───────── MAIN ROW ───────── */}
       <div
         style={{
           display: "flex",
           gap: 16,
-          alignItems: "stretch",
+          paddingTop: 14,
         }}
       >
-        {/* ───── LEFT: ACTIVE GRID ───── */}
-        <div style={{ flex: 0.5, paddingTop: 4 }}>
+        {/* ───── LEFT: ACTIVE ───── */}
+        <div style={{ flex: 0.5 }}>
           {active.length === 0 && (
             <p style={{ opacity: 0.6 }}>
               No active {mode.toLowerCase()} orders
             </p>
           )}
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gridTemplateRows: "repeat(2, 1fr)",
-              gap: 12,
-            }}
-          >
-            {/* CREATE CARD */}
-            <button
-              onClick={onCreate}
-              style={{
-                width: 150,
-                minHeight: 85,
-                padding: 12,
-                border: "2px dashed #555",
-                background: "#2a2a2a",
-                color: "#bbb",
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 6,
-                opacity: 0.85,
-              }}
-            >
-              <div style={{ fontSize: 28 }}>+</div>
-              <div style={{ fontSize: 13 }}>
-                Create Order
-              </div>
-            </button>
-
-            {pagedOrders.map((o) => (
-              <button
-                key={o.id}
-                onClick={() => onSelectOrder(o)}
-                style={{
-                  width: 150,
-                  minHeight: 85,
-                  padding: 12,
-                  textAlign: "left",
-                  background: ORDER_COLORS[o.status],
-                  color: "#fff",
-                  border: "1px solid #444",
-                  position: "relative",
-                }}
-              >
-                {(() => {
-                  const summary = summaries[o.id];
-                  if (!summary) return null;
-
-                  if (
-                    summary.pendingItems > 0 &&
-                    ["CREATED", "PREPARING", "READY"].includes(o.status)
-                  ) {
-                    return (
-                      <CookingPot
-                        size={14}
-                        color="#ffa726"
-                        style={{
-                          position: "absolute",
-                          top: 6,
-                          right: 6,
-                        }}
-                      />
-                    );
-                  }
-                  
-                  if (
-                    summary.isReady === true &&
-                    summary.isCapNotified !== true &&
-                    ["CREATED", "PREPARING", "READY"].includes(o.status)
-                  ) {
-                    return (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          markCapNotified(o.id);
-                          notifyCaptainApi(o.id).catch(() => {});
-                        }}
-                        style={{
-                          position: "absolute",
-                          top: 6,
-                          right: 6,
-                          background: "transparent",
-                          border: "none",
-                          padding: 0,
-                          cursor: "pointer",
-                        }}
-                      >
-                        <CookingPot
-                          size={16}
-                          color="#259af9"
-                          style={{
-                            animation: "pulse-ready 1.2s ease-in-out infinite",
-                          }}
-                        />
-                      </button>
-                    );
-                  }
-
-                  return null;
-                })()}
-
-                <strong>
-                  {mode} - {o.sequence}
-                </strong>
-
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 6,
-                    marginTop: 6,
-                    fontSize: 12,
-                  }}
-                >
-                  <span>{formatTime(o.createdAt)}</span>
-                  <span>·</span>
-                  <span>{o.status}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {totalPages > 1 && (
+          {/* GRID + PAGINATION CONTAINER */}
+          <div style={{ width: GRID_WIDTH }}>
+            {/* GRID */}
             <div
               style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginTop: 12,
+                display: "grid",
+                gridTemplateColumns: `repeat(${GRID_COLUMNS}, ${CARD_WIDTH}px)`,
+                columnGap: CARD_GAP,
+                rowGap: 12,
+                justifyContent: "flex-start",
               }}
             >
+              {/* CREATE CARD */}
               <button
-                disabled={page === 0}
-                onClick={() =>
-                  setPage((p) => Math.max(0, p - 1))
-                }
+                onClick={onCreate}
+                style={{
+                  width: CARD_WIDTH,
+                  minHeight: 85,
+                  padding: 12,
+                  border: "2px dashed #555",
+                  background: "#2a2a2a",
+                  color: "#bbb",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                }}
               >
-                ⬅ Prev
+                <div style={{ fontSize: 28 }}>+</div>
+                <div style={{ fontSize: 13 }}>
+                  Create Order
+                </div>
               </button>
 
-              <span style={{ fontSize: 12, opacity: 0.7 }}>
-                Page {page + 1} / {totalPages}
-              </span>
+              {pagedOrders.map((o) => (
+                <button
+                  key={o.id}
+                  onClick={() => onSelectOrder(o)}
+                  style={{
+                    width: CARD_WIDTH,
+                    minHeight: 85,
+                    padding: 12,
+                    textAlign: "left",
+                    background:
+                      ORDER_COLORS[o.status],
+                    color: "#fff",
+                    border: "1px solid #444",
+                    position: "relative",
+                  }}
+                >
+                  {(() => {
+                    const summary = summaries[o.id];
+                    if (!summary) return null;
 
-              <button
-                disabled={page >= totalPages - 1}
-                onClick={() =>
-                  setPage((p) =>
-                    Math.min(totalPages - 1, p + 1))
-                }
-              >
-                Next ➡
-              </button>
+                    if (
+                      summary.pendingItems > 0 &&
+                      ["CREATED", "PREPARING", "READY"].includes(
+                        o.status
+                      )
+                    ) {
+                      return (
+                        <CookingPot
+                          size={14}
+                          color="#ffa726"
+                          style={{
+                            position: "absolute",
+                            top: 6,
+                            right: 6,
+                          }}
+                        />
+                      );
+                    }
+
+                    if (
+                      summary.isReady &&
+                      !summary.isCapNotified
+                    ) {
+                      return (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            markCapNotified(o.id);
+                            notifyCaptainApi(o.id).catch(
+                              () => {}
+                            );
+                          }}
+                          style={{
+                            position: "absolute",
+                            top: 6,
+                            right: 6,
+                            background: "transparent",
+                            border: "none",
+                            padding: 0,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <CookingPot
+                            size={16}
+                            color="#259af9"
+                            style={{
+                              animation:
+                                "pulse-ready 1.2s ease-in-out infinite",
+                            }}
+                          />
+                        </button>
+                      );
+                    }
+
+                    return null;
+                  })()}
+
+                  <strong>
+                    {mode} - {o.sequence}
+                  </strong>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 6,
+                      marginTop: 6,
+                      fontSize: 12,
+                    }}
+                  >
+                    <span>
+                      {formatTime(o.createdAt)}
+                    </span>
+                    <span>·</span>
+                    <span>{o.status}</span>
+                  </div>
+                </button>
+              ))}
             </div>
-          )}
+
+            {/* PAGINATION */}
+            {totalPages > 1 && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginTop: 12,
+                }}
+              >
+                <button
+                  disabled={page === 0}
+                  onClick={() =>
+                    setPage((p) => Math.max(0, p - 1))
+                  }
+                >
+                  ⬅ Prev
+                </button>
+
+                <span
+                  style={{
+                    fontSize: 12,
+                    opacity: 0.7,
+                  }}
+                >
+                  Page {page + 1} / {totalPages}
+                </span>
+
+                <button
+                  disabled={page >= totalPages - 1}
+                  onClick={() =>
+                    setPage((p) =>
+                      Math.min(
+                        totalPages - 1,
+                        p + 1
+                      )
+                    )
+                  }
+                >
+                  Next ➡
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* ───── RIGHT: RECENT ORDERS ───── */}
-        <div style={{ paddingTop: 4, flex: 0.3 }}>
+        {/* ───── RIGHT: RECENT ───── */}
+        <div style={{ flex: 0.3 }}>
           {pagedRecentOrders.length === 0 && (
             <p style={{ opacity: 0.6 }}>
               No completed / cancelled orders
@@ -348,69 +373,20 @@ export function ParcelEntryPanel({
                 <div
                   style={{
                     display: "flex",
-                    alignItems: "center",
                     gap: 6,
                     marginTop: 4,
                     fontSize: 12,
                   }}
                 >
-                  <span>{formatTime(o.createdAt)}</span>
+                  <span>
+                    {formatTime(o.createdAt)}
+                  </span>
                   <span>·</span>
-                  <span
-                    style={{
-                      width: 10,
-                      height: 10,
-                      backgroundColor:
-                        ORDER_COLORS[o.status] ?? "#999",
-                      display: "inline-block",
-                      borderRadius: 2,
-                    }}
-                  />
                   <span>{o.status}</span>
                 </div>
               </button>
             ))}
           </div>
-
-          {recentTotalPages > 1 && (
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginTop: 10,
-              }}
-            >
-              <button
-                disabled={recentPage === 0}
-                onClick={() =>
-                  setRecentPage((p) => Math.max(0, p - 1))
-                }
-              >
-                ⬅ Prev
-              </button>
-
-              <span style={{ fontSize: 12, opacity: 0.7 }}>
-                Page {recentPage + 1} /{" "}
-                {recentTotalPages}
-              </span>
-
-              <button
-                disabled={
-                  recentPage >= recentTotalPages - 1
-                }
-                onClick={() =>
-                  setRecentPage((p) =>
-                    Math.min(
-                      recentTotalPages - 1,
-                      p + 1
-                    )
-                  )
-                }
-              >
-                Next ➡
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

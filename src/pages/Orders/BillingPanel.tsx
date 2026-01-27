@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useOrderStore } from "@/store";
 import { useBillingStore, useSettingsStore } from "@/store/billing.store";
-import { useTableStore } from "@/store/table.store";
+import { useTableStore } from "@/store/table.store";  
 
 type SplitPayment = {
   mode: "CASH" | "UPI" | "CARD";
@@ -14,6 +14,7 @@ export function BillingPanel() {
   const { loadTables } = useTableStore();
 
   const gst = useSettingsStore((s: any) => s.gst);
+  const loadGst = useSettingsStore((s: any) => s.loadGst);
 
   const [payments, setPayments] = useState<SplitPayment[]>([
     { mode: "CASH", amount: 0 },
@@ -44,14 +45,30 @@ export function BillingPanel() {
   }
 
   /* ───── CALCULATIONS ───── */
-  const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
+  const rawSubtotal = items.reduce(
+    (s, i) => s + i.qty * i.price,
+    0
+  );
 
-  const gstEnabled = !!gst?.enabled;
-  const gstPercentage = Number(gst?.percentage ?? 0);
+  let subtotal = rawSubtotal;
+  let gstAmount = 0;
+  let total = rawSubtotal;
 
-  const gstAmount = gstEnabled
-    ? Math.round((subtotal * gstPercentage) / 100)
-    : 0;
+  if (gst?.enabled) {
+    const rate = Number(gst.percentage) / 100;
+
+    if (gst.priceIncludesTax) {
+      subtotal = Math.round(rawSubtotal / (1 + rate));
+      gstAmount = rawSubtotal - subtotal;
+      total = rawSubtotal;
+    }
+    else {
+      
+      subtotal = rawSubtotal;
+      gstAmount = Math.round(rawSubtotal * rate);
+      total = subtotal + gstAmount;
+    }
+  }
 
   const totalPaid = payments.reduce(
     (s, p) => s + Number(p.amount || 0),
@@ -148,6 +165,10 @@ export function BillingPanel() {
     useBillingStore.getState().reset();
     useOrderStore.getState().reset();
   };
+  
+  useEffect(() => {
+    loadGst();
+  }, [loadGst]);
 
   /* ───── RENDER ───── */
   return (
@@ -275,14 +296,14 @@ export function BillingPanel() {
           <div className="billing-row">
             <span>GST</span>
             <span className="billing-total-amount">
-              ₹{gstAmount ?? 0}
+              {bill ? `₹${bill.gstAmount}` : `₹${gstAmount}`}
             </span>
           </div>
 
           <div className="billing-row">
             <span>Subtotal</span>
             <span className="billing-total-amount">
-              ₹{subtotal}
+              {bill ? `₹${bill.subtotal}` : `₹${subtotal}`}
             </span>
           </div>
 

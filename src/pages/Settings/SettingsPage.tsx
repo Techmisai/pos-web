@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  getAllSettings,
-  updateSetting,
-} from "@/api/settings.api";
+import { getAllSettings, updateSetting } from "@/api/settings.api";
 
 /* ───────── DEFAULT SHAPE (UI ONLY) ───────── */
 const DEFAULT_SETTINGS = {
@@ -20,6 +17,9 @@ const DEFAULT_SETTINGS = {
     enabled: true,
     afterHours: 48,
   },
+  autoSession: {
+    enabled: false,
+  },
   receipt: {
     restaurantName: "Hotel",
     gstin: "33AAAAA0000A1Z5",
@@ -32,9 +32,7 @@ const DEFAULT_SETTINGS = {
 type SettingsMap = typeof DEFAULT_SETTINGS;
 
 export default function SettingsPage() {
-  const [settings, setSettings] =
-    useState<SettingsMap>(DEFAULT_SETTINGS);
-
+  const [settings, setSettings] = useState<SettingsMap>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
 
@@ -65,7 +63,13 @@ export default function SettingsPage() {
           case "autoCancel":
             merged.autoCancel = {
               enabled: true,
-              afterHours: s.value.hours,
+              afterHours: s.value.afterHours,
+            };
+            break;
+
+          case "autoSession":
+            merged.autoSession = {
+              enabled: s.value.enabled,
             };
             break;
 
@@ -83,7 +87,8 @@ export default function SettingsPage() {
     })();
   }, []);
 
-  /* ───────── SIMPLE SAVE (gst, receipt) ───────── */
+  /* ───────── SAVE HANDLERS ───────── */
+
   const save = async (key: "gst" | "receipt") => {
     setSaving(key);
     await updateSetting(key, settings[key]);
@@ -91,7 +96,6 @@ export default function SettingsPage() {
     alert("Saved");
   };
 
-  /* ───────── SYSTEM SAVE ───────── */
   const saveSystem = async () => {
     setSaving("system");
 
@@ -112,12 +116,22 @@ export default function SettingsPage() {
     alert("Saved");
   };
 
-  /* ───────── AUTO CANCEL SAVE ───────── */
   const saveAutoCancel = async () => {
     setSaving("autoCancel");
 
     await updateSetting("autoCancel", {
       hours: settings.autoCancel.afterHours,
+    });
+
+    setSaving(null);
+    alert("Saved");
+  };
+
+  const saveAutoSession = async () => {
+    setSaving("autoSession");
+
+    await updateSetting("autoSession", {
+      enabled: settings.autoSession.enabled,
     });
 
     setSaving(null);
@@ -144,7 +158,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* ───────── GRID (MAIN SETTINGS) ───────── */}
+      {/* GRID */}
       <div
         style={{
           display: "grid",
@@ -176,10 +190,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  gst: {
-                    ...s.gst,
-                    percentage: Number(v),
-                  },
+                  gst: { ...s.gst, percentage: Number(v) },
                 }))
               }
             />
@@ -192,19 +203,13 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  gst: {
-                    ...s.gst,
-                    priceIncludesTax: v,
-                  },
+                  gst: { ...s.gst, priceIncludesTax: v },
                 }))
               }
             />
           </Row>
 
-          <Save
-            loading={saving === "gst"}
-            onClick={() => save("gst")}
-          />
+          <Save loading={saving === "gst"} onClick={() => save("gst")} />
         </Card>
 
         {/* SYSTEM */}
@@ -216,10 +221,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  system: {
-                    ...s.system,
-                    kitchenEnabled: v,
-                  },
+                  system: { ...s.system, kitchenEnabled: v },
                 }))
               }
             />
@@ -232,10 +234,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  system: {
-                    ...s.system,
-                    syncEnabled: v,
-                  },
+                  system: { ...s.system, syncEnabled: v },
                 }))
               }
             />
@@ -249,22 +248,16 @@ export default function SettingsPage() {
                 if (v && !confirm("Lock POS completely?")) return;
                 setSettings(s => ({
                   ...s,
-                  system: {
-                    ...s.system,
-                    posLocked: v,
-                  },
+                  system: { ...s.system, posLocked: v },
                 }));
               }}
             />
           </Row>
 
-          <Save
-            loading={saving === "system"}
-            onClick={saveSystem}
-          />
+          <Save loading={saving === "system"} onClick={saveSystem} />
         </Card>
 
-        {/* AUTO CANCEL */}
+        {/* AUTO CANCEL (UNCHANGED) */}
         <Card title="Auto Cancel" desc="Cleanup stale orders">
           <Row>
             <Label>Enabled</Label>
@@ -273,10 +266,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  autoCancel: {
-                    ...s.autoCancel,
-                    enabled: v,
-                  },
+                  autoCancel: { ...s.autoCancel, enabled: v },
                 }))
               }
             />
@@ -305,9 +295,33 @@ export default function SettingsPage() {
             onClick={saveAutoCancel}
           />
         </Card>
+
+        {/* AUTO SESSION (SEPARATE) */}
+        <Card
+          title="Auto Session"
+          desc="Automatically switch sessions based on timing"
+        >
+          <Row>
+            <Label>Enabled</Label>
+            <Toggle
+              checked={settings.autoSession.enabled}
+              onChange={(v) =>
+                setSettings(s => ({
+                  ...s,
+                  autoSession: { enabled: v },
+                }))
+              }
+            />
+          </Row>
+
+          <Save
+            loading={saving === "autoSession"}
+            onClick={saveAutoSession}
+          />
+        </Card>
       </div>
 
-      {/* ───────── RECEIPT (SEPARATE, BOTTOM) ───────── */}
+      {/* RECEIPT */}
       <div style={{ marginTop: 24 }}>
         <Card title="Receipt" desc="Printed bill layout">
           <Row>
@@ -333,10 +347,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  receipt: {
-                    ...s.receipt,
-                    gstin: v,
-                  },
+                  receipt: { ...s.receipt, gstin: v },
                 }))
               }
             />
@@ -349,10 +360,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  receipt: {
-                    ...s.receipt,
-                    header: v,
-                  },
+                  receipt: { ...s.receipt, header: v },
                 }))
               }
             />
@@ -365,10 +373,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  receipt: {
-                    ...s.receipt,
-                    footer: v,
-                  },
+                  receipt: { ...s.receipt, footer: v },
                 }))
               }
             />
@@ -390,10 +395,7 @@ export default function SettingsPage() {
             />
           </Row>
 
-          <Save
-            loading={saving === "receipt"}
-            onClick={() => save("receipt")}
-          />
+          <Save loading={saving === "receipt"} onClick={() => save("receipt")} />
         </Card>
       </div>
     </div>
@@ -406,9 +408,7 @@ function Card({ title, desc, children }: any) {
   return (
     <div className="menu-card">
       <h3>{title}</h3>
-      <p style={{ opacity: 0.6, marginBottom: 12 }}>
-        {desc}
-      </p>
+      <p style={{ opacity: 0.6, marginBottom: 12 }}>{desc}</p>
       {children}
     </div>
   );
@@ -440,9 +440,7 @@ function Toggle({ checked, onChange }: any) {
       <input
         type="checkbox"
         checked={checked}
-        onChange={(e) =>
-          onChange(e.target.checked)
-        }
+        onChange={(e) => onChange(e.target.checked)}
       />
       <span className="slider" />
     </label>
@@ -454,9 +452,7 @@ function Input({ value, onChange, ...rest }: any) {
     <input
       {...rest}
       value={value}
-      onChange={(e) =>
-        onChange(e.target.value)
-      }
+      onChange={(e) => onChange(e.target.value)}
       style={{ width: 180 }}
     />
   );

@@ -7,6 +7,7 @@ import {
   updateMenuItem,
   toggleMenuItem,
   deleteMenuItem,
+  toggleSessionOverride,
 } from "@/api/menu.api";
 
 interface MenuState {
@@ -19,10 +20,11 @@ interface MenuState {
   create: (name: string, price: number, session: string) => Promise<void>;
   update: (id: string, data: Partial<MenuItem>) => Promise<void>;
   toggle: (id: string, isEnabled: boolean) => Promise<void>;
+  toggleSessionOverride: (id: string, sessionOverride: boolean) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
-export const useMenuStore = create<MenuState>((set) => ({
+export const useMenuStore = create<MenuState>((set, get) => ({
   items: [],
   allItems: [],
   loading: false,
@@ -89,6 +91,18 @@ export const useMenuStore = create<MenuState>((set) => ({
         : state.items.filter((i) => i.id !== id),
     }));
   },
+
+  toggleSessionOverride: async (id, sessionOverride) => {
+    await toggleSessionOverride(id, sessionOverride);
+
+    set((state) => ({
+      allItems: state.allItems.map((i) =>
+        i.id === id ? { ...i, sessionOverride } : i
+      ),
+    }));
+    await get().loadMenus();
+  },
+
 
   remove: async (id) => {
     await deleteMenuItem(id);

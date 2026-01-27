@@ -620,7 +620,13 @@ button:focus-visible {
 .menu-table-header,
 .menu-table-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 100px 160px;
+  grid-template-columns:
+    2fr      /* Name */
+    1fr      /* Price */
+    1fr      /* Session */
+    100px    /* Enabled */
+    120px    /* Override */
+    160px;   /* Actions */
   gap: 8px;
   align-items: center;
 }
@@ -723,15 +729,46 @@ button:focus-visible {
 
 /* ===== SESSION MANAGEMENT ===== */
 
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .session-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 2fr;
+  grid-template-columns:
+    2fr     /* Name */
+    1fr     /* Status */
+    1fr     /* Start */
+    1fr     /* End */
+    2fr;    /* Actions */
+
   align-items: center;
   padding: 14px 16px;
   border-radius: 14px;
   background: #151515;
   margin-bottom: 10px;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  gap: 12px;
+}
+
+.session-table-header {
+  display: grid;
+  grid-template-columns:
+    2fr     /* Name */
+    1fr     /* Status */
+    1fr     /* Start */
+    1fr     /* End */
+    2fr;    /* Actions */
+
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9ca3af;
+  border-bottom: 1px solid #2a2a2a;
 }
 
 .session-row.active {

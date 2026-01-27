@@ -18,3 +18,13 @@ export const switchSession = (name: string) =>
 
 export const deleteSession = (id: string) =>
   api.delete(`/sessions/${id}`);
+
+export const updateSessionTiming = (
+  id: string,
+  startTime: string,
+  endTime: string
+) =>
+  api.patch<Session>(`/sessions/${id}`, {
+    startTime,
+    endTime,
+  });

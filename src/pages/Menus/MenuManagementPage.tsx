@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMenuStore } from "@/store/menu.store";
 import { useSessionStore } from "@/store/session.store";
+import { toggleSessionOverride } from "@/api/menu.api";
 
 const PAGE_SIZE = 8;
 
@@ -11,6 +12,7 @@ export default function MenuManagementPage() {
     create,
     update,
     toggle,
+    toggleSessionOverride,
     remove,
   } = useMenuStore();
 
@@ -129,7 +131,7 @@ export default function MenuManagementPage() {
         <span>Price</span>
         <span>Session</span>
         <span>Enabled</span>
-        <span>Actions</span>
+        <span>Override</span>
       </div>
 
       {/* TABLE BODY */}
@@ -191,6 +193,18 @@ export default function MenuManagementPage() {
                   disabled={!item.isActive}
                   onChange={(e) =>
                     toggle(item.id, e.target.checked)
+                  }
+                />
+                <span className="slider" />
+              </label>
+
+              <label className="pos-toggle">
+                <input
+                  type="checkbox"
+                  checked={item.sessionOverride}
+                  disabled={!item.isActive}
+                  onChange={(e) =>
+                    toggleSessionOverride(item.id, e.target.checked)
                   }
                 />
                 <span className="slider" />

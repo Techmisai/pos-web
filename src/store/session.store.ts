@@ -1,13 +1,14 @@
 import { create } from "zustand";
 import {
-  Session,
   getSessions,
   getAllSessions,
   createSession,
   updateSession,
   switchSession,
   deleteSession,
+  updateSessionTiming,
 } from "@/api/session.api";
+import { Session } from "@/domain/session";
 
 interface SessionState {
   sessions: Session[];
@@ -20,6 +21,11 @@ interface SessionState {
   rename: (id: string, name: string) => Promise<void>;
   activate: (name: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  updateTiming: (
+    id: string,
+    startTime: string,
+    endTime: string
+  ) => Promise<void>;
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -89,6 +95,19 @@ export const useSessionStore = create<SessionState>((set) => ({
         s.id === id
           ? { ...s, isDeleted: true }
           : s
+      ),
+    }));
+  },
+
+  updateTiming: async (id, startTime, endTime) => {
+    const res = await updateSessionTiming(id, startTime, endTime);
+
+    set((state) => ({
+      sessions: state.sessions.map((s) =>
+        s.id === id ? res.data : s
+      ),
+      allSessions: state.allSessions.map((s) =>
+        s.id === id ? res.data : s
       ),
     }));
   },

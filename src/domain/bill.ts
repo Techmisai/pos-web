@@ -3,5 +3,7 @@ export interface Bill {
   orderId: string;
   billNo: string;
   total: number;
+  subtotal: number;
+  gstAmount: number;
   createdAt: string;
 }

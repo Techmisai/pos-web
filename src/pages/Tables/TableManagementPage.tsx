@@ -118,7 +118,7 @@ export default function TableManagementPage() {
                     setStatus(table.id, "MAINTENANCE")
                 }
                 >
-                MAINT
+                MAINTENANCE
                 </button>
             )}
 
@@ -134,7 +134,7 @@ export default function TableManagementPage() {
                 </button>
             )}
 
-            {/* DISABLE (only when FREE) */}
+            {/* DISABLE (only when FREE)
             <button
             disabled={
                 !table.isActive ||
@@ -151,7 +151,7 @@ export default function TableManagementPage() {
             }}
             >
             DELETE
-            </button>
+            </button> */}
             </div>
           </div>
         ))}

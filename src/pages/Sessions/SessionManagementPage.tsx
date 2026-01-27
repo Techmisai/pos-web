@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSessionStore } from "@/store/session.store";
+import { getSetting } from "@/api/settings.api";
 
 export default function SessionManagementPage() {
   const {
@@ -9,14 +10,27 @@ export default function SessionManagementPage() {
     rename,
     activate,
     remove,
+    updateTiming,
   } = useSessionStore();
 
   const [newName, setNewName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
+  const [editStartTime, setEditStartTime] = useState("00:00");
+  const [editEndTime, setEditEndTime] = useState("00:00");
+  const [autoSessionEnabled, setAutoSessionEnabled] = useState(false);
 
   useEffect(() => {
     loadAllSessions();
+
+    (async () => {
+      try {
+        const res = await getSetting("autoSession");
+        setAutoSessionEnabled(res.data.enabled === true);
+      } catch {
+        setAutoSessionEnabled(false);
+      }
+    })();
   }, [loadAllSessions]);
 
   return (
@@ -26,15 +40,35 @@ export default function SessionManagementPage() {
         <h2 className="menu-title">Session Management</h2>
       </div>
 
+      {/* AUTO SESSION WARNING */}
+      {autoSessionEnabled && (
+        <div
+          style={{
+            background: "#1f2933",
+            border: "1px solid #f59e0b",
+            color: "#fbbf24",
+            padding: "12px 16px",
+            borderRadius: 10,
+            marginBottom: 16,
+            fontWeight: 600,
+          }}
+        >
+          ⚠️ Auto Session is enabled.  
+          Disable it from <b>Settings → Auto Session</b> to manage sessions manually.
+        </div>
+      )}
+
       {/* CREATE SESSION */}
       <div className="menu-create-row">
         <input
           placeholder="New session name"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
+          disabled={autoSessionEnabled}
         />
 
         <button
+          disabled={autoSessionEnabled}
           onClick={() => {
             if (!newName.trim()) return;
             create(newName.trim());
@@ -46,9 +80,11 @@ export default function SessionManagementPage() {
       </div>
 
       {/* TABLE HEADER */}
-      <div className="menu-table-header">
+      <div className="session-table-header">
         <span>Name</span>
         <span>Status</span>
+        <span>Start</span>
+        <span>End</span>
         <span>Actions</span>
       </div>
 
@@ -69,9 +105,8 @@ export default function SessionManagementPage() {
               {isEditing && !isIgnored ? (
                 <input
                   value={editName}
-                  onChange={(e) =>
-                    setEditName(e.target.value)
-                  }
+                  disabled={autoSessionEnabled}
+                  onChange={(e) => setEditName(e.target.value)}
                 />
               ) : (
                 <span>{s.name}</span>
@@ -86,14 +121,51 @@ export default function SessionManagementPage() {
                   : "INACTIVE"}
               </span>
 
+              {/* START TIME */}
+              {isEditing && !isIgnored ? (
+                <input
+                  type="time"
+                  value={editStartTime}
+                  disabled={autoSessionEnabled}
+                  onChange={(e) => setEditStartTime(e.target.value)}
+                />
+              ) : (
+                <span>{s.startTime}</span>
+              )}
+
+              {/* END TIME */}
+              {isEditing && !isIgnored ? (
+                <input
+                  type="time"
+                  value={editEndTime}
+                  disabled={autoSessionEnabled}
+                  onChange={(e) => setEditEndTime(e.target.value)}
+                />
+              ) : (
+                <span>{s.endTime}</span>
+              )}
+
               {/* ACTIONS */}
               {isEditing && !isIgnored ? (
                 <div className="session-actions">
                   <button
                     className="primary"
-                    onClick={() => {
+                    disabled={autoSessionEnabled}
+                    onClick={async () => {
                       if (!editName.trim()) return;
-                      rename(s.id, editName.trim());
+
+                      if (editStartTime === editEndTime) {
+                        alert("Start and end time cannot be same");
+                        return;
+                      }
+
+                      await rename(s.id, editName.trim());
+                      await updateTiming(
+                        s.id,
+                        editStartTime,
+                        editEndTime
+                      );
+
                       setEditingId(null);
                     }}
                   >
@@ -102,9 +174,7 @@ export default function SessionManagementPage() {
 
                   <button
                     className="secondary"
-                    onClick={() =>
-                      setEditingId(null)
-                    }
+                    onClick={() => setEditingId(null)}
                   >
                     Cancel
                   </button>
@@ -115,6 +185,7 @@ export default function SessionManagementPage() {
                     <>
                       <button
                         className="primary"
+                        disabled={autoSessionEnabled}
                         onClick={() => {
                           if (
                             confirm(
@@ -130,16 +201,20 @@ export default function SessionManagementPage() {
 
                       <button
                         className="secondary"
+                        disabled={autoSessionEnabled}
                         onClick={() => {
                           setEditingId(s.id);
                           setEditName(s.name);
+                          setEditStartTime(s.startTime ?? "00:00");
+                          setEditEndTime(s.endTime ?? "00:00");
                         }}
                       >
-                        Rename
+                        Edit
                       </button>
 
                       <button
                         className="danger"
+                        disabled={autoSessionEnabled}
                         onClick={() => {
                           if (
                             confirm(

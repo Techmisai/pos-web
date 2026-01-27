@@ -36,5 +36,13 @@ export const toggleMenuItem = (
     isEnabled,
   });
 
+export const toggleSessionOverride = (
+  id: string,
+  sessionOverride: boolean
+) =>
+  api.patch<MenuItem>(`/menu/items/${id}/sessionOverride`, {
+    sessionOverride,
+  });
+
 export const deleteMenuItem = (id: string) =>
   api.delete(`/menu/items/${id}`);
