@@ -610,27 +610,73 @@ button:focus-visible {
 
 /* ===== MENU MANAGEMENT ===== */
 
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  color: #e5e7eb;
+}
+
+/* ───────── HEADER ───────── */
+
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.menu-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ───────── CREATE ROW ───────── */
+
 .menu-create-row {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr auto;
   gap: 8px;
-  margin-bottom: 12px;
 }
+
+.menu-create-row input,
+.menu-create-row select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #2a2a2a;
+  border: 1px solid #333;
+  color: #fff;
+}
+
+.menu-create-row button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+/* ───────── TABLE HEADER ───────── */
 
 .menu-table-header,
 .menu-table-row {
   display: grid;
   grid-template-columns:
-    2fr      /* Name */
-    1fr      /* Price */
-    1fr      /* Session */
-    100px    /* Enabled */
-    120px    /* Override */
-    160px;   /* Actions */
+    2fr        /* Name */
+    1fr        /* Price */
+    1.2fr      /* Session */
+    2fr        /* Swiggy IDs */
+    2fr        /* Zomato IDs */
+    90px       /* Enabled */
+    90px       /* Override */
+    140px;     /* Actions */
+
   gap: 8px;
   align-items: center;
 }
 
+/* Header */
 .menu-table-header {
   padding: 8px 12px;
   font-size: 12px;
@@ -639,30 +685,150 @@ button:focus-visible {
   border-bottom: 1px solid #2a2a2a;
 }
 
+/* ───────── TABLE BODY ───────── */
+
 .menu-table-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+/* Row */
 .menu-table-row {
   padding: 10px 12px;
   border-radius: 10px;
   background: #151515;
+  overflow: hidden; /* 🔑 prevents edit overflow */
 }
 
+/* Disabled rows */
 .menu-table-row.disabled {
   opacity: 0.4;
+  pointer-events: none;
 }
+
+/* ───────── INPUT SAFETY (CRITICAL) ───────── */
+
+.menu-table-row input,
+.menu-table-row select {
+  width: 100%;
+  min-width: 0;            /* 🔑 grid overflow fix */
+  box-sizing: border-box;  /* 🔑 */
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+/* External ID inputs */
+.external-id-input {
+  font-size: 12px;
+}
+
+/* External ID text (view mode) */
+.external-id-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+
+/* ───────── ACTION BUTTONS ───────── */
 
 .menu-actions {
   display: flex;
   gap: 6px;
+  justify-content: flex-end;
+}
+
+.menu-actions button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.menu-actions button:first-child {
+  background: #374151;
+  color: #fff;
 }
 
 .menu-actions .danger {
   background: linear-gradient(180deg, #dc2626, #991b1b);
   color: #fff;
+}
+
+/* ───────── TOGGLE SWITCH ───────── */
+
+.pos-toggle {
+  position: relative;
+  width: 42px;
+  height: 22px;
+}
+
+.pos-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.pos-toggle .slider {
+  position: absolute;
+  cursor: pointer;
+  background-color: #374151;
+  border-radius: 22px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: 0.2s;
+}
+
+.pos-toggle .slider::before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.pos-toggle input:checked + .slider {
+  background-color: #22c55e;
+}
+
+.pos-toggle input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+/* ───────── PAGINATION ───────── */
+
+.menu-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.menu-pagination button {
+  padding: 6px 12px;
+  background: #1f2937;
+  color: #fff;
+  border: 1px solid #333;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.menu-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* ===== POS TOGGLE ===== */
@@ -853,31 +1019,106 @@ button:disabled {
 /* ===== REPORT MANAGEMENT ===== */
 
 .report-container {
-  padding: 16px;
+  padding: 16px 20px;
+  background: #0f0f0f;
+  min-height: 100%;
+  color: #ffffff;
+}
+
+.report-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 14px;
 }
 
 .report-filters {
   display: flex;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.report-filters select {
+  background: #151515;
+  color: #fff;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  padding: 8px 10px;
+  outline: none;
+  min-width: 140px;
+}
+
+.report-filters select:hover {
+  border-color: #2e7d32;
 }
 
 .report-table {
-  width: 100%;
-  border-collapse: collapse;
+  background: #151515;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
 }
 
-.report-table th,
-.report-table td {
-  padding: 8px;
-  border-bottom: 1px solid #ddd;
+.report-table-header {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  padding: 10px 14px;
+  background: #1c1c1c;
+  border-bottom: 1px solid #2a2a2a;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b5b5b5;
+}
+
+.report-table-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  padding: 12px 14px;
+  font-size: 14px;
+  border-bottom: 1px solid #222;
+}
+
+.report-table-row:hover {
+  background: #1f1f1f;
+}
+
+.table-state {
+  padding: 24px;
+  text-align: center;
+  color: #888;
+  background: #151515;
+  border-radius: 8px;
 }
 
 .pagination {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.page-btn {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.page-btn:hover {
+  background: #3fa04a;
+}
+
+.page-btn:disabled {
+  background: #333;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 13px;
+  color: #b5b5b5;
 }
 
 /* ===== DASHBOARD MANAGEMENT ===== */
@@ -994,5 +1235,187 @@ button:disabled {
   font-size: 14px;
 }
 
-/* ===== SETTINGS MANAGEMENT ===== */
+/* ===== DELIVERY ORDER MANAGEMENT ===== */
 
+.order-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px 24px;
+  gap: 16px;
+}
+
+.order-container.empty {
+  gap: 20px;
+}
+
+.muted {
+  opacity: 0.6;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.order-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.order-sub-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.order-status {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.source-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.source-badge.swiggy {
+  background: #fc8019;
+  color: #000;
+}
+
+.external-id {
+  opacity: 0.75;
+}
+
+.order-time {
+  opacity: 0.6;
+}
+
+.order-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: 4px;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.03),
+    rgba(255, 255, 255, 0.01)
+  );
+  border-radius: 10px;
+}
+
+.item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.order-item-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.item-session {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.order-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 160px;
+  justify-content: flex-end;
+}
+
+.qty {
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.amount {
+  font-weight: 600;
+  font-size: 15px;
+  min-width: 60px;
+  text-align: right;
+}
+
+.order-actions-fixed {
+  display: flex;
+  gap: 16px;
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top: 1px solid #2a2a2a;
+}
+
+.billing-confirm-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 14px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.billing-confirm-btn.active:first-child {
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
+  color: #fff;
+}
+
+.billing-confirm-btn.active:last-child {
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  color: #fff;
+}
+
+.billing-confirm-btn.disabled,
+.billing-confirm-btn:disabled {
+  background: #2a2a2a;
+  color: #777;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.billing-confirm-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.billing-cancel-btn {
+  flex: 1;
+  padding: 16px;
+  font-size: 16px;
+  border-radius: 14px;
+  border: none;
+  font-weight: 600;
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.billing-cancel-btn:disabled {
+  background: #2a2a2a;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.billing-cancel-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}

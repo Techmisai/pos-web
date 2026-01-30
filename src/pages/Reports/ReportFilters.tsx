@@ -1,10 +1,11 @@
 import React from "react";
+import { ReportType } from "./reportColumns";
 
 interface Props {
-  type: string;
+  type: ReportType;
   year: number;
   month: number;
-  onTypeChange: (v: string) => void;
+  onTypeChange: (v: ReportType) => void;
   onYearChange: (v: number) => void;
   onMonthChange: (v: number) => void;
 }
@@ -19,28 +20,27 @@ export function ReportFilters({
 }: Props) {
   return (
     <div className="report-filters">
-      <select value={type} onChange={(e) => onTypeChange(e.target.value)}>
+      <select value={type} onChange={(e) => onTypeChange(e.target.value as ReportType)}>
         <option value="orders">Orders</option>
         <option value="order-items">Order Items</option>
         <option value="bills">Bills</option>
         <option value="payments">Payments</option>
       </select>
 
-      <input
-        type="number"
-        value={year}
-        onChange={(e) => onYearChange(Number(e.target.value))}
-        placeholder="Year"
-      />
+      <select value={month} onChange={(e) => onMonthChange(Number(e.target.value))}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <option key={i + 1} value={i + 1}>
+            {new Date(0, i).toLocaleString("default", { month: "long" })}
+          </option>
+        ))}
+      </select>
 
-      <input
-        type="number"
-        value={month}
-        min={1}
-        max={12}
-        onChange={(e) => onMonthChange(Number(e.target.value))}
-        placeholder="Month"
-      />
+      <select value={year} onChange={(e) => onYearChange(Number(e.target.value))}>
+        {Array.from({ length: 5 }).map((_, i) => {
+          const y = new Date().getFullYear() - i;
+          return <option key={y} value={y}>{y}</option>;
+        })}
+      </select>
     </div>
   );
 }

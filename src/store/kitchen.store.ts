@@ -16,8 +16,11 @@ interface KitchenState {
   load: () => Promise<void>;
   startPolling: () => () => void;
 
-  loadSummary: (orderId: string) => Promise<void>;
-  loadSummariesForOrders: (orderIds: string[]) => Promise<void>;
+  loadSummary: (orderId: string, force?: boolean) => Promise<void>;
+  loadSummariesForOrders: (
+    orderIds: string[],
+    force?: boolean
+  ) => Promise<void>;
 
   updateItemStatus: (
     itemId: string,
@@ -25,9 +28,7 @@ interface KitchenState {
   ) => Promise<void>;
 
   completeTicket: (ticketId: string) => Promise<void>;
-
   completeAllTickets: () => Promise<void>;
-
   markCapNotified: (orderId: string) => void;
 }
 
@@ -36,7 +37,6 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
   summaries: {},
   loading: false,
 
-  // ───────── LOAD KITCHEN TICKETS ─────────
   load: async () => {
     set({ loading: true });
     try {
@@ -57,29 +57,25 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     return () => clearInterval(id);
   },
 
-  // ───────── KITCHEN SUMMARY ─────────
-  loadSummary: async (orderId) => {
-    try {
-      const res = await getKitchenOrderSummary(orderId);
+  loadSummary: async (orderId, force = false) => {
+    if (!force && get().summaries[orderId]) return;
 
-      set((state) => ({
-        summaries: {
-          ...state.summaries,
-          [orderId]: res.data,
-        },
-      }));
-    } catch {
-      // kitchen summary must never break UI
-    }
+    const res = await getKitchenOrderSummary(orderId);
+
+    set(state => ({
+      summaries: {
+        ...state.summaries,
+        [orderId]: res.data,
+      },
+    }));
   },
 
-  loadSummariesForOrders: async (orderIds) => {
+  loadSummariesForOrders: async (orderIds, force = false) => {
     await Promise.all(
-      orderIds.map((id) => get().loadSummary(id))
+      orderIds.map(id => get().loadSummary(id, force))
     );
   },
 
-  // ───────── ITEM STATUS ─────────
   updateItemStatus: async (itemId, status) => {
     await updateKitchenItemStatus(itemId, status);
 
@@ -93,7 +89,6 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     }));
   },
   
-  // ───────── COMPLETE TICKET ─────────
   completeTicket: async (ticketId: string) => {
     await completeKitchenTicket(ticketId);
 

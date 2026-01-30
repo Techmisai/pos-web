@@ -5,6 +5,7 @@ import { useBillingStore } from "@/store/billing.store";
 import { useKitchenStore } from "@/store";
 import { CookingPot } from "lucide-react";
 import { notifyCaptainApi } from "@/api/kitchen.api";
+import { useNavigate } from "react-router-dom";
 
 const ORDER_COLORS: Record<string, string> = {
   CREATED: "#546e7a",
@@ -35,6 +36,7 @@ export function ParcelEntryPanel({
     activeOrders,
     loadActiveOrders,
     loadOrder,
+    loadOrderWithBill,
   } = useOrderStore();
 
   const { loadBill } = useBillingStore();
@@ -49,7 +51,7 @@ export function ParcelEntryPanel({
 
   useEffect(() => {
     loadActiveOrders();
-  }, []);
+  }, [mode]);
 
   useEffect(() => {
     setPage(0);
@@ -57,12 +59,16 @@ export function ParcelEntryPanel({
   }, [activeOrders.length, mode]);
 
   useEffect(() => {
-    const orderIds = activeOrders
-      .filter((o) => o.orderType === mode)
-      .map((o) => o.id);
+    const ids = activeOrders
+      .filter(
+        o =>
+          o.orderType === mode &&
+          !["COMPLETED", "CANCELLED"].includes(o.status)
+      )
+      .map(o => o.id);
 
-    if (orderIds.length > 0) {
-      loadSummariesForOrders(orderIds);
+    if (ids.length) {
+      loadSummariesForOrders(ids, true);
     }
   }, [activeOrders, mode]);
 
@@ -107,16 +113,33 @@ export function ParcelEntryPanel({
     loadOrder(order, []);
   };
 
+  const navigate = useNavigate();
+
   const onSelectOrder = async (o: any) => {
+    const isReadOnly = o.status === "COMPLETED" || o.status === "CANCELLED";
+
+    /* ───── DELIVERY ───── */
+    if (mode === "DELIVERY") {
+      if (isReadOnly) {
+
+        await loadOrderWithBill(o.id);
+        return;
+      }
+
+      await loadOrderWithBill(o.id);
+      navigate(`/delivery/${o.id}`);
+
+      return;
+    }
+
+    /* ───── PARCEL / DINE-IN ───── */
+
     loadOrder(o, o.items ?? []);
 
     const billRes = await getBillByOrder(o.id);
     loadBill(billRes.data ?? null);
 
-    const index = active.findIndex(
-      (x) => x.id === o.id
-    );
-
+    const index = active.findIndex((x) => x.id === o.id);
     if (index !== -1) {
       setPage(Math.floor(index / ORDERS_PER_PAGE));
     }
@@ -153,7 +176,7 @@ export function ParcelEntryPanel({
       >
         {/* ───── LEFT: ACTIVE ───── */}
         <div style={{ flex: 0.5 }}>
-          {active.length === 0 && (
+          {active.length === 0 && mode.toLowerCase() === "delivery" && (
             <p style={{ opacity: 0.6 }}>
               No active {mode.toLowerCase()} orders
             </p>
@@ -171,29 +194,31 @@ export function ParcelEntryPanel({
                 justifyContent: "flex-start",
               }}
             >
-              {/* CREATE CARD */}
-              <button
-                onClick={onCreate}
-                style={{
-                  width: CARD_WIDTH,
-                  minHeight: 85,
-                  padding: 12,
-                  border: "2px dashed #555",
-                  background: "#2a2a2a",
-                  color: "#bbb",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                }}
-              >
-                <div style={{ fontSize: 28 }}>+</div>
-                <div style={{ fontSize: 13 }}>
-                  Create Order
-                </div>
-              </button>
+              {/* CREATE CARD – PARCEL ONLY */}
+              {mode === "PARCEL" && (
+                <button
+                  onClick={onCreate}
+                  style={{
+                    width: CARD_WIDTH,
+                    minHeight: 85,
+                    padding: 12,
+                    border: "2px dashed #555",
+                    background: "#2a2a2a",
+                    color: "#bbb",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ fontSize: 28 }}>+</div>
+                  <div style={{ fontSize: 13 }}>
+                    Create Order
+                  </div>
+                </button>
+              )}
 
               {pagedOrders.map((o) => (
                 <button

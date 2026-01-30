@@ -5,3 +5,5 @@ export * from "./bill";
 export * from "./table";
 export * from "./kitchen";
 export * from "./session";
+export * from "./dashboard";
+export * from "./settings";

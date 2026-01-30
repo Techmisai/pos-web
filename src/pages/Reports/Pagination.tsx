@@ -12,21 +12,23 @@ export function Pagination({ page, totalPages, onChange }: Props) {
   return (
     <div className="pagination">
       <button
+        className="page-btn"
         disabled={page === 1}
         onClick={() => onChange(page - 1)}
       >
-        Prev
+        ← Prev
       </button>
 
-      <span>
-        Page {page} / {totalPages}
+      <span className="page-info">
+        Page <strong>{page}</strong> of {totalPages}
       </span>
 
       <button
+        className="page-btn"
         disabled={page === totalPages}
         onClick={() => onChange(page + 1)}
       >
-        Next
+        Next →
       </button>
     </div>
   );

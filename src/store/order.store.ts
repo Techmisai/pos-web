@@ -5,17 +5,21 @@ import {
   addItemToOrder,
   getTodayActiveOrders,
   updateOrderItemQty,
+  getOrderWithBill,
+  updateOrderStatus,
+  completeDeliveryOrderApi,
 } from "@/api";
 import { cancelOrderApi } from "@/api";
 import { sendToKitchenApi } from "@/api/kitchen.api";
 import { useTableStore } from "./table.store";
+import { useBillingStore } from "./billing.store";
 
 interface OrderState {
   order: Order | null;
   items: OrderItem[];
   activeOrders: Order[];
-
   sentToKitchen: boolean;
+  showOrderDialog: boolean;
 
   createNewOrder: (type: OrderType, tableNo?: string) => Promise<Order>;
   addItem: (menuItemId: string, qty: number) => Promise<void>;
@@ -24,11 +28,10 @@ interface OrderState {
   cancelOrder: (reason: string) => Promise<void>;
   loadOrder: (order: Order, items: OrderItem[]) => Promise<void>;
   loadActiveOrders: () => Promise<void>;
-
-  showOrderDialog: boolean;
+  loadOrderWithBill: (orderId: string) => Promise<void>;
+  updateStatus: (status: Order["status"]) => Promise<void>;
   openOrderDialog: () => void;
   closeOrderDialog: () => void;
-
   reset: () => void;
 }
 
@@ -51,6 +54,13 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   addItem: async (menuItemId, qty) => {
     const { order, items } = get();
     if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
 
     const isFirstItem = items.length === 0;
 
@@ -79,7 +89,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       };
     });
 
-    if (isFirstItem) {
+    if (isFirstItem && order.orderType === "DINE_IN") {
       const { selectedTable, setStatus } =
         useTableStore.getState();
 
@@ -90,6 +100,16 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   },
 
   updateItemQty: async (orderItemId, delta) => {
+    const { order } = get();
+    if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
+
     await updateOrderItemQty(orderItemId, delta);
 
     set((state) => {
@@ -123,7 +143,6 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   sendToKitchen: async () => {
     const { order, sentToKitchen, items } = get();
     if (!order || sentToKitchen || items.length === 0) return;
-
     await sendToKitchenApi(order.id);
     set({ sentToKitchen: true });
   },
@@ -147,6 +166,32 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   loadActiveOrders: async () => {
     const res = await getTodayActiveOrders();
     set({ activeOrders: res.data ?? [] });
+  },
+
+  loadOrderWithBill: async (orderId: string) => {
+    const res = await getOrderWithBill(orderId);
+
+    set({
+      order: res.data.order,
+      items: res.data.items,
+      sentToKitchen: false,
+    });
+
+    useBillingStore.getState().loadBill(res.data.bill);
+  },
+
+  updateStatus: async (status) => {
+    const { order } = get();
+    if (!order) return;
+
+    await updateOrderStatus(order.id, status);
+
+    set({
+      order: {
+        ...order,
+        status,
+      },
+    });
   },
 
   reset: () =>

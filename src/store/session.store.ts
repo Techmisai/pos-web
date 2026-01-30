@@ -7,6 +7,7 @@ import {
   switchSession,
   deleteSession,
   updateSessionTiming,
+  deactivateAllSessions,
 } from "@/api/session.api";
 import { Session } from "@/domain/session";
 
@@ -26,6 +27,7 @@ interface SessionState {
     startTime: string,
     endTime: string
   ) => Promise<void>;
+  deactivateAll: () => Promise<void>;
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -109,6 +111,21 @@ export const useSessionStore = create<SessionState>((set) => ({
       allSessions: state.allSessions.map((s) =>
         s.id === id ? res.data : s
       ),
+    }));
+  },
+
+  deactivateAll: async () => {
+    await deactivateAllSessions();
+
+    set((state) => ({
+      sessions: state.sessions.map((s) => ({
+        ...s,
+        isActive: false,
+      })),
+      allSessions: state.allSessions.map((s) => ({
+        ...s,
+        isActive: false,
+      })),
     }));
   },
 }));

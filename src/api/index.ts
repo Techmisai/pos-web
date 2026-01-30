@@ -4,3 +4,8 @@ export * from "./billing.api";
 export * from "./tables.api";
 export * from "./kitchen.api";
 export * from "./tables.api";
+export * from "./externalMenu.api";
+export * from "./settings.api";
+export * from "./session.api";
+export * from "./reports.api";
+export * from "./dashboard.api";

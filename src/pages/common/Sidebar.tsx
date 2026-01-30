@@ -27,7 +27,10 @@ export function Sidebar() {
       />
       <SidebarBtn
         label="Orders"
-        active={isActive("/orders")}
+        active={
+          isActive("/orders") ||
+          isActive("/delivery")
+        }
         onClick={() => navigate("/orders")}
       />
       <SidebarBtn

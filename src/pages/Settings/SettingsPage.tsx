@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { getAllSettings, updateSetting } from "@/api/settings.api";
 
-/* ───────── DEFAULT SHAPE (UI ONLY) ───────── */
+/* ───────── DEFAULT SHAPE (MATCHES BACKEND) ───────── */
 const DEFAULT_SETTINGS = {
   gst: {
     enabled: false,
-    percentage: 0,
+    rate: 0,
     priceIncludesTax: false,
+    rounding: "NEAREST",
   },
   system: {
     kitchenEnabled: true,
     syncEnabled: true,
     posLocked: false,
+    lockReason: null as string | null,
   },
   autoCancel: {
-    enabled: true,
     afterHours: 48,
   },
   autoSession: {
@@ -40,7 +41,7 @@ export default function SettingsPage() {
   useEffect(() => {
     (async () => {
       const res = await getAllSettings();
-      const merged = { ...DEFAULT_SETTINGS };
+      const merged: SettingsMap = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 
       for (const s of res.data) {
         switch (s.key) {
@@ -48,36 +49,21 @@ export default function SettingsPage() {
             merged.gst = { ...merged.gst, ...s.value };
             break;
 
-          case "kitchen":
-            merged.system.kitchenEnabled = s.value.enabled;
-            break;
-
-          case "sync":
-            merged.system.syncEnabled = s.value.enabled;
-            break;
-
-          case "pos.lock":
-            merged.system.posLocked = s.value.enabled;
+          case "system":
+            merged.system = { ...merged.system, ...s.value };
             break;
 
           case "autoCancel":
-            merged.autoCancel = {
-              enabled: true,
-              afterHours: s.value.afterHours,
-            };
+            merged.autoCancel.afterHours =
+              Number(s.value?.afterHours) || 48;
             break;
 
           case "autoSession":
-            merged.autoSession = {
-              enabled: s.value.enabled,
-            };
+            merged.autoSession.enabled = !!s.value?.enabled;
             break;
 
           case "receipt":
-            merged.receipt = {
-              ...merged.receipt,
-              ...s.value,
-            };
+            merged.receipt = { ...merged.receipt, ...s.value };
             break;
         }
       }
@@ -99,17 +85,13 @@ export default function SettingsPage() {
   const saveSystem = async () => {
     setSaving("system");
 
-    await updateSetting("kitchen", {
-      enabled: settings.system.kitchenEnabled,
-    });
-
-    await updateSetting("sync", {
-      enabled: settings.system.syncEnabled,
-    });
-
-    await updateSetting("pos.lock", {
-      enabled: settings.system.posLocked,
-      reason: null,
+    await updateSetting("system", {
+      kitchenEnabled: settings.system.kitchenEnabled,
+      syncEnabled: settings.system.syncEnabled,
+      posLocked: settings.system.posLocked,
+      lockReason: settings.system.posLocked
+        ? "Locked by admin"
+        : null,
     });
 
     setSaving(null);
@@ -120,7 +102,7 @@ export default function SettingsPage() {
     setSaving("autoCancel");
 
     await updateSetting("autoCancel", {
-      hours: settings.autoCancel.afterHours,
+      afterHours: settings.autoCancel.afterHours,
     });
 
     setSaving(null);
@@ -182,15 +164,15 @@ export default function SettingsPage() {
           </Row>
 
           <Row>
-            <Label>GST Percentage</Label>
+            <Label>GST Rate (%)</Label>
             <Input
               type="number"
               disabled={!settings.gst.enabled}
-              value={settings.gst.percentage}
+              value={settings.gst.rate}
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  gst: { ...s.gst, percentage: Number(v) },
+                  gst: { ...s.gst, rate: Number(v) },
                 }))
               }
             />
@@ -257,32 +239,17 @@ export default function SettingsPage() {
           <Save loading={saving === "system"} onClick={saveSystem} />
         </Card>
 
-        {/* AUTO CANCEL (UNCHANGED) */}
+        {/* AUTO CANCEL */}
         <Card title="Auto Cancel" desc="Cleanup stale orders">
-          <Row>
-            <Label>Enabled</Label>
-            <Toggle
-              checked={settings.autoCancel.enabled}
-              onChange={(v) =>
-                setSettings(s => ({
-                  ...s,
-                  autoCancel: { ...s.autoCancel, enabled: v },
-                }))
-              }
-            />
-          </Row>
-
           <Row>
             <Label>After Hours</Label>
             <Input
               type="number"
-              disabled={!settings.autoCancel.enabled}
               value={settings.autoCancel.afterHours}
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
                   autoCancel: {
-                    ...s.autoCancel,
                     afterHours: Number(v),
                   },
                 }))
@@ -296,7 +263,7 @@ export default function SettingsPage() {
           />
         </Card>
 
-        {/* AUTO SESSION (SEPARATE) */}
+        {/* AUTO SESSION */}
         <Card
           title="Auto Session"
           desc="Automatically switch sessions based on timing"
@@ -395,7 +362,10 @@ export default function SettingsPage() {
             />
           </Row>
 
-          <Save loading={saving === "receipt"} onClick={() => save("receipt")} />
+          <Save
+            loading={saving === "receipt"}
+            onClick={() => save("receipt")}
+          />
         </Card>
       </div>
     </div>

@@ -13,6 +13,7 @@ export type DayClose = {
   cashTotal: number;
   upiTotal: number;
   cardTotal: number;
+  refundTotal: number;
 };
 
 export type AuditLog = {

@@ -1,5 +1,5 @@
 import { api } from "./http";
-import { Order, OrderItem, OrderType } from "@/domain";
+import { Bill, Order, OrderItem, OrderType } from "@/domain";
 
 export const createOrder = (orderType: OrderType, tableNo?: string) =>
   api.post<Order>("/orders", { orderType, tableNo });
@@ -24,8 +24,18 @@ export const updateOrderItemQty = (
     delta,
   });
 
-export const updateOrderStatus = (orderId: number, status: string) =>
-  api.post(`/orders/${orderId}/status`, { status });
+export const getOrderWithBill = (orderId: string) =>
+  api.get<{
+    order: Order;
+    items: OrderItem[];
+    bill: Bill | null;
+  }>(`/orders/${orderId}/with-bill`);
+
+export const updateOrderStatus = (
+  orderId: string,
+  status: string
+) =>
+  api.patch(`/orders/${orderId}/status`, { status });
 
 export const getActiveOrders = () =>
   api.get<Order[]>("/orders?active=true");
@@ -38,3 +48,6 @@ export const getOrderByTable = (tableNo: string) =>
 
 export const getTodayActiveOrders = () =>
   api.get("/orders/today");
+
+export const completeDeliveryOrderApi = (orderId: string) =>
+  api.patch(`/orders/${orderId}/delivery-complete`);

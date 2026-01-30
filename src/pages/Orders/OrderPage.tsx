@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MenuPanel } from "./MenuPanel";
 import { OrderPanel } from "./OrderPanel";
 import { TableGrid } from "./TableGrid";
@@ -6,10 +6,10 @@ import { ParcelEntryPanel } from "./ParcelEntryPanel";
 import { CancelledOrderView } from "./CancelledOrderView";
 import { CompletedOrderView } from "./CompletedOrderView";
 import { CurrentOrderDialog } from "./CurrentOrderDialog";
-
 import { useTableStore } from "@/store/table.store";
 import { useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
+import { useLocation } from "react-router-dom";
 
 type OrderMode = "DINE_IN" | "PARCEL" | "DELIVERY";
 
@@ -19,11 +19,15 @@ export default function OrderPage() {
 
   const { selectedTable } = useTableStore();
   const { bill } = useBillingStore();
+  const location = useLocation();
 
-  const [mode, setMode] = useState<OrderMode>("DINE_IN");
+  const [mode, setMode] =
+    useState<OrderMode>("DINE_IN");
 
-  const isCompleted = order?.status === "COMPLETED";
-  const isCancelled = order?.status === "CANCELLED";
+  const isCompleted =
+    order?.status === "COMPLETED";
+  const isCancelled =
+    order?.status === "CANCELLED";
   const orderType = order?.orderType;
 
   const modeButtonStyle = (active: boolean) => ({
@@ -34,6 +38,30 @@ export default function OrderPage() {
     cursor: "pointer",
     fontWeight: active ? 600 : 400,
   });
+
+  /* ───────── ROUTE INTENT (Delivery → Orders) ───────── */
+  useEffect(() => {
+    if (location.state?.orderMode) {
+      setMode(location.state.orderMode);
+      window.history.replaceState(
+        {},
+        document.title,
+        location.pathname
+      );
+    }
+  }, [location.state, location.pathname]);
+
+  useEffect(() => {
+    if (
+      order?.orderType === "DELIVERY" &&
+      order.status !== "COMPLETED" &&
+      order.status !== "CANCELLED"
+    ) {
+
+      useOrderStore.getState().reset();
+      setMode("DELIVERY");
+    }
+  }, [order]);
 
   return (
     <>
@@ -55,21 +83,27 @@ export default function OrderPage() {
             <>
               <button
                 onClick={() => setMode("DINE_IN")}
-                style={modeButtonStyle(mode === "DINE_IN")}
+                style={modeButtonStyle(
+                  mode === "DINE_IN"
+                )}
               >
                 Dine In
               </button>
 
               <button
                 onClick={() => setMode("PARCEL")}
-                style={modeButtonStyle(mode === "PARCEL")}
+                style={modeButtonStyle(
+                  mode === "PARCEL"
+                )}
               >
                 Parcel
               </button>
 
               <button
                 onClick={() => setMode("DELIVERY")}
-                style={modeButtonStyle(mode === "DELIVERY")}
+                style={modeButtonStyle(
+                  mode === "DELIVERY"
+                )}
               >
                 Delivery
               </button>
@@ -79,9 +113,15 @@ export default function OrderPage() {
           {order && (
             <button
               onClick={() => {
-                useOrderStore.getState().reset();
-                useBillingStore.getState().reset();
-                useTableStore.getState().reset();
+                useOrderStore
+                  .getState()
+                  .reset();
+                useBillingStore
+                  .getState()
+                  .reset();
+                useTableStore
+                  .getState()
+                  .reset();
                 setMode(orderType as OrderMode);
               }}
             >
@@ -92,33 +132,49 @@ export default function OrderPage() {
 
         {/* ───────── MAIN CONTENT ───────── */}
         <div className="order-page-content">
-          {mode === "DINE_IN" && !selectedTable && !order && (
-            <TableGrid />
-          )}
+          {mode === "DINE_IN" &&
+            !selectedTable &&
+            !order && <TableGrid />}
 
-          {mode !== "DINE_IN" && !order && (
-            <ParcelEntryPanel mode={mode} />
-          )}
+          {mode !== "DINE_IN" &&
+            !order && (
+              <ParcelEntryPanel mode={mode} />
+            )}
 
-          {order && !bill && !isCompleted && !isCancelled && (
-            <>
-              <MenuPanel />
+          {order &&
+            !bill &&
+            !isCompleted &&
+            !isCancelled && (
+              <>
+                <MenuPanel />
+                <OrderPanel />
+              </>
+            )}
+
+          {order &&
+            bill &&
+            !isCompleted &&
+            !isCancelled && (
               <OrderPanel />
-            </>
-          )}
+            )}
 
-          {order && bill && !isCompleted && !isCancelled && (
-            <OrderPanel />
-          )}
+          {order &&
+            isCompleted && (
+              <CompletedOrderView />
+            )}
 
-          {order && isCompleted && <CompletedOrderView />}
-          {order && isCancelled && <CancelledOrderView />}
+          {order &&
+            isCancelled && (
+              <CancelledOrderView />
+            )}
         </div>
       </div>
 
       {/* ───────── CURRENT ORDER DIALOG ───────── */}
       {showOrderDialog && (
-        <CurrentOrderDialog onClose={closeOrderDialog} />
+        <CurrentOrderDialog
+          onClose={closeOrderDialog}
+        />
       )}
     </>
   );

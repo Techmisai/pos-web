@@ -19,6 +19,18 @@ export default function SessionManagementPage() {
   const [editStartTime, setEditStartTime] = useState("00:00");
   const [editEndTime, setEditEndTime] = useState("00:00");
   const [autoSessionEnabled, setAutoSessionEnabled] = useState(false);
+  const deactivateAll = useSessionStore((s) => s.deactivateAll);
+
+  const handleDeactivateAll = async () => {
+    const ok = window.confirm(
+      "⚠️ This will deactivate ALL active sessions. Continue?"
+    );
+
+    if (!ok) return;
+
+    await deactivateAll();
+    alert("All sessions deactivated");
+  };
 
   useEffect(() => {
     loadAllSessions();
@@ -76,6 +88,19 @@ export default function SessionManagementPage() {
           }}
         >
           Add Session
+        </button>
+        <button
+          onClick={handleDeactivateAll}
+          style={{
+            backgroundColor: "#c62828",
+            color: "#fff",
+            padding: "10px 16px",
+            borderRadius: 6,
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Deactivate All Sessions
         </button>
       </div>
 

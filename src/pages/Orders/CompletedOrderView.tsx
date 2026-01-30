@@ -15,20 +15,38 @@ export function CompletedOrderView() {
     }
   }, []);
 
-  if (!order || !bill) return null;
+  if (!order) return null;
+
+  const isExternalDelivery =
+    order.orderType === "DELIVERY" &&
+    order.source !== "POS";
 
   return (
     <div style={{ flex: 2, padding: 16 }}>
       <h3>Completed Order</h3>
 
+      {/* External badge */}
+      {isExternalDelivery && (
+        <p style={{ fontSize: 12, opacity: 0.7 }}>
+          Billed by {order.source}
+        </p>
+      )}
+
+      {/* Items */}
       {items.map((i) => (
         <div key={i.id}>
-          {getMenuNameById(i.menuItemId)} × {i.qty} — ₹{i.qty * i.price}
+          {getMenuNameById(i.menuItemId)} × {i.qty} — ₹
+          {i.qty * i.price}
         </div>
       ))}
 
-      <hr />
-      <strong>Total: ₹{bill.total}</strong>
+      {/* POS Bill only */}
+      {bill && (
+        <>
+          <hr />
+          <strong>Total: ₹{bill.total}</strong>
+        </>
+      )}
     </div>
   );
 }

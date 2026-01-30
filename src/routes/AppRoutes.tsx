@@ -8,6 +8,7 @@ import KitchenPage from "@/pages/Kitchen/KitchenPage";
 import ReportsPage from "@/pages/Reports/ReportsPage";
 import DashboardPage from "@/pages/Dashboard/DashboardPage";
 import SettingsPage from "@/pages/Settings/SettingsPage";
+import { DeliveryOrderPage } from "@/pages/Orders/DeliveryOrderPanel";
 
 export function AppRoutes() {
   return (
@@ -15,6 +16,7 @@ export function AppRoutes() {
       <Route path="/" element={<Navigate to="/dashboard" />} />
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/orders" element={<OrderPage />} />
+      <Route path="/delivery/:orderId" element={<DeliveryOrderPage />} />
       <Route path="/tables" element={<TableManagementPage />} />
       <Route path="/menus" element={<MenuManagementPage />} />
       <Route path="/sessions" element={<SessionManagementPage />} />

@@ -28,3 +28,9 @@ export const updateSessionTiming = (
     startTime,
     endTime,
   });
+
+export const deactivateAllSessions = () =>
+  api.post<{
+    message: string;
+    deactivatedCount: number;
+  }>("/sessions/deactivate-all");

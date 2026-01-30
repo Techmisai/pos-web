@@ -1,7 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMenuStore } from "@/store/menu.store";
 import { useSessionStore } from "@/store/session.store";
-import { toggleSessionOverride } from "@/api/menu.api";
+import { ExternalMenuMapRow, getExternalMenuMap, saveExternalMenuMap } from "@/api/externalMenu.api";
+
+/* ===== TYPES ===== */
+type Platform = "SWIGGY" | "ZOMATO";
+
+type ExternalMapState = Record<
+  string,
+  {
+    SWIGGY?: string;
+    ZOMATO?: string;
+  }
+>;
 
 const PAGE_SIZE = 8;
 
@@ -31,6 +42,11 @@ export default function MenuManagementPage() {
   const [editName, setEditName] = useState("");
   const [editPrice, setEditPrice] = useState<number | "">("");
   const [editSession, setEditSession] = useState("");
+  const [editSwiggyIds, setEditSwiggyIds] = useState("");
+  const [editZomatoIds, setEditZomatoIds] = useState("");
+
+  /* ---------- EXTERNAL MAP ---------- */
+  const [externalMap, setExternalMap] = useState<ExternalMapState>({});
 
   /* ---------- PAGINATION ---------- */
   const [page, setPage] = useState(1);
@@ -38,6 +54,22 @@ export default function MenuManagementPage() {
   useEffect(() => {
     loadAllMenus();
     loadSessions();
+
+    getExternalMenuMap().then((res) => {
+      const map: ExternalMapState = {};
+
+      res.data.forEach((row: ExternalMenuMapRow) => {
+        if (!map[row.menuItemId]) map[row.menuItemId] = {};
+        map[row.menuItemId][row.platform] =
+          map[row.menuItemId][row.platform]
+            ? map[row.menuItemId][row.platform]! +
+              "," +
+              row.externalItemId
+            : row.externalItemId;
+      });
+
+      setExternalMap(map);
+    });
   }, []);
 
   /* ---------- FILTER ---------- */
@@ -93,9 +125,7 @@ export default function MenuManagementPage() {
           placeholder="Price"
           value={newPrice}
           onChange={(e) =>
-            setNewPrice(
-              e.target.value ? Number(e.target.value) : ""
-            )
+            setNewPrice(e.target.value ? Number(e.target.value) : "")
           }
         />
 
@@ -113,8 +143,7 @@ export default function MenuManagementPage() {
 
         <button
           onClick={() => {
-            if (!newName || newPrice === "" || !newSession)
-              return;
+            if (!newName || newPrice === "" || !newSession) return;
             create(newName, Number(newPrice), newSession);
             setNewName("");
             setNewPrice("");
@@ -130,8 +159,11 @@ export default function MenuManagementPage() {
         <span>Name</span>
         <span>Price</span>
         <span>Session</span>
+        <span>Swiggy IDs</span>
+        <span>Zomato IDs</span>
         <span>Enabled</span>
         <span>Override</span>
+        <span>Actions</span>
       </div>
 
       {/* TABLE BODY */}
@@ -172,9 +204,7 @@ export default function MenuManagementPage() {
               {isEditing ? (
                 <select
                   value={editSession}
-                  onChange={(e) =>
-                    setEditSession(e.target.value)
-                  }
+                  onChange={(e) => setEditSession(e.target.value)}
                 >
                   {sessions.map((s) => (
                     <option key={s.id} value={s.name}>
@@ -184,6 +214,30 @@ export default function MenuManagementPage() {
                 </select>
               ) : (
                 <span>{item.session}</span>
+              )}
+
+              {isEditing ? (
+                <input
+                  placeholder="Comma separated"
+                  value={editSwiggyIds}
+                  onChange={(e) => setEditSwiggyIds(e.target.value)}
+                />
+              ) : (
+                <span className="muted">
+                  {externalMap[item.id]?.SWIGGY ?? "—"}
+                </span>
+              )}
+
+              {isEditing ? (
+                <input
+                  placeholder="Comma separated"
+                  value={editZomatoIds}
+                  onChange={(e) => setEditZomatoIds(e.target.value)}
+                />
+              ) : (
+                <span className="muted">
+                  {externalMap[item.id]?.ZOMATO ?? "—"}
+                </span>
               )}
 
               <label className="pos-toggle">
@@ -213,13 +267,41 @@ export default function MenuManagementPage() {
               {isEditing ? (
                 <div className="menu-actions">
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       if (editPrice === "") return;
-                      update(item.id, {
+
+                      await update(item.id, {
                         name: editName,
                         price: Number(editPrice),
                         session: editSession,
                       });
+
+                      await saveExternalMenuMap(
+                        item.id,
+                        "SWIGGY",
+                        editSwiggyIds
+                          .split(",")
+                          .map((x) => x.trim())
+                          .filter(Boolean)
+                      );
+
+                      await saveExternalMenuMap(
+                        item.id,
+                        "ZOMATO",
+                        editZomatoIds
+                          .split(",")
+                          .map((x) => x.trim())
+                          .filter(Boolean)
+                      );
+
+                      setExternalMap((prev) => ({
+                        ...prev,
+                        [item.id]: {
+                          SWIGGY: editSwiggyIds,
+                          ZOMATO: editZomatoIds,
+                        },
+                      }));
+
                       setEditingId(null);
                     }}
                   >
@@ -238,6 +320,12 @@ export default function MenuManagementPage() {
                       setEditName(item.name);
                       setEditPrice(item.price);
                       setEditSession(item.session);
+                      setEditSwiggyIds(
+                        externalMap[item.id]?.SWIGGY ?? ""
+                      );
+                      setEditZomatoIds(
+                        externalMap[item.id]?.ZOMATO ?? ""
+                      );
                     }}
                   >
                     Edit
@@ -262,10 +350,7 @@ export default function MenuManagementPage() {
 
       {/* PAGINATION */}
       <div className="menu-pagination">
-        <button
-          disabled={page === 1}
-          onClick={() => setPage(page - 1)}
-        >
+        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
           Prev
         </button>
         <span>
