@@ -59,6 +59,11 @@ export function Sidebar() {
         onClick={() => navigate("/reports")}
       />
       <SidebarBtn
+        label="Users"
+        active={isActive("/users")}
+        onClick={() => navigate("/users")}
+      />
+      <SidebarBtn
         label="Settings"
         active={isActive("/settings")}
         onClick={() => navigate("/settings")}

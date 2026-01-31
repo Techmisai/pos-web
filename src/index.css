@@ -227,6 +227,11 @@ button:focus-visible {
   color: #22c55e;
 }
 
+.menu-count {
+  margin: 2px 0 4px;
+  line-height: 1.3;
+}
+
 /* =========================
    ORDER PANEL
 ========================= */
@@ -893,88 +898,116 @@ button:focus-visible {
   margin-top: 12px;
 }
 
-/* ===== SESSION MANAGEMENT ===== */
+/* ================================
+   SESSION MANAGEMENT – ADVANCED
+================================ */
 
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* ---------- TABLE GRID ---------- */
+
+.session-table-header,
 .session-row {
   display: grid;
   grid-template-columns:
-    2fr     /* Name */
-    1fr     /* Status */
-    1fr     /* Start */
-    1fr     /* End */
-    2fr;    /* Actions */
-
+    minmax(180px, 2.5fr) /* Name */
+    110px               /* Status */
+    110px               /* Start */
+    110px               /* End */
+    minmax(240px, 2fr); /* Actions */
   align-items: center;
+  gap: 12px;
+}
+
+/* ---------- HEADER ---------- */
+
+.session-table-header {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #9ca3af;
+  border-bottom: 1px solid #2a2a2a;
+  text-transform: uppercase;
+}
+
+/* ---------- ROW ---------- */
+
+.session-row {
   padding: 14px 16px;
   border-radius: 14px;
   background: #151515;
   margin-bottom: 10px;
-  gap: 12px;
-}
-
-.session-table-header {
-  display: grid;
-  grid-template-columns:
-    2fr     /* Name */
-    1fr     /* Status */
-    1fr     /* Start */
-    1fr     /* End */
-    2fr;    /* Actions */
-
-  align-items: center;
-  justify-items: start;
-  text-align: left;
-
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #9ca3af;
-  border-bottom: 1px solid #2a2a2a;
-}
-
-.session-row.active {
-  background: linear-gradient(180deg, #1f2933, #111827);
-  box-shadow: 0 0 0 1px #22c55e;
+  transition: all 0.15s ease;
 }
 
 .session-row:hover {
   transform: translateY(-1px);
+  background: #181818;
 }
 
+/* ---------- ACTIVE SESSION ---------- */
+
+.session-row.active {
+  background: linear-gradient(180deg, #1f2933, #0f172a);
+  box-shadow:
+    0 0 0 1px #22c55e,
+    0 10px 30px rgba(34, 197, 94, 0.15);
+}
+
+/* ---------- NAME ---------- */
+
+.session-row > span:first-child {
+  font-weight: 700;
+  font-size: 14px;
+  color: #e5e7eb;
+}
+
+/* ---------- STATUS BADGES ---------- */
+
 .session-status {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.6px;
 }
 
 .session-status.on {
+  background: rgba(34, 197, 94, 0.15);
   color: #22c55e;
 }
 
 .session-status.off {
-  color: #9ca3af;
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
 }
+
+/* ---------- ACTIONS ---------- */
 
 .session-actions {
   display: flex;
-  gap: 10px;
   justify-content: flex-end;
+  gap: 10px;
 }
 
+/* Primary */
 .session-actions .primary {
   background: linear-gradient(180deg, #22c55e, #16a34a);
   color: #fff;
   border: none;
   padding: 8px 14px;
   border-radius: 10px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
+/* Secondary */
 .session-actions .secondary {
   background: #1f2933;
   color: #e5e7eb;
@@ -983,27 +1016,32 @@ button:disabled {
   border-radius: 10px;
 }
 
+/* Danger */
+.session-actions .danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
 .session-actions button:hover {
   filter: brightness(1.1);
 }
 
-.session-row.deleted {
-  opacity: 0.45;
-  text-decoration: line-through;
+/* ---------- INPUTS ---------- */
+
+.session-row input {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #e5e7eb;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 600;
 }
 
-.session-status {
-  font-weight: 700;
-  font-size: 12px;
-}
-
-.session-status.on {
-  color: #22c55e;
-}
-
-.session-status.off {
-  color: #94a3b8;
-}
+/* ---------- DELETED / IGNORED ---------- */
 
 .session-row.ignored {
   opacity: 0.45;
@@ -1012,8 +1050,8 @@ button:disabled {
 }
 
 .session-row.ignored .session-status {
+  background: rgba(239, 68, 68, 0.2);
   color: #ef4444;
-  font-weight: 800;
 }
 
 /* ===== REPORT MANAGEMENT ===== */
@@ -1418,4 +1456,209 @@ button:disabled {
 
 .billing-cancel-btn:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+/* =========================
+   SETTINGS PAGE (ISOLATED)
+========================= */
+
+.settings-root {
+  padding: 16px;
+  background: #111;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */  
+.settings-header {
+  margin-bottom: 8px;
+  padding: 4px;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.settings-subtitle {
+  margin: 2px 0 0;
+  padding-top: 8px;
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+/* GRID */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* CARD */
+.settings-card {
+  background: linear-gradient(180deg, #151515, #0f0f0f);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: inset 0 0 0 1px #262626,
+    0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+.settings-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.settings-card-desc {
+  margin: 4px 0 12px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* ROW */
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-row.danger {
+  color: #ef4444;
+}
+
+/* INPUT */
+.settings-input {
+  width: 200px;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+/* SAVE BUTTON */
+.settings-save-btn {
+  margin-top: 14px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  background: linear-gradient(180deg, #2563eb, #1d4ed8);
+  color: #fff;
+  cursor: pointer;
+}
+
+.settings-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RECEIPT SECTION */
+.settings-receipt {
+  margin-top: 20px;
+}
+
+/* ─────────────────────────────
+   USER MANAGEMENT (SCOPED)
+   ───────────────────────────── */
+
+.user-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header + create row grouped */
+.user-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Create row alignment */
+.user-create-row {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1.5fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.user-table-header,
+.user-table-row {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 2fr 200px;
+  align-items: center;
+}
+
+/* View-only password field */
+.user-table-row input[disabled] {
+  background: #0f0f0f;
+  border: 1px dashed #2a2a2a;
+  color: #9ca3af;
+  cursor: default;
+}
+
+.user-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn-primary {
+  background: #2563eb; /* Blue */
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  background: #374151; /* Neutral gray */
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: #4b5563;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.icon-btn:hover {
+  color: #fff;
 }

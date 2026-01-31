@@ -48,20 +48,16 @@ export default function SettingsPage() {
           case "gst":
             merged.gst = { ...merged.gst, ...s.value };
             break;
-
           case "system":
             merged.system = { ...merged.system, ...s.value };
             break;
-
           case "autoCancel":
             merged.autoCancel.afterHours =
               Number(s.value?.afterHours) || 48;
             break;
-
           case "autoSession":
             merged.autoSession.enabled = !!s.value?.enabled;
             break;
-
           case "receipt":
             merged.receipt = { ...merged.receipt, ...s.value };
             break;
@@ -84,7 +80,6 @@ export default function SettingsPage() {
 
   const saveSystem = async () => {
     setSaving("system");
-
     await updateSetting("system", {
       kitchenEnabled: settings.system.kitchenEnabled,
       syncEnabled: settings.system.syncEnabled,
@@ -93,65 +88,51 @@ export default function SettingsPage() {
         ? "Locked by admin"
         : null,
     });
-
     setSaving(null);
     alert("Saved");
   };
 
   const saveAutoCancel = async () => {
     setSaving("autoCancel");
-
     await updateSetting("autoCancel", {
       afterHours: settings.autoCancel.afterHours,
     });
-
     setSaving(null);
     alert("Saved");
   };
 
   const saveAutoSession = async () => {
     setSaving("autoSession");
-
     await updateSetting("autoSession", {
       enabled: settings.autoSession.enabled,
     });
-
     setSaving(null);
     alert("Saved");
   };
 
   if (loading) {
     return (
-      <div className="menu-container">
+      <div className="settings-root">
         <h3>Loading settings…</h3>
       </div>
     );
   }
 
   return (
-    <div className="menu-container">
+    <div className="settings-root pos-scroll">
       {/* HEADER */}
-      <div className="menu-header">
-        <div>
-          <h2 className="menu-title">Settings</h2>
-          <p className="menu-subtitle">
-            Control POS behavior & system rules
-          </p>
-        </div>
+      <div className="settings-header">
+        <h2 className="settings-title">Settings</h2>
+        <p className="settings-subtitle">
+          Control POS behavior, billing & automation
+        </p>
       </div>
 
       {/* GRID */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))",
-          gap: 16,
-        }}
-      >
+      <div className="settings-grid">
         {/* GST */}
-        <Card title="GST / Tax" desc="Tax configuration for billing">
-          <Row>
-            <Label>Enable GST</Label>
+        <SettingsCard title="GST / Tax" desc="Tax configuration for billing">
+          <SettingsRow label="Enable GST">
             <Toggle
               checked={settings.gst.enabled}
               onChange={(v) =>
@@ -161,10 +142,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>GST Rate (%)</Label>
+          <SettingsRow label="GST Rate (%)">
             <Input
               type="number"
               disabled={!settings.gst.enabled}
@@ -176,10 +156,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>Price Includes Tax</Label>
+          <SettingsRow label="Price Includes Tax">
             <Toggle
               checked={settings.gst.priceIncludesTax}
               onChange={(v) =>
@@ -189,15 +168,17 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Save loading={saving === "gst"} onClick={() => save("gst")} />
-        </Card>
+          <Save
+            loading={saving === "gst"}
+            onClick={() => save("gst")}
+          />
+        </SettingsCard>
 
         {/* SYSTEM */}
-        <Card title="System" desc="Core POS switches">
-          <Row>
-            <Label>Kitchen Enabled</Label>
+        <SettingsCard title="System" desc="Core POS switches">
+          <SettingsRow label="Kitchen Enabled">
             <Toggle
               checked={settings.system.kitchenEnabled}
               onChange={(v) =>
@@ -207,10 +188,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>Cloud Sync</Label>
+          <SettingsRow label="Cloud Sync">
             <Toggle
               checked={settings.system.syncEnabled}
               onChange={(v) =>
@@ -220,10 +200,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row danger>
-            <Label>POS Locked</Label>
+          <SettingsRow label="POS Locked" danger>
             <Toggle
               checked={settings.system.posLocked}
               onChange={(v) => {
@@ -234,42 +213,41 @@ export default function SettingsPage() {
                 }));
               }}
             />
-          </Row>
+          </SettingsRow>
 
-          <Save loading={saving === "system"} onClick={saveSystem} />
-        </Card>
+          <Save
+            loading={saving === "system"}
+            onClick={saveSystem}
+          />
+        </SettingsCard>
 
         {/* AUTO CANCEL */}
-        <Card title="Auto Cancel" desc="Cleanup stale orders">
-          <Row>
-            <Label>After Hours</Label>
+        <SettingsCard title="Auto Cancel" desc="Cleanup stale orders">
+          <SettingsRow label="After Hours">
             <Input
               type="number"
               value={settings.autoCancel.afterHours}
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  autoCancel: {
-                    afterHours: Number(v),
-                  },
+                  autoCancel: { afterHours: Number(v) },
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
           <Save
             loading={saving === "autoCancel"}
             onClick={saveAutoCancel}
           />
-        </Card>
+        </SettingsCard>
 
         {/* AUTO SESSION */}
-        <Card
+        <SettingsCard
           title="Auto Session"
-          desc="Automatically switch sessions based on timing"
+          desc="Automatically switch sessions"
         >
-          <Row>
-            <Label>Enabled</Label>
+          <SettingsRow label="Enabled">
             <Toggle
               checked={settings.autoSession.enabled}
               onChange={(v) =>
@@ -279,36 +257,31 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
           <Save
             loading={saving === "autoSession"}
             onClick={saveAutoSession}
           />
-        </Card>
+        </SettingsCard>
       </div>
 
       {/* RECEIPT */}
-      <div style={{ marginTop: 24 }}>
-        <Card title="Receipt" desc="Printed bill layout">
-          <Row>
-            <Label>Restaurant Name</Label>
+      <div className="settings-receipt">
+        <SettingsCard title="Receipt" desc="Printed bill layout">
+          <SettingsRow label="Restaurant Name">
             <Input
               value={settings.receipt.restaurantName}
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  receipt: {
-                    ...s.receipt,
-                    restaurantName: v,
-                  },
+                  receipt: { ...s.receipt, restaurantName: v },
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>GSTIN</Label>
+          <SettingsRow label="GSTIN">
             <Input
               value={settings.receipt.gstin}
               onChange={(v) =>
@@ -318,10 +291,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>Header</Label>
+          <SettingsRow label="Header">
             <Input
               value={settings.receipt.header}
               onChange={(v) =>
@@ -331,10 +303,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>Footer</Label>
+          <SettingsRow label="Footer">
             <Input
               value={settings.receipt.footer}
               onChange={(v) =>
@@ -344,10 +315,9 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
-          <Row>
-            <Label>Show GST Breakup</Label>
+          <SettingsRow label="Show GST Breakup">
             <Toggle
               checked={settings.receipt.showGstBreakup}
               onChange={(v) =>
@@ -360,48 +330,39 @@ export default function SettingsPage() {
                 }))
               }
             />
-          </Row>
+          </SettingsRow>
 
           <Save
             loading={saving === "receipt"}
             onClick={() => save("receipt")}
           />
-        </Card>
+        </SettingsCard>
       </div>
     </div>
   );
 }
 
-/* ───────── UI COMPONENTS ───────── */
+/* ───────── UI HELPERS ───────── */
 
-function Card({ title, desc, children }: any) {
+function SettingsCard({ title, desc, children }: any) {
   return (
-    <div className="menu-card">
-      <h3>{title}</h3>
-      <p style={{ opacity: 0.6, marginBottom: 12 }}>{desc}</p>
+    <div className="settings-card">
+      <h3 className="settings-card-title">{title}</h3>
+      <p className="settings-card-desc">{desc}</p>
       {children}
     </div>
   );
 }
 
-function Row({ children, danger }: any) {
+function SettingsRow({ label, children, danger }: any) {
   return (
     <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 10,
-        color: danger ? "#ef4444" : "inherit",
-      }}
+      className={`settings-row ${danger ? "danger" : ""}`}
     >
+      <span>{label}</span>
       {children}
     </div>
   );
-}
-
-function Label({ children }: any) {
-  return <span style={{ fontWeight: 500 }}>{children}</span>;
 }
 
 function Toggle({ checked, onChange }: any) {
@@ -423,7 +384,7 @@ function Input({ value, onChange, ...rest }: any) {
       {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      style={{ width: 180 }}
+      className="settings-input"
     />
   );
 }
@@ -433,7 +394,7 @@ function Save({ onClick, loading }: any) {
     <button
       onClick={onClick}
       disabled={loading}
-      style={{ marginTop: 12, width: "100%" }}
+      className="settings-save-btn"
     >
       {loading ? "Saving…" : "Save Changes"}
     </button>

@@ -11,6 +11,7 @@ export default function SessionManagementPage() {
     activate,
     remove,
     updateTiming,
+    deactivateAll,
   } = useSessionStore();
 
   const [newName, setNewName] = useState("");
@@ -19,18 +20,6 @@ export default function SessionManagementPage() {
   const [editStartTime, setEditStartTime] = useState("00:00");
   const [editEndTime, setEditEndTime] = useState("00:00");
   const [autoSessionEnabled, setAutoSessionEnabled] = useState(false);
-  const deactivateAll = useSessionStore((s) => s.deactivateAll);
-
-  const handleDeactivateAll = async () => {
-    const ok = window.confirm(
-      "⚠️ This will deactivate ALL active sessions. Continue?"
-    );
-
-    if (!ok) return;
-
-    await deactivateAll();
-    alert("All sessions deactivated");
-  };
 
   useEffect(() => {
     loadAllSessions();
@@ -47,12 +36,10 @@ export default function SessionManagementPage() {
 
   return (
     <div className="menu-container">
-      {/* HEADER */}
       <div className="menu-header">
         <h2 className="menu-title">Session Management</h2>
       </div>
 
-      {/* AUTO SESSION WARNING */}
       {autoSessionEnabled && (
         <div
           style={{
@@ -60,23 +47,22 @@ export default function SessionManagementPage() {
             border: "1px solid #f59e0b",
             color: "#fbbf24",
             padding: "12px 16px",
-            borderRadius: 10,
+            borderRadius: 12,
             marginBottom: 16,
-            fontWeight: 600,
+            fontWeight: 700,
           }}
         >
-          ⚠️ Auto Session is enabled.  
-          Disable it from <b>Settings → Auto Session</b> to manage sessions manually.
+          ⚠️ Auto Session enabled — manual controls locked
         </div>
       )}
 
-      {/* CREATE SESSION */}
+      {/* CREATE */}
       <div className="menu-create-row">
         <input
           placeholder="New session name"
           value={newName}
-          onChange={(e) => setNewName(e.target.value)}
           disabled={autoSessionEnabled}
+          onChange={(e) => setNewName(e.target.value)}
         />
 
         <button
@@ -89,22 +75,28 @@ export default function SessionManagementPage() {
         >
           Add Session
         </button>
+
         <button
-          onClick={handleDeactivateAll}
           style={{
-            backgroundColor: "#c62828",
+            background: "#b91c1c",
             color: "#fff",
+            borderRadius: 10,
             padding: "10px 16px",
-            borderRadius: 6,
             border: "none",
-            cursor: "pointer",
+            fontWeight: 800,
+          }}
+          onClick={async () => {
+            if (confirm("Deactivate ALL sessions?")) {
+              await deactivateAll();
+              alert("All sessions deactivated");
+            }
           }}
         >
-          Deactivate All Sessions
+          Deactivate All
         </button>
       </div>
 
-      {/* TABLE HEADER */}
+      {/* HEADER */}
       <div className="session-table-header">
         <span>Name</span>
         <span>Status</span>
@@ -113,153 +105,128 @@ export default function SessionManagementPage() {
         <span>Actions</span>
       </div>
 
-      {/* SESSION LIST */}
-      <div className="menu-table-body">
-        {allSessions.map((s) => {
-          const isEditing = editingId === s.id;
-          const isIgnored = s.isDeleted;
+      {/* LIST */}
+      {allSessions.map((s) => {
+        const editing = editingId === s.id;
 
-          return (
-            <div
-              key={s.id}
-              className={`session-row ${
-                s.isActive ? "active" : ""
-              } ${isIgnored ? "ignored" : ""}`}
+        return (
+          <div
+            key={s.id}
+            className={`session-row ${s.isActive ? "active" : ""} ${
+              s.isDeleted ? "ignored" : ""
+            }`}
+          >
+            {/* NAME */}
+            {editing ? (
+              <input
+                value={editName}
+                disabled={autoSessionEnabled}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            ) : (
+              <span>{s.name}</span>
+            )}
+
+            {/* STATUS */}
+            <span
+              className={`session-status ${
+                s.isActive ? "on" : "off"
+              }`}
             >
-              {/* NAME */}
-              {isEditing && !isIgnored ? (
-                <input
-                  value={editName}
-                  disabled={autoSessionEnabled}
-                  onChange={(e) => setEditName(e.target.value)}
-                />
-              ) : (
-                <span>{s.name}</span>
-              )}
+              {s.isDeleted
+                ? "DELETED"
+                : s.isActive
+                ? "ACTIVE"
+                : "INACTIVE"}
+            </span>
 
-              {/* STATUS */}
-              <span className="session-status">
-                {s.isDeleted
-                  ? "DELETED"
-                  : s.isActive
-                  ? "ACTIVE"
-                  : "INACTIVE"}
-              </span>
+            {/* START */}
+            {editing ? (
+              <input
+                type="time"
+                value={editStartTime}
+                onChange={(e) => setEditStartTime(e.target.value)}
+              />
+            ) : (
+              <span>{s.startTime}</span>
+            )}
 
-              {/* START TIME */}
-              {isEditing && !isIgnored ? (
-                <input
-                  type="time"
-                  value={editStartTime}
-                  disabled={autoSessionEnabled}
-                  onChange={(e) => setEditStartTime(e.target.value)}
-                />
-              ) : (
-                <span>{s.startTime}</span>
-              )}
+            {/* END */}
+            {editing ? (
+              <input
+                type="time"
+                value={editEndTime}
+                onChange={(e) => setEditEndTime(e.target.value)}
+              />
+            ) : (
+              <span>{s.endTime}</span>
+            )}
 
-              {/* END TIME */}
-              {isEditing && !isIgnored ? (
-                <input
-                  type="time"
-                  value={editEndTime}
-                  disabled={autoSessionEnabled}
-                  onChange={(e) => setEditEndTime(e.target.value)}
-                />
-              ) : (
-                <span>{s.endTime}</span>
-              )}
-
-              {/* ACTIONS */}
-              {isEditing && !isIgnored ? (
-                <div className="session-actions">
+            {/* ACTIONS */}
+            <div className="session-actions">
+              {editing ? (
+                <>
                   <button
                     className="primary"
-                    disabled={autoSessionEnabled}
                     onClick={async () => {
-                      if (!editName.trim()) return;
-
-                      if (editStartTime === editEndTime) {
-                        alert("Start and end time cannot be same");
-                        return;
-                      }
-
                       await rename(s.id, editName.trim());
                       await updateTiming(
                         s.id,
                         editStartTime,
                         editEndTime
                       );
-
                       setEditingId(null);
                     }}
                   >
                     Save
                   </button>
-
                   <button
                     className="secondary"
                     onClick={() => setEditingId(null)}
                   >
                     Cancel
                   </button>
-                </div>
+                </>
               ) : (
-                <div className="session-actions">
-                  {!s.isActive && !s.isDeleted && (
-                    <>
-                      <button
-                        className="primary"
-                        disabled={autoSessionEnabled}
-                        onClick={() => {
-                          if (
-                            confirm(
-                              `Switch to "${s.name}" session?`
-                            )
-                          ) {
-                            activate(s.name);
-                          }
-                        }}
-                      >
-                        Activate
-                      </button>
-
-                      <button
-                        className="secondary"
-                        disabled={autoSessionEnabled}
-                        onClick={() => {
-                          setEditingId(s.id);
-                          setEditName(s.name);
-                          setEditStartTime(s.startTime ?? "00:00");
-                          setEditEndTime(s.endTime ?? "00:00");
-                        }}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        className="danger"
-                        disabled={autoSessionEnabled}
-                        onClick={() => {
-                          if (
-                            confirm(
-                              `Delete session "${s.name}"?\n\nThis cannot be undone.`
-                            )
-                          ) {
-                            remove(s.id);
-                          }
-                        }}
-                      >
-                        Delete
-                      </button>
-                    </>
-                  )}
-                </div>
+                !s.isActive &&
+                !s.isDeleted && (
+                  <>
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        confirm(`Activate "${s.name}"?`) &&
+                        activate(s.name)
+                      }
+                    >
+                      Activate
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        setEditingId(s.id);
+                        setEditName(s.name);
+                        setEditStartTime(s.startTime);
+                        setEditEndTime(s.endTime);
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="danger"
+                      onClick={() =>
+                        confirm(`Delete "${s.name}"?`) &&
+                        remove(s.id)
+                      }
+                    >
+                      Delete
+                    </button>
+                  </>
+                )
               )}
             </div>
-          );
-        })}
-      </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

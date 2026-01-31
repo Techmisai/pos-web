@@ -4,3 +4,4 @@ export * from "./billing.store";
 export * from "./table.store";
 export * from "./kitchen.store";
 export * from "./session.store";
+export * from "./auth.store";

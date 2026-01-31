@@ -68,10 +68,9 @@ export function AppLayout({
             padding: 2,
             width: "100%",
             alignSelf: "stretch",
-            minHeight: 0, // 🔑 REQUIRED
+            minHeight: 0,
           }}
         >
-          {/* ✅ ONLY SCROLLING CONTAINER */}
           <div
             style={{
               flex: 1,
