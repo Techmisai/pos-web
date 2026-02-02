@@ -2,7 +2,7 @@ import { api } from "./http";
 import { Table } from "@/domain/table";
 
 export const getTables = () =>
-  api.get<Table[]>("/tables");
+  api.get<Table[]>("/tables", { silent: true });
 
 export const getAllTables = () =>
   api.get<Table[]>("/tables/all");

@@ -6,38 +6,23 @@ import { ParcelEntryPanel } from "./ParcelEntryPanel";
 import { CancelledOrderView } from "./CancelledOrderView";
 import { CompletedOrderView } from "./CompletedOrderView";
 import { CurrentOrderDialog } from "./CurrentOrderDialog";
+import { OrderTypeSelector } from "./OrderTypeSelector";
 import { useTableStore } from "@/store/table.store";
 import { useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
 import { useLocation } from "react-router-dom";
-
-type OrderMode = "DINE_IN" | "PARCEL" | "DELIVERY";
+import { OrderType } from "@/domain";
 
 export default function OrderPage() {
-  const { order, showOrderDialog, closeOrderDialog } =
-    useOrderStore();
-
+  const { order, showOrderDialog, closeOrderDialog } = useOrderStore();
   const { selectedTable } = useTableStore();
   const { bill } = useBillingStore();
   const location = useLocation();
 
-  const [mode, setMode] =
-    useState<OrderMode>("DINE_IN");
+  const [mode, setMode] = useState<OrderType>("DINE_IN");
 
-  const isCompleted =
-    order?.status === "COMPLETED";
-  const isCancelled =
-    order?.status === "CANCELLED";
-  const orderType = order?.orderType;
-
-  const modeButtonStyle = (active: boolean) => ({
-    padding: "8px 14px",
-    background: "transparent",
-    color: active ? "#fff" : "#aaa",
-    border: "none",
-    cursor: "pointer",
-    fontWeight: active ? 600 : 400,
-  });
+  const isCompleted = order?.status === "COMPLETED";
+  const isCancelled = order?.status === "CANCELLED";
 
   /* ───────── ROUTE INTENT (Delivery → Orders) ───────── */
   useEffect(() => {
@@ -51,13 +36,13 @@ export default function OrderPage() {
     }
   }, [location.state, location.pathname]);
 
+  /* ───────── SAFETY: DELIVERY RESET ───────── */
   useEffect(() => {
     if (
       order?.orderType === "DELIVERY" &&
       order.status !== "COMPLETED" &&
       order.status !== "CANCELLED"
     ) {
-
       useOrderStore.getState().reset();
       setMode("DELIVERY");
     }
@@ -66,81 +51,20 @@ export default function OrderPage() {
   return (
     <>
       <div className="order-page-root">
-        {/* ───────── TOP BAR ───────── */}
-        <div
-          style={{
-            position: "sticky",
-            top: 0,
-            zIndex: 1000,
-            display: "flex",
-            gap: 16,
-            padding: "8px 12px",
-            background: "#242424",
-            borderBottom: "1px solid #333",
-          }}
-        >
-          {!order && (
-            <>
-              <button
-                onClick={() => setMode("DINE_IN")}
-                style={modeButtonStyle(
-                  mode === "DINE_IN"
-                )}
-              >
-                Dine In
-              </button>
-
-              <button
-                onClick={() => setMode("PARCEL")}
-                style={modeButtonStyle(
-                  mode === "PARCEL"
-                )}
-              >
-                Parcel
-              </button>
-
-              <button
-                onClick={() => setMode("DELIVERY")}
-                style={modeButtonStyle(
-                  mode === "DELIVERY"
-                )}
-              >
-                Delivery
-              </button>
-            </>
-          )}
-
-          {order && (
-            <button
-              onClick={() => {
-                useOrderStore
-                  .getState()
-                  .reset();
-                useBillingStore
-                  .getState()
-                  .reset();
-                useTableStore
-                  .getState()
-                  .reset();
-                setMode(orderType as OrderMode);
-              }}
-            >
-              ← Go to Orders
-            </button>
-          )}
-        </div>
-
         {/* ───────── MAIN CONTENT ───────── */}
         <div className="order-page-content">
+          {/* DINE IN – TABLE SELECTION */}
           {mode === "DINE_IN" &&
             !selectedTable &&
             !order && <TableGrid />}
 
+          {/* PARCEL / DELIVERY – ENTRY */}
           {mode !== "DINE_IN" &&
             !order && (
               <ParcelEntryPanel mode={mode} />
             )}
 
+          {/* ACTIVE ORDER (MENU + ORDER PANEL) */}
           {order &&
             !bill &&
             !isCompleted &&
@@ -151,6 +75,7 @@ export default function OrderPage() {
               </>
             )}
 
+          {/* BILL GENERATED */}
           {order &&
             bill &&
             !isCompleted &&
@@ -158,16 +83,37 @@ export default function OrderPage() {
               <OrderPanel />
             )}
 
-          {order &&
-            isCompleted && (
-              <CompletedOrderView />
-            )}
+          {/* COMPLETED */}
+          {order && isCompleted && (
+            <CompletedOrderView />
+          )}
 
-          {order &&
-            isCancelled && (
-              <CancelledOrderView />
-            )}
+          {/* CANCELLED */}
+          {order && isCancelled && (
+            <CancelledOrderView />
+          )}
         </div>
+
+        {/* ───────── ORDER TYPE SELECTOR (BOTTOM) ───────── */}
+        {!order && (
+          <div
+            style={{
+              position: "sticky",
+              bottom: 0,
+              zIndex: 1000,
+              padding: 8,
+              background: "#121212",
+              borderTop: "1px solid #333",
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <OrderTypeSelector
+              value={mode}
+              onChange={setMode}
+            />
+          </div>
+        )}
       </div>
 
       {/* ───────── CURRENT ORDER DIALOG ───────── */}

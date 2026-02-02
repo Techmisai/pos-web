@@ -165,6 +165,7 @@ button:focus-visible {
 }
 
 .menu-count {
+  padding-top: 2px;
   font-size: 13px;
   color: #94a3b8;
 }
@@ -300,13 +301,11 @@ button:focus-visible {
 .order-qty {
   min-width: 36px;
   text-align: right;
-  font-weight: 700;
+  font-weight: 500;
   color: #ffffff;
 }
 
 .qty-btn {
-  width: 28px;
-  height: 28px;
   border-radius: 6px;
   border: none;
   background: #262626;
@@ -340,6 +339,137 @@ button:focus-visible {
   cursor: pointer;
 }
 
+/* ===============================
+   ORDER PANEL – ADVANCED UI
+================================ */
+
+.order-panel-advanced {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  width: 340px;
+  background: #111;
+  border-left: 1px solid #2a2a2a;
+}
+
+/* HEADER */
+.order-panel-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #2a2a2a;
+  margin-bottom: 10px;
+}
+
+.order-panel-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.order-panel-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9ca3af;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.order-badge-success {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* ITEMS */
+.order-panel-items {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: 6px;
+}
+
+.order-empty {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+/* ITEM ROW */
+.order-item-advanced {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1a1a1a, #141414);
+  box-shadow: inset 0 0 0 1px #2a2a2a;
+}
+
+.order-item-advanced.locked {
+  opacity: 0.6;
+}
+
+.order-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e5e7eb;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CONTROLS */
+.order-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* ACTION BAR */
+.order-panel-actions {
+  display: flex;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.order-primary-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 12px;
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  color: #fff;
+  border: none;
+}
+
+.order-primary-btn.sent {
+  background: linear-gradient(180deg, #14532d, #064e3b);
+}
+
+.order-danger-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 12px;
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  color: #fff;
+  border: none;
+}
+
+/* BILLING */
+.order-panel-billing {
+  margin-top: 14px;
+}
+
 /* =========================
    Billing (Compact)
 ========================= */
@@ -361,22 +491,32 @@ button:focus-visible {
   gap: 10px;
 }
 
-/* PRIMARY */
+/* =========================
+   PRIMARY ACTION
+========================= */
+
 .billing-primary-btn {
   height: 46px;
   border-radius: 12px;
+  width: 100%;
   font-size: 14px;
   font-weight: 700;
   background: linear-gradient(180deg, #2563eb, #1d4ed8);
   color: #fff;
   border: none;
+  cursor: pointer;
 }
 
-/* PAYMENTS CONTAINER – 3 PER ROW */
+/* =========================
+   PAYMENTS GRID
+========================= */
+
 .billing-payments {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+  margin-top: 4px;
+  padding-bottom: 10px;
 }
 
 /* PAYMENT CARD */
@@ -384,14 +524,26 @@ button:focus-visible {
   display: flex;
   gap: 8px;
   align-items: center;
-
   padding: 10px;
   border-radius: 12px;
   background: linear-gradient(180deg, #0b1220, #020617);
   border: 1px solid #1e293b;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
-/* CONTROLS */
+.billing-payment-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.billing-payment-card:focus-within {
+  border-color: #3b82f6;
+  box-shadow:
+    0 0 0 1px rgba(59, 130, 246, 0.6),
+    0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* INPUTS */
 .billing-payment-card select {
   min-width: 96px;
   height: 36px;
@@ -413,11 +565,14 @@ button:focus-visible {
   font-size: 13px;
 }
 
-/* ACTIONS */
+/* =========================
+   ACTION BUTTONS
+========================= */
+
 .billing-actions-row {
   display: flex;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .billing-secondary-btn {
@@ -429,32 +584,49 @@ button:focus-visible {
   background: linear-gradient(180deg, #1f2933, #111827);
   border: 1px solid #334155;
   color: #e5e7eb;
+  cursor: pointer;
 }
 
-/* REMAINING */
+.billing-secondary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================
+   REMAINING (KEY ALERT)
+========================= */
+
 .billing-remaining {
-  margin-top: 10px;
+  margin-top: 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #0b1220;
+  background: linear-gradient(180deg, #0b1220, #020617);
   border: 1px dashed #334155;
   display: flex;
   justify-content: space-between;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(51, 65, 85, 0.6),
+    0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
 .billing-ok {
   color: #22c55e;
+  font-size: 16px;
+  font-weight: 900;
 }
 
 .billing-warn {
   color: #f97316;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 900;
 }
 
-/* CONFIRM */
+/* =========================
+   CONFIRM PAYMENT
+========================= */
+
 .billing-confirm-btn {
   width: 100%;
   height: 46px;
@@ -462,11 +634,24 @@ button:focus-visible {
   font-size: 14px;
   font-weight: 800;
   border: none;
+  margin-top: 14px;
+  letter-spacing: 0.4px;
 }
 
 .billing-confirm-btn.active {
   background: linear-gradient(180deg, #22c55e, #16a34a);
   color: #fff;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(34, 197, 94, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.billing-confirm-btn.active:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 6px 18px rgba(34, 197, 94, 0.25),
+    inset 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .billing-confirm-btn.disabled {
@@ -474,9 +659,12 @@ button:focus-visible {
   color: #9ca3af;
 }
 
-/* FOOTER */
+/* =========================
+   FOOTER SUMMARY
+========================= */
+
 .billing-footer {
-  margin-top: 12px;
+  margin-top: 16px;
   padding-top: 10px;
   border-top: 1px solid #262626;
 }
@@ -497,16 +685,19 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
+  font-weight: 800;
   color: #cbd5e1;
+  opacity: 0.85;
 }
 
 .billing-row.billing-total {
   margin-top: 8px;
   padding-top: 10px;
   border-top: 1px dashed #2a2a2a;
-  font-size: 15px;
+  font-size: 25px;
   font-weight: 800;
   color: #ffffff;
+  opacity: 1;
 }
 
 .billing-total-amount {
@@ -514,12 +705,37 @@ button:focus-visible {
   font-weight: 900;
 }
 
-.billing-secondary-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* =========================
+   BILLING PANEL – ADVANCED
+========================= */
+
+.billing-advanced {
+  background: linear-gradient(180deg, #0f0f0f, #0b0b0b);
+  border-radius: 14px;
+  padding: 14px;
+  position: relative;
 }
 
-/* RESPONSIVE */
+/* SCROLL FADE HINT */
+.billing-advanced::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 11, 11, 0),
+    rgba(11, 11, 11, 0.9)
+  );
+  pointer-events: none;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
 @media (max-width: 1200px) {
   .billing-payments {
     grid-template-columns: repeat(2, 1fr);
@@ -1661,4 +1877,40 @@ button:disabled {
 
 .icon-btn:hover {
   color: #fff;
+}
+
+/* ─────────────────────────────
+   COMMON MANAGEMENT (SCOPED)
+   ───────────────────────────── */
+
+.global-loader {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.notification-bar {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10000;
 }

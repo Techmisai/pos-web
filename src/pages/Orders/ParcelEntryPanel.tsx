@@ -43,7 +43,6 @@ export function ParcelEntryPanel({
   const {
     summaries,
     loadSummariesForOrders,
-    markCapNotified,
   } = useKitchenStore();
 
   const [page, setPage] = useState(0);
@@ -145,6 +144,30 @@ export function ParcelEntryPanel({
     }
   };
 
+  useEffect(() => {
+    loadActiveOrders();
+
+    const interval = setInterval(async () => {
+      await loadActiveOrders();
+
+      const ids = useOrderStore
+        .getState()
+        .activeOrders
+        .filter(
+          o =>
+            o.orderType === mode &&
+            !["COMPLETED", "CANCELLED"].includes(o.status)
+        )
+        .map(o => o.id);
+
+      if (ids.length > 0) {
+        await loadSummariesForOrders(ids, true);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [mode]);
+
   return (
     <div style={{ flex: 1, padding: 16, width: "100%" }}>
       {/* ───────── HEADERS ───────── */}
@@ -214,63 +237,50 @@ export function ParcelEntryPanel({
                   }}
                 >
                   <div style={{ fontSize: 28 }}>+</div>
-                  <div style={{ fontSize: 13 }}>
-                    Create Order
-                  </div>
+                  <div style={{ fontSize: 13 }}>Create Order</div>
                 </button>
               )}
 
-              {pagedOrders.map((o) => (
-                <button
-                  key={o.id}
-                  onClick={() => onSelectOrder(o)}
-                  style={{
-                    width: CARD_WIDTH,
-                    minHeight: 85,
-                    padding: 12,
-                    textAlign: "left",
-                    background:
-                      ORDER_COLORS[o.status],
-                    color: "#fff",
-                    border: "1px solid #444",
-                    position: "relative",
-                  }}
-                >
-                  {(() => {
-                    const summary = summaries[o.id];
-                    if (!summary) return null;
+              {pagedOrders.map((o) => {
+                const summary = summaries[o.id];
 
-                    if (
-                      summary.pendingItems > 0 &&
-                      ["CREATED", "PREPARING", "READY"].includes(
-                        o.status
-                      )
-                    ) {
-                      return (
-                        <CookingPot
-                          size={14}
-                          color="#ffa726"
-                          style={{
-                            position: "absolute",
-                            top: 6,
-                            right: 6,
-                          }}
-                        />
-                      );
-                    }
+                return (
+                  <button
+                    key={o.id}
+                    onClick={() => onSelectOrder(o)}
+                    style={{
+                      width: CARD_WIDTH,
+                      minHeight: 85,
+                      padding: 12,
+                      textAlign: "left",
+                      background: ORDER_COLORS[o.status],
+                      color: "#fff",
+                      border: "1px solid #444",
+                      position: "relative",
+                    }}
+                  >
+                    {/* 🟠 PREPARING */}
+                    {summary?.pendingItems > 0 && (
+                      <CookingPot
+                        size={14}
+                        color="#ffa726"
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          right: 6,
+                        }}
+                      />
+                    )}
 
-                    if (
+                    {/* 🔵 READY – notify captain */}
+                    {summary &&
                       summary.isReady &&
-                      !summary.isCapNotified
-                    ) {
-                      return (
+                      !summary.isCapNotified && (
                         <button
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
-                            markCapNotified(o.id);
-                            notifyCaptainApi(o.id).catch(
-                              () => {}
-                            );
+                            await notifyCaptainApi(o.id);
+                            await loadSummariesForOrders([o.id], true);
                           }}
                           style={{
                             position: "absolute",
@@ -291,32 +301,27 @@ export function ParcelEntryPanel({
                             }}
                           />
                         </button>
-                      );
-                    }
+                      )}
 
-                    return null;
-                  })()}
+                    <strong>
+                      {mode} – {o.sequence}
+                    </strong>
 
-                  <strong>
-                    {mode} - {o.sequence}
-                  </strong>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 6,
-                      marginTop: 6,
-                      fontSize: 12,
-                    }}
-                  >
-                    <span>
-                      {formatTime(o.createdAt)}
-                    </span>
-                    <span>·</span>
-                    <span>{o.status}</span>
-                  </div>
-                </button>
-              ))}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 6,
+                        marginTop: 6,
+                        fontSize: 12,
+                      }}
+                    >
+                      <span>{formatTime(o.createdAt)}</span>
+                      <span>·</span>
+                      <span>{o.status}</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             {/* PAGINATION */}

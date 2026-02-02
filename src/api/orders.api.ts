@@ -38,7 +38,7 @@ export const updateOrderStatus = (
   api.patch(`/orders/${orderId}/status`, { status });
 
 export const getActiveOrders = () =>
-  api.get<Order[]>("/orders?active=true");
+  api.get<Order[]>("/orders?active=true", { silent: true });
 
 export const cancelOrderApi = (orderId: string, reason: string) =>
   api.post(`/orders/${orderId}/cancel`, { reason });
@@ -47,7 +47,7 @@ export const getOrderByTable = (tableNo: string) =>
   api.get(`/orders/by-table/${tableNo}`);
 
 export const getTodayActiveOrders = () =>
-  api.get("/orders/today");
+  api.get("/orders/today", { silent: true });
 
 export const completeDeliveryOrderApi = (orderId: string) =>
   api.patch(`/orders/${orderId}/delivery-complete`);

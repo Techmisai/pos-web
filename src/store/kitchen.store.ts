@@ -29,7 +29,7 @@ interface KitchenState {
 
   completeTicket: (ticketId: string) => Promise<void>;
   completeAllTickets: () => Promise<void>;
-  markCapNotified: (orderId: string) => void;
+  // markCapNotified: (orderId: string) => void;
 }
 
 export const useKitchenStore = create<KitchenState>((set, get) => ({
@@ -49,11 +49,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
   startPolling: () => {
     get().load();
-
-    const id = setInterval(() => {
-      get().load();
-    }, 4000);
-
+    const id = setInterval(() => get().load(), 4000);
     return () => clearInterval(id);
   },
 
@@ -62,7 +58,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
     const res = await getKitchenOrderSummary(orderId);
 
-    set(state => ({
+    set((state) => ({
       summaries: {
         ...state.summaries,
         [orderId]: res.data,
@@ -79,6 +75,10 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
   updateItemStatus: async (itemId, status) => {
     await updateKitchenItemStatus(itemId, status);
 
+    const ticket = get().tickets.find(t =>
+      t.items.some(i => i.id === itemId)
+    );
+
     set((state) => ({
       tickets: state.tickets.map((t) => ({
         ...t,
@@ -87,32 +87,34 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         ),
       })),
     }));
+
+    if (ticket) {
+      await get().loadSummary(ticket.orderId, true);
+    }
   },
-  
-  completeTicket: async (ticketId: string) => {
+
+  completeTicket: async (ticketId) => {
+    const ticket = get().tickets.find(t => t.id === ticketId);
+
     await completeKitchenTicket(ticketId);
 
     set((state) => ({
-      tickets: state.tickets.filter(
-        (t) => t.id !== ticketId
-      ),
+      tickets: state.tickets.filter(t => t.id !== ticketId),
     }));
+
+    if (ticket) {
+      await get().loadSummary(ticket.orderId, true);
+    }
   },
 
   completeAllTickets: async () => {
-    await completeAllKitchenTickets();
-    set({ tickets: [] });
-  },
+    const tickets = get().tickets;
 
-  markCapNotified(orderId: string) {
-    set((state) => ({
-      summaries: {
-        ...state.summaries,
-        [orderId]: {
-          ...state.summaries[orderId],
-          isCapNotified: true,
-        },
-      },
-    }));
-  }
+    await completeAllKitchenTickets();
+
+    set({ tickets: [] });
+
+    const orderIds = Array.from(new Set(tickets.map(t => t.orderId)));
+    await get().loadSummariesForOrders(orderIds, true);
+  },
 }));

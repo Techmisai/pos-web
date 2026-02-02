@@ -18,11 +18,7 @@ export function OrderPanel() {
 
   const { items: menuItems } = useMenuStore();
 
-  const {
-    bill,
-    cancelBill,
-    reset: resetBilling,
-  } = useBillingStore();
+  const { bill, reset: resetBilling } = useBillingStore();
 
   const {
     selectedTable,
@@ -31,29 +27,61 @@ export function OrderPanel() {
   } = useTableStore();
 
   const isLocked =
-    !!bill ||
     order?.status === "COMPLETED" ||
     order?.status === "CANCELLED";
-
-  const showInlineOrder = order && !bill;
 
   useEffect(() => {
     if (!selectedTable && !order) {
       loadActiveOrders();
     }
-  }, [selectedTable, order]);
+  }, [selectedTable, order, loadActiveOrders]);
 
   if (!order) return null;
 
   return (
-    <div className="order-container-fixed">
-      {/* ===============================
-          CURRENT ORDER (SCROLLABLE)
-      =============================== */}
-      <div className="order-scroll-flex pos-scroll">
-        {showInlineOrder && (
-          <>
-            <h3 className="order-title">Current Order</h3>
+    <div
+        className="order-panel-advanced"
+        style={{
+          flex: bill ? 1 : "0 0 340px",
+          width: bill ? "auto" : 340,
+        }}
+      >
+
+      {/* =================================================
+          BILL GENERATED → ONLY BILLING (CANCEL BILL INSIDE)
+         ================================================= */}
+      {bill && <BillingPanel />}
+
+      {/* =================================================
+          NO BILL → NORMAL ORDER FLOW
+         ================================================= */}
+      {!bill && (
+        <>
+          {/* ===== HEADER ===== */}
+          <div className="order-panel-header">
+
+            <div>
+              <h3 className="order-panel-title">
+                Current Order
+              </h3>
+              <div className="order-panel-sub">
+                Items: {orderItems.length}
+                {sentToKitchen && (
+                  <span className="order-badge-success">
+                    Sent to Kitchen
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ===== ITEMS ===== */}
+          <div className="order-panel-items pos-scroll">
+            {orderItems.length === 0 && (
+              <div className="order-empty">
+                No items added yet
+              </div>
+            )}
 
             {orderItems.map((i) => {
               const menuItem = menuItems.find(
@@ -61,113 +89,96 @@ export function OrderPanel() {
               );
 
               return (
-                <div key={i.id} className="order-item">
-                  <button
-                    className="qty-btn"
-                    disabled={isLocked}
-                    onClick={() => updateItemQty(i.id, -1)}
-                  >
-                    −
-                  </button>
-
+                <div
+                  key={i.id}
+                  className={`order-item-advanced ${
+                    isLocked ? "locked" : ""
+                  }`}
+                >
                   <div className="order-item-name">
                     {menuItem?.name ?? "Item"}
                   </div>
 
-                  <div className="order-qty">× {i.qty}</div>
+                  <div className="order-item-controls">
+                    
+                    <div className="order-qty">
+                      × {i.qty}
+                    </div>
+                    
+                    <button
+                      className="qty-btn"
+                      disabled={isLocked}
+                      onClick={() =>
+                        updateItemQty(i.id, -1)
+                      }
+                    >
+                      −
+                    </button>
 
-                  <button
-                    className="qty-btn"
-                    disabled={isLocked}
-                    onClick={() => updateItemQty(i.id, +1)}
-                  >
-                    +
-                  </button>
+                    <button
+                      className="qty-btn"
+                      disabled={isLocked}
+                      onClick={() =>
+                        updateItemQty(i.id, +1)
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               );
             })}
-          </>
-        )}
-      </div>
+          </div>
 
-      {/* ===============================
-          ORDER ACTIONS (FIXED)
-      =============================== */}
-      <div
-        className="order-actions-fixed"
-        style={{ display: "flex", gap: 10 }}
-      >
-        {/* SEND TO KITCHEN (only if NO bill) */}
-        {!bill && (
-          <button
-            disabled={
-              sentToKitchen ||
-              orderItems.length === 0 ||
-              isLocked
-            }
-            onClick={async () => {
-              const ok = confirm(
-                "Send this order to kitchen?"
-              );
-              if (!ok) return;
+          {/* ===== ACTION BAR ===== */}
+          <div className="order-panel-actions">
+            <button
+              className={`order-primary-btn ${
+                sentToKitchen ? "sent" : ""
+              }`}
+              disabled={
+                sentToKitchen ||
+                orderItems.length === 0 ||
+                isLocked
+              }
+              onClick={async () => {
+                const ok = window.confirm(
+                  "Send this order to kitchen?"
+                );
+                if (!ok) return;
+                await sendToKitchen();
+              }}
+            >
+              {sentToKitchen
+                ? "✓ Sent to Kitchen"
+                : "Send to Kitchen"}
+            </button>
 
-              await sendToKitchen();
-            }}
-            style={{
-              flex: 1,
-              padding: "12px",
-              borderRadius: 10,
-              fontWeight: 700,
-              background: sentToKitchen
-                ? "#14532d"
-                : "#16a34a",
-              color: "#fff",
-              cursor: sentToKitchen
-                ? "not-allowed"
-                : "pointer",
-            }}
-          >
-            {sentToKitchen
-              ? "✓ Sent to Kitchen"
-              : "Send to Kitchen"}
-          </button>
-        )}
+            <button
+              className="order-danger-btn"
+              onClick={async () => {
+                const reason = window.prompt(
+                  "Cancel order reason?"
+                );
+                if (!reason) return;
 
-        {/* CANCEL */}
-        <button
-          className="order-cancel-btn"
-          style={{ flex: 1 }}
-          onClick={async () => {
-            const reason = prompt(
-              bill
-                ? "Cancel bill reason?"
-                : "Cancel order reason?"
-            );
-            if (!reason) return;
+                await cancelOrder(reason);
+                resetOrder();
+                resetBilling();
+                resetTable();
+                await loadTables();
+              }}
+            >
+              Cancel Order
+            </button>
+          </div>
 
-            if (bill) {
-              await cancelBill(reason);
-              resetBilling();
-            } else {
-              await cancelOrder(reason);
-              resetOrder();
-              resetBilling();
-              resetTable();
-            }
-
-            await loadTables();
-          }}
-        >
-          {bill ? "Cancel Bill" : "Cancel Order"}
-        </button>
-      </div>
-
-      {/* ===============================
-          BILLING (STICKY / FIXED)
-      =============================== */}
-      <div className="order-billing-sticky">
-        <BillingPanel />
-      </div>
+          {/* ===== BILLING (GENERATE BILL) ===== */}
+          <div className="order-panel-billing">
+            <BillingPanel />
+          </div>
+        </>
+      )}
     </div>
   );
 }

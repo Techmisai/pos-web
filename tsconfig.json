@@ -3,6 +3,7 @@
     "jsx": "react",
     "module": "preserve",
     "moduleResolution": "bundler",
+    "typeRoots": ["./node_modules/@types", "./src/types"],
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"]

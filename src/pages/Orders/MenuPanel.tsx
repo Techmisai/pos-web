@@ -1,11 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { useMenuStore, useOrderStore } from "@/store";
+import { useBillingStore } from "@/store/billing.store";
+import { useTableStore } from "@/store/table.store";
 
 const PAGE_SIZE = 12;
 
 export function MenuPanel() {
   const { items, loadMenus } = useMenuStore();
-  const { addItem, order } = useOrderStore();
+  const { addItem, order, reset: resetOrder } =
+    useOrderStore();
+
+  const { reset: resetBilling } =
+    useBillingStore();
+
+  const { reset: resetTable } =
+    useTableStore();
 
   const [page, setPage] = useState(1);
 
@@ -13,7 +22,7 @@ export function MenuPanel() {
     loadMenus().catch(() => {
       console.warn("Menu load failed – offline mode");
     });
-  }, []);
+  }, [loadMenus]);
 
   const handleAdd = async (id: string) => {
     if (!order) {
@@ -30,7 +39,6 @@ export function MenuPanel() {
 
   /* ───────── Pagination logic ───────── */
   const totalPages = Math.ceil(items.length / PAGE_SIZE);
-
   const startIndex = (page - 1) * PAGE_SIZE;
   const paginatedItems = items.slice(
     startIndex,
@@ -39,15 +47,73 @@ export function MenuPanel() {
 
   return (
     <div className="menu-container">
+      {/* ───────── HEADER ───────── */}
       <div className="menu-header">
-        <h3 className="menu-title">Menu</h3>
-        <span className="menu-count">
-          {items.length} Items
-        </span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <h3
+            className="menu-title"
+            style={{
+              margin: 0,
+              paddingLeft: 6,
+              display: "flex",
+              alignItems: "center",
+              lineHeight: "1.2",
+            }}
+          >
+            Menu
+          </h3>
+
+          <span
+            className="menu-count"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              lineHeight: "1.2",
+            }}
+          >
+            ({items.length} Item)
+          </span>
+        </div>
+
+        {order && (
+          <button
+            className="order-back-link"
+            onClick={() => {
+              resetOrder();
+              resetBilling();
+              resetTable();
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.background = "#1f2937")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.background = "transparent")
+            }
+            style={{
+              border: "2px solid #333",
+              background: "transparent",
+              color: "#e5e7eb",
+              padding: "6px 12px",
+              borderRadius: 8,
+              cursor: "pointer",
+            }}
+          >
+            ← Back to orders
+          </button>
+        )}
       </div>
 
+      {/* ───────── EMPTY STATE ───────── */}
       {items.length === 0 && (
-        <div className="menu-empty">No menu loaded</div>
+        <div className="menu-empty">
+          No menu loaded
+        </div>
       )}
 
       {/* ───────── MENU GRID ───────── */}
@@ -62,7 +128,9 @@ export function MenuPanel() {
             onClick={() => handleAdd(i.id)}
           >
             <div className="menu-name">{i.name}</div>
-            <div className="menu-price">₹{i.price}</div>
+            <div className="menu-price">
+              ₹{i.price}
+            </div>
           </button>
         ))}
       </div>

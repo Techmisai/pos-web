@@ -1,8 +1,11 @@
 import React from "react";
-import { useOrderStore } from "@/store";
+import { useBillingStore, useOrderStore, useTableStore } from "@/store";
 
 export function CancelledOrderView() {
   const { order } = useOrderStore();
+  const { reset: resetOrder } = useOrderStore();
+  const { reset: resetBilling } = useBillingStore();
+  const { reset: resetTable } = useTableStore();
 
   if (!order) return null;
 
@@ -21,6 +24,26 @@ export function CancelledOrderView() {
       <p style={{ opacity: 0.6 }}>
         This order was cancelled and cannot be modified.
       </p>
+
+      <button
+          className="order-back-link"
+          onClick={() => {
+            resetOrder();
+            resetBilling();
+            resetTable();
+          }}
+          style={{
+            padding: "12px 12px",
+            borderRadius: 8,
+            width: "100%",
+            border: "1px solid #333",
+            background: "transparent",
+            color: "#e5e7eb",
+            cursor: "pointer",
+          }}
+        >
+          ← Back to orders
+        </button>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export function TableGrid() {
   } = useOrderStore();
 
   const { loadBill } = useBillingStore();
-  const { summaries, loadSummariesForOrders, markCapNotified } = useKitchenStore();
+  const { summaries, loadSummariesForOrders } = useKitchenStore();
 
   const [page, setPage] = useState(0);
   const [recentPage, setRecentPage] = useState(0);
@@ -61,7 +61,7 @@ export function TableGrid() {
       .map(o => o.id);
 
     if (dineInOrderIds.length > 0) {
-      loadSummariesForOrders(dineInOrderIds);
+      loadSummariesForOrders(dineInOrderIds, true);
     }
   }, [activeOrders]);
 
@@ -137,6 +137,30 @@ export function TableGrid() {
         !["COMPLETED", "CANCELLED"].includes(o.status)
     );
 
+  useEffect(() => {
+    const poll = async () => {
+      await Promise.all([
+        loadTables(),
+        loadActiveOrders(),
+      ]);
+
+      const dineInOrderIds = useOrderStore
+        .getState()
+        .activeOrders
+        .filter(o => o.orderType === "DINE_IN")
+        .map(o => o.id);
+
+      if (dineInOrderIds.length > 0) {
+        await loadSummariesForOrders(dineInOrderIds, true);
+      }
+    };
+
+    poll();
+
+    const interval = setInterval(poll, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <div style={{ flex: 1, padding: 16, width: "100%" }}>
       <div
@@ -186,83 +210,50 @@ export function TableGrid() {
                   style={{
                     width: 100,
                     height: 75,
-                    padding: 12,
-                    border: "1px solid #666",
                     background: TABLE_COLORS[t.status],
                     color: "#fff",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor:
-                      t.status === "MAINTENANCE"
-                        ? "not-allowed"
-                        : "pointer",
-                    opacity: t.status === "MAINTENANCE" ? 0.6 : 1,
                     position: "relative",
                   }}
                 >
-                  {(() => {
-                    if (!summary) return null;
+                  {/* 🟠 PREPARING */}
+                  {summary && summary.pendingItems > 0 && (
+                    <CookingPot
+                      size={14}
+                      color="#ffa726"
+                      style={{ position: "absolute", top: 6, right: 6 }}
+                    />
+                  )}
 
-                    if (
-                      summary.pendingItems > 0 &&
-                      ["CREATED", "PREPARING", "READY"].includes(status ?? "")
-                    ) {
-                      return (
+                  {/* 🔵 READY – notify */}
+                  {summary &&
+                    summary.isReady &&
+                    !summary.isCapNotified && (
+                      <button
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          await notifyCaptainApi(order!.id);
+                          await loadSummariesForOrders([order!.id], true);
+                        }}
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          right: 0,
+                          background: "transparent",
+                          border: "none",
+                          cursor: "pointer",
+                        }}
+                      >
                         <CookingPot
-                          size={14}
-                          color="#ffa726"
+                          size={16}
+                          color={ORDER_COLORS.READY}
                           style={{
-                            position: "absolute",
-                            top: 6,
-                            right: 6,
+                            animation: "pulse-ready 1.2s ease-in-out infinite",
                           }}
                         />
-                      );
-                    }
+                      </button>
+                    )}
 
-                    if (
-                      summary.isReady === true &&
-                      summary.isCapNotified !== true &&
-                      ["CREATED", "PREPARING", "READY"].includes(status ?? "")
-                    ) {
-
-                      if (!order) return null;
-                      return (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            markCapNotified(order.id);
-                            notifyCaptainApi(order.id).catch(() => {});
-                          }}
-                          style={{
-                            position: "absolute",
-                            top: 6,
-                            right: 6,
-                            background: "transparent",
-                            border: "none",
-                            padding: 0,
-                            cursor: "pointer",
-                          }}
-                        >
-                          <CookingPot
-                            size={16}
-                            color={ORDER_COLORS.READY}
-                            style={{
-                              animation: "pulse-ready 1.2s ease-in-out infinite",
-                            }}
-                          />
-                        </button>
-                      );
-                    }
-
-                    return null;
-                  })()}
-
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>
-                    {t.name}
-                  </div>
+                  <div style={{ fontWeight: 600 }}>{t.name}</div>
                   <small>{t.status}</small>
                 </button>
               );
