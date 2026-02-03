@@ -10,7 +10,10 @@ const REPORT_ENDPOINTS: Record<ReportType, string> = {
   "order-items": "/reports/order-items",
   bills: "/reports/bills",
   payments: "/reports/payments",
+  refunds: "/reports/refunds",
 };
+
+const PAGE_SIZE = 50;
 
 export default function ReportsPage() {
   const [type, setType] = useState<ReportType>("orders");
@@ -20,7 +23,9 @@ export default function ReportsPage() {
 
   const [data, setData] = useState<any[]>([]);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalEntries, setTotalEntries] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     setPage(1);
@@ -31,37 +36,61 @@ export default function ReportsPage() {
       setLoading(true);
       try {
         const res = await api.get(REPORT_ENDPOINTS[type], {
-          params: { year, month, page, pageSize: 50 },
+          params: { year, month, page, pageSize: PAGE_SIZE },
         });
+
+        const meta = res.data.meta ?? {};
+
         setData(res.data.data ?? []);
-        setTotalPages(res.data.meta?.totalPages ?? 1);
-      } finally {
+        setTotalPages(meta.totalPages ?? 1);
+        setTotalEntries(meta.total ?? 0);
+      }
+      finally {
         setLoading(false);
       }
     };
+
     load();
   }, [type, year, month, page]);
 
+  const filteredData = data.filter((row) => {
+    if (!search) return true;
+    return JSON.stringify(row)
+      .toLowerCase()
+      .includes(search.toLowerCase());
+  });
+
+  const startEntry =
+    totalEntries === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+
+  const endEntry = Math.min(page * PAGE_SIZE, totalEntries);
+
   return (
     <div className="report-container">
-      <div className="menu-header">
-        <h2 className="menu-title">Reports</h2>
-      </div>
+      <h2 className="report-title">Reports Management</h2>
 
       <ReportFilters
         type={type}
         year={year}
         month={month}
+        search={search}
         onTypeChange={setType}
         onYearChange={setYear}
         onMonthChange={setMonth}
+        onSearchChange={setSearch}
       />
 
       <ReportTable
         columns={REPORT_COLUMNS[type]}
-        data={data}
+        data={filteredData}
         loading={loading}
       />
+
+      {/* ✅ Total entries summary */}
+      <div className="report-summary">
+        Showing <strong>{startEntry}</strong>–<strong>{endEntry}</strong> of{" "}
+        <strong>{totalEntries}</strong> entries
+      </div>
 
       <Pagination
         page={page}

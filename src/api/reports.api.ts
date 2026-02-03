@@ -11,3 +11,6 @@ export const getBillsReport = (params: any) =>
 
 export const getPaymentsReport = (params: any) =>
   api.get("/reports/payments", { params });
+
+export const getRefundsReport = (params: any) =>
+  api.get("/reports/refunds", { params });

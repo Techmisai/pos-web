@@ -2,7 +2,8 @@ export type ReportType =
   | "orders"
   | "order-items"
   | "bills"
-  | "payments";
+  | "payments"
+  | "refunds";
 
 type Column = {
   label: string;
@@ -60,5 +61,20 @@ export const REPORT_COLUMNS: Record<ReportType, Column[]> = {
     { label: "Order Type", key: "bill.order.orderType" },
     { label: "Session", key: "bill.order.session" },
     { label: "Created At", key: "createdAt", format: dateTime },
+  ],
+
+  refunds: [
+    { label: "Refund ID", key: "refundId" },
+    { label: "Amount", key: "amount", format: currency },
+    { label: "Mode", key: "mode" },
+    { label: "Reason", key: "reason" },
+    { label: "Order ID", key: "order.id" },
+    { label: "Order Type", key: "order.orderType" },
+    { label: "Table", key: "order.tableNo" },
+    { label: "Session", key: "order.session" },
+    { label: "Bill ID", key: "bill.billId" },
+    { label: "Bill Total", key: "bill.billTotal", format: currency },
+    { label: "Bill Status", key: "bill.billStatus" },
+    { label: "Refunded At", key: "createdAt", format: dateTime },
   ],
 };

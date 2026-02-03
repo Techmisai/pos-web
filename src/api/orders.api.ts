@@ -10,19 +10,15 @@ export const addItemToOrder = (
   qty: number,
   notes?: string
 ) =>
-  api.post<OrderItem>(`/orders/${orderId}/items`, {
-    menuItemId,
-    qty,
-    notes,
-  });
+  api.post<OrderItem>(`/orders/${orderId}/items`, 
+    { menuItemId, qty, notes }, { silent: true });
 
 export const updateOrderItemQty = (
   orderItemId: string,
   delta: 1 | -1
 ) =>
-  api.patch(`/orders/items/${orderItemId}/qty`, {
-    delta,
-  });
+  api.patch(`/orders/items/${orderItemId}/qty`,
+    { delta }, { silent: true });
 
 export const getOrderWithBill = (orderId: string) =>
   api.get<{

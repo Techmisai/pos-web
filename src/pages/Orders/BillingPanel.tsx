@@ -282,12 +282,12 @@ export function BillingPanel() {
                   <input
                     type="number"
                     placeholder="₹ Amount"
-                    value={p.amount}
+                    value={p.amount === 0 ? "" : p.amount}
                     onChange={(e) =>
                       updatePayment(
                         i,
                         "amount",
-                        Number(e.target.value)
+                        e.target.value === "" ? 0 : Number(e.target.value)
                       )
                     }
                   />

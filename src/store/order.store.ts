@@ -13,6 +13,7 @@ import { cancelOrderApi } from "@/api";
 import { sendToKitchenApi } from "@/api/kitchen.api";
 import { useTableStore } from "./table.store";
 import { useBillingStore } from "./billing.store";
+import { useKitchenStore } from "./kitchen.store";
 
 interface OrderState {
   order: Order | null;
@@ -165,7 +166,22 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
   loadActiveOrders: async () => {
     const res = await getTodayActiveOrders();
-    set({ activeOrders: res.data ?? [] });
+    const activeOrders = res.data ?? [];
+
+    set({ activeOrders });
+
+    const activeOrderIds = new Set(activeOrders.map(o => o.id));
+
+    const { summaries } = useKitchenStore.getState();
+    const cleaned: typeof summaries = {};
+
+    for (const orderId of Object.keys(summaries)) {
+      if (activeOrderIds.has(orderId)) {
+        cleaned[orderId] = summaries[orderId];
+      }
+    }
+
+    useKitchenStore.setState({ summaries: cleaned });
   },
 
   loadOrderWithBill: async (orderId: string) => {
@@ -186,14 +202,17 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
     await updateOrderStatus(order.id, status);
 
-    set({
-      order: {
-        ...order,
-        status,
-      },
-    });
-  },
+    set({ order: { ...order, status } });
 
+    if (["COMPLETED", "CANCELLED"].includes(status)) {
+      const kitchenStore = require("./kitchen.store");
+      kitchenStore.useKitchenStore.setState(state => {
+        const { [order.id]: _, ...rest } = state.summaries;
+        return { summaries: rest };
+      });
+    }
+  },
+  
   reset: () =>
     set({
       order: null,

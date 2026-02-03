@@ -17,6 +17,7 @@ import ReportsPage from "@/pages/Reports/ReportsPage";
 import SettingsPage from "@/pages/Settings/SettingsPage";
 import { DeliveryOrderPage } from "@/pages/Orders/DeliveryOrderPanel";
 import UserManagementPage from "@/pages/Users/UserManagementPage";
+import RefundsPage from "@/pages/Refund/Refundspage";
 
 export function AppRoutes() {
   const user = useAuthStore((s) => s.user);
@@ -32,6 +33,7 @@ export function AppRoutes() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/orders" element={<OrderPage />} />
         <Route path="/delivery/:orderId" element={<DeliveryOrderPage />} />
+        <Route path="/refunds" element={<RefundsPage />} />
         <Route path="/tables" element={<TableManagementPage />} />
         <Route path="/menus" element={<MenuManagementPage />} />
         <Route path="/sessions" element={<SessionManagementPage />} />

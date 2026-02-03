@@ -203,16 +203,26 @@ export function TableGrid() {
               const summary = order ? summaries[order.id] : null;
 
               return (
-                <button
+                <div
                   key={t.id}
                   onClick={() => onSelectTable(t)}
-                  disabled={t.status === "MAINTENANCE"}
+                  role="button"
+                  tabIndex={0}
                   style={{
                     width: 100,
                     height: 75,
                     background: TABLE_COLORS[t.status],
                     color: "#fff",
                     position: "relative",
+                    cursor:
+                      t.status === "MAINTENANCE" ? "not-allowed" : "pointer",
+                    opacity: t.status === "MAINTENANCE" ? 0.5 : 1,
+                    borderRadius: 6,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    userSelect: "none",
                   }}
                 >
                   {/* 🟠 PREPARING */}
@@ -225,29 +235,34 @@ export function TableGrid() {
                   )}
 
                   {/* 🔵 READY – notify */}
-                  {summary &&
+                  {order &&
+                    ["OCCUPIED", "BILLING"].includes(t.status) &&
+                    !["COMPLETED", "CANCELLED"].includes(order.status) &&
+                    summary &&
                     summary.isReady &&
                     !summary.isCapNotified && (
                       <button
                         onClick={async (e) => {
-                          e.stopPropagation();
-                          await notifyCaptainApi(order!.id);
-                          await loadSummariesForOrders([order!.id], true);
+                          e.stopPropagation(); // 🔥 REQUIRED
+                          await notifyCaptainApi(order.id);
+                          await loadSummariesForOrders([order.id], true);
                         }}
                         style={{
                           position: "absolute",
                           top: 6,
-                          right: 0,
+                          right: 6,
                           background: "transparent",
                           border: "none",
                           cursor: "pointer",
+                          padding: 0,
                         }}
                       >
                         <CookingPot
                           size={16}
                           color={ORDER_COLORS.READY}
                           style={{
-                            animation: "pulse-ready 1.2s ease-in-out infinite",
+                            animation:
+                              "pulse-ready 1.2s ease-in-out infinite",
                           }}
                         />
                       </button>
@@ -255,7 +270,7 @@ export function TableGrid() {
 
                   <div style={{ fontWeight: 600 }}>{t.name}</div>
                   <small>{t.status}</small>
-                </button>
+                </div>
               );
             })}
           </div>

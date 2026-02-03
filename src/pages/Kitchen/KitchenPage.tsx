@@ -18,7 +18,7 @@ export default function KitchenPage() {
   return (
     <div className="menu-container">
       <div className="menu-header">
-        <h2 className="menu-title">Kitchen</h2>
+        <h2 className="menu-title">Kitchen Management</h2>
         <span className="menu-count">
           {tickets.length} orders
         </span>

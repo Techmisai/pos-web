@@ -246,11 +246,11 @@ button:focus-visible {
   height: 100%;
   min-height: 0;
   border-left: 1px solid #2a2a2a;
-  background: #111111;
+  background: #111;
   overflow: hidden;
 }
 
-/* ✅ ONLY CURRENT ORDER SCROLLS */
+/* ONLY ITEMS SCROLL */
 .order-scroll,
 .order-scroll-flex {
   flex: 1;
@@ -260,94 +260,30 @@ button:focus-visible {
 
 /* Scrollbar */
 .order-scroll-flex::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
-
 .order-scroll-flex::-webkit-scrollbar-thumb {
   background: #555;
   border-radius: 6px;
 }
 
-/* Order title */
+/* TITLE */
 .order-title {
-  margin: 0 0 14px 0;
-  font-size: 18px;
+  margin: 0 0 12px 0;
+  font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
-}
-
-/* Order items */
-.order-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #1f1f1f, #181818);
-  box-shadow: inset 0 0 0 1px #2a2a2a;
-}
-
-.order-item-name {
-  flex: 1;
-  color: #e5e7eb;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.order-qty {
-  min-width: 36px;
-  text-align: right;
-  font-weight: 500;
-  color: #ffffff;
-}
-
-.qty-btn {
-  border-radius: 6px;
-  border: none;
-  background: #262626;
-  color: #ffffff;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.qty-btn:disabled {
-  background: #2a2a2a;
-  color: #6b7280;
-  cursor: not-allowed;
+  color: #fff;
 }
 
 /* =========================
-   FIXED ACTIONS
+   ADVANCED ORDER PANEL
 ========================= */
-
-.order-actions-fixed {
-  margin-top: 10px;
-}
-
-.order-cancel-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  border: none;
-  font-weight: 600;
-  background: #dc2626;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-/* ===============================
-   ORDER PANEL – ADVANCED UI
-================================ */
 
 .order-panel-advanced {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 16px;
+  padding: 14px;
   width: 340px;
   background: #111;
   border-left: 1px solid #2a2a2a;
@@ -355,71 +291,78 @@ button:focus-visible {
 
 /* HEADER */
 .order-panel-header {
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #2a2a2a;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .order-panel-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: #fff;
 }
 
 .order-panel-sub {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 11px;
   color: #9ca3af;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 
 .order-badge-success {
   background: rgba(34, 197, 94, 0.15);
   color: #22c55e;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 999px;
   font-weight: 700;
-  font-size: 11px;
+  font-size: 10px;
 }
 
-/* ITEMS */
+/* =========================
+   ITEMS (ROW MODE)
+========================= */
+
 .order-panel-items {
-  flex: 1;
-  overflow-y: auto;
-  padding-top: 6px;
+  padding-top: 2px;
 }
 
+/* EMPTY */
 .order-empty {
   text-align: center;
-  margin-top: 40px;
-  font-size: 14px;
-  opacity: 0.6;
+  margin-top: 32px;
+  font-size: 13px;
+  opacity: 0.55;
 }
 
 /* ITEM ROW */
 .order-item-advanced {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  border-radius: 12px;
+
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+
   background: linear-gradient(180deg, #1a1a1a, #141414);
   box-shadow: inset 0 0 0 1px #2a2a2a;
 }
 
+/* LOCKED */
 .order-item-advanced.locked {
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
-.order-item-name {
-  font-size: 14px;
+/* NAME */
+.order-item-advanced .order-item-name {
+  font-size: 12px;
   font-weight: 600;
   color: #e5e7eb;
-  max-width: 220px;
+  line-height: 1.2;
+
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -429,25 +372,60 @@ button:focus-visible {
 .order-item-controls {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 6px;
 }
 
-/* ACTION BAR */
+/* QTY */
+.order-qty {
+  min-width: 22px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* + / − */
+.qty-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 13px;
+  border-radius: 6px;
+  line-height: 1;
+  background: #262626;
+  color: #fff;
+  border: none;
+}
+
+.qty-btn:disabled {
+  background: #2a2a2a;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+/* =========================
+   ACTION BAR
+========================= */
+
 .order-panel-actions {
   display: flex;
-  gap: 12px;
-  padding-top: 12px;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.order-primary-btn,
+.order-danger-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+  border: none;
 }
 
 .order-primary-btn {
-  flex: 1;
-  height: 46px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 12px;
   background: linear-gradient(180deg, #22c55e, #16a34a);
   color: #fff;
-  border: none;
 }
 
 .order-primary-btn.sent {
@@ -455,19 +433,13 @@ button:focus-visible {
 }
 
 .order-danger-btn {
-  flex: 1;
-  height: 46px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 12px;
   background: linear-gradient(180deg, #ef4444, #b91c1c);
   color: #fff;
-  border: none;
 }
 
 /* BILLING */
 .order-panel-billing {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 /* =========================
@@ -887,11 +859,11 @@ button:focus-visible {
     2fr        /* Name */
     1fr        /* Price */
     1.2fr      /* Session */
-    2fr        /* Swiggy IDs */
-    2fr        /* Zomato IDs */
+    1fr        /* Swiggy IDs */
+    1fr        /* Zomato IDs */
     90px       /* Enabled */
     90px       /* Override */
-    140px;     /* Actions */
+    110px;     /* Actions */
 
   gap: 8px;
   align-items: center;
@@ -1270,70 +1242,130 @@ button:disabled {
   color: #ef4444;
 }
 
-/* ===== REPORT MANAGEMENT ===== */
+/* ===============================
+   REPORT MANAGEMENT – FULL CSS
+================================ */
 
 .report-container {
   padding: 16px 20px;
   background: #0f0f0f;
   min-height: 100%;
   color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
+
+/* ===== Title ===== */
 
 .report-title {
   font-size: 20px;
   font-weight: 600;
-  margin-bottom: 14px;
+  letter-spacing: 0.3px;
 }
+
+/* ===== Filters ===== */
 
 .report-filters {
   display: flex;
   gap: 12px;
-  margin-bottom: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 
-.report-filters select {
+.report-filters select,
+.report-filters input {
   background: #151515;
   color: #fff;
   border: 1px solid #2a2a2a;
   border-radius: 6px;
   padding: 8px 10px;
   outline: none;
+  font-size: 13px;
   min-width: 140px;
 }
 
-.report-filters select:hover {
+.report-filters input {
+  min-width: 220px;
+}
+
+.report-filters select:hover,
+.report-filters input:hover {
   border-color: #2e7d32;
 }
+
+.report-filters input::placeholder {
+  color: #777;
+}
+
+/* ===== Table Container ===== */
 
 .report-table {
   background: #151515;
   border-radius: 10px;
-  overflow: hidden;
   border: 1px solid #2a2a2a;
+  overflow: auto;
+  max-height: calc(100vh - 260px);
 }
+
+/* ===== Table Header ===== */
 
 .report-table-header {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  padding: 10px 14px;
   background: #1c1c1c;
   border-bottom: 1px solid #2a2a2a;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #b5b5b5;
+
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
+
+.report-table-header span {
+  padding: 10px 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+/* ===== Table Rows ===== */
 
 .report-table-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  padding: 12px 14px;
-  font-size: 14px;
+  font-size: 13px;
   border-bottom: 1px solid #222;
+}
+
+.report-table-row span {
+  padding: 10px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Zebra rows */
+.report-table-row:nth-child(even) {
+  background: #121212;
 }
 
 .report-table-row:hover {
   background: #1f1f1f;
 }
+
+/* ===== ID Hover Styling ===== */
+
+.report-table-row span[title] {
+  cursor: help;
+  font-family: monospace;
+  color: #9ccc65;
+}
+
+/* ===== Empty / Loading State ===== */
 
 .table-state {
   padding: 24px;
@@ -1343,12 +1375,18 @@ button:disabled {
   border-radius: 8px;
 }
 
+/* ===== Pagination ===== */
+
 .pagination {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 14px;
-  margin-top: 16px;
+  margin-top: 12px;
+  position: sticky;
+  bottom: 0;
+  padding: 10px;
+  background: linear-gradient(to top, #0f0f0f, transparent);
 }
 
 .page-btn {
@@ -1373,6 +1411,33 @@ button:disabled {
 .page-info {
   font-size: 13px;
   color: #b5b5b5;
+}
+
+/* ===== Optional Utility Classes (future use) ===== */
+
+.amount {
+  text-align: right;
+  font-weight: 500;
+  color: #81c784;
+}
+
+.status {
+  font-weight: 500;
+}
+
+.report-table-row span[style*="underline"] {
+  color: #64b5f6;
+}
+
+.report-table-row span[style*="underline"]:hover {
+  color: #90caf9;
+}
+
+.report-summary {
+  font-size: 13px;
+  color: #b5b5b5;
+  text-align: right;
+  margin-top: 6px;
 }
 
 /* ===== DASHBOARD MANAGEMENT ===== */
@@ -1913,4 +1978,121 @@ button:disabled {
   top: 12px;
   right: 12px;
   z-index: 10000;
+}
+
+/* =========================
+   COMPLETED ORDERS INDEPENDENT WRAPPER
+========================= */
+
+/* THIS BREAKS ALL WIDTH CONSTRAINTS */
+.completed-wrapper {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center; /* keeps content readable */
+  background: #080808;
+}
+
+/* CONTENT CAN EXPAND FREELY */
+.completed-container {
+  width: 100%;
+  max-width: none;       /* 🔥 IMPORTANT */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 32px;
+  gap: 14px;
+}
+
+/* =========================
+   UI ELEMENTS
+========================= */
+
+.back-btn {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #111;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.card {
+  width: 100%;
+  background: linear-gradient(180deg, #121212, #0b0b0b);
+  border: 1px solid #222;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.header-card h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.items-card {
+  flex: 1;                 /* 🔥 fills remaining space */
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px dashed #222;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.item-name {
+  font-weight: 500;
+}
+
+.muted {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* BILL */
+.bill-card {
+  width: 100%;
+  background: linear-gradient(180deg, #145c23, #0b3311);
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.bill-row.total {
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 10px;
+}
+
+.bill-divider {
+  height: 1px;
+  margin: 12px 0;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* SCROLLBAR */
+.items-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.items-card::-webkit-scrollbar-thumb {
+  background: #2e7d32;
+  border-radius: 4px;
 }
