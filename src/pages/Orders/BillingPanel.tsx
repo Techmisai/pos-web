@@ -39,6 +39,20 @@ export function BillingPanel() {
     { mode: "CASH", amount: 0 },
   ]);
 
+  const applyRounding = (value: number) => {
+    if (!gst) return Math.round(value);
+
+    switch (gst.rounding) {
+      case "FLOOR":
+        return Math.floor(value);
+      case "CEIL":
+        return Math.ceil(value);
+      case "ROUND":
+      default:
+        return Math.round(value);
+    }
+  };
+
   const PAYMENT_MODES: SplitPayment["mode"][] = [
     "CASH",
     "UPI",
@@ -57,24 +71,6 @@ export function BillingPanel() {
   if (!order) return null;
 
   /* ───── CALCULATIONS ───── */
-  const rawSubtotal = items.reduce(
-    (s, i) => s + i.qty * i.price,
-    0
-  );
-
-  let subtotal = rawSubtotal;
-  let gstAmount = 0;
-
-  if (gst?.enabled) {
-    const rate = Number(gst.percentage) / 100;
-
-    if (gst.priceIncludesTax) {
-      subtotal = Math.round(rawSubtotal / (1 + rate));
-      gstAmount = rawSubtotal - subtotal;
-    } else {
-      gstAmount = Math.round(rawSubtotal * rate);
-    }
-  }
 
   const totalPaid = payments.reduce(
     (s, p) => s + Number(p.amount || 0),
@@ -85,6 +81,7 @@ export function BillingPanel() {
   const isValid = remaining === 0;
 
   /* ───── HELPERS ───── */
+
   const updatePayment = (
     index: number,
     key: keyof SplitPayment,
@@ -149,6 +146,22 @@ export function BillingPanel() {
   useEffect(() => {
     loadGst();
   }, [loadGst]);
+
+  useEffect(() => {
+    if (bill) {
+      setPayments([
+        {
+          mode: "CASH",
+          amount: bill.total,
+        },
+      ]);
+    }
+  }, [bill]);
+
+  const liveTotal = items.reduce(
+    (sum, i) => sum + i.price * i.qty,
+    0
+  );
 
   return (
     <div
@@ -236,13 +249,13 @@ export function BillingPanel() {
               const newBill = await createBill(order.id);
               if (!newBill) return;
 
-              window.open(
-                `http://localhost:3000/billing/${newBill.id}/receipt`,
-                "_blank"
-              );
+              // window.open(
+              //   `http://localhost:3000/billing/${newBill.id}/receipt`,
+              //   "_blank"
+              // );
             }}
           >
-            Generate Bill
+            Generate Bill – ₹{liveTotal}
           </button>
         )}
 
@@ -343,11 +356,11 @@ export function BillingPanel() {
               <div className="billing-summary">
                 <div className="billing-row">
                   <span>Subtotal</span>
-                  <span>₹{subtotal}</span>
+                  <span>₹{bill.subtotal}</span>
                 </div>
                 <div className="billing-row">
                   <span>GST</span>
-                  <span>₹{gstAmount}</span>
+                  <span>₹{bill.gstAmount}</span>
                 </div>
                 <div className="billing-row billing-total">
                   <span>Total</span>

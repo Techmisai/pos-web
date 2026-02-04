@@ -17,13 +17,34 @@ const dateTime = (v?: string | Date) =>
 const currency = (v?: number) =>
   typeof v === "number" ? `₹${v.toFixed(2)}` : "—";
 
+const durationFromNow = (v?: string | Date) => {
+  if (!v) return "—";
+
+  const start = new Date(v).getTime();
+  const now = Date.now();
+
+  if (isNaN(start)) return "—";
+
+  const diffMs = now - start;
+  const mins = Math.floor(diffMs / 60000);
+  const hours = Math.floor(mins / 60);
+  const days = Math.floor(hours / 24);
+  const months = Math.floor(days / 30);
+
+  if (months > 0) return `${months} mo`;
+  if (days > 0) return `${days} d`;
+  if (hours > 0) return `${hours} h`;
+  return `${mins} min`;
+};
+
 export const REPORT_COLUMNS: Record<ReportType, Column[]> = {
   orders: [
     { label: "Order ID", key: "id" },
     { label: "Type", key: "orderType" },
     { label: "Status", key: "status" },
-    { label: "Table", key: "tableNo" },
+    { label: "Amount", key: "totalAmount", format: currency },
     { label: "Session", key: "session" },
+    { label: "Duration", key: "createdAt", format: durationFromNow },
     { label: "Created At", key: "createdAt", format: dateTime },
   ],
 

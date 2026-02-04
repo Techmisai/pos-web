@@ -79,8 +79,12 @@ export function ParcelEntryPanel({
     (o) => !["COMPLETED", "CANCELLED"].includes(o.status)
   );
 
-  const history = orders.filter(
-    (o) => ["COMPLETED", "CANCELLED"].includes(o.status)
+  const history = orders
+    .filter((o) => ["COMPLETED", "CANCELLED"].includes(o.status))
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime()
   );
 
   const totalPages = Math.ceil(
@@ -403,15 +407,24 @@ export function ParcelEntryPanel({
                 <div
                   style={{
                     display: "flex",
+                    alignItems: "center",
                     gap: 6,
                     marginTop: 4,
                     fontSize: 12,
                   }}
                 >
-                  <span>
-                    {formatTime(o.createdAt)}
-                  </span>
+                  <span>{formatTime(o.createdAt)}</span>
                   <span>·</span>
+                  <span
+                    style={{
+                      width: 10,
+                      height: 10,
+                      backgroundColor:
+                        ORDER_COLORS[o.status] ?? "#999",
+                      display: "inline-block",
+                      borderRadius: 2,
+                    }}
+                  />
                   <span>{o.status}</span>
                 </div>
               </button>

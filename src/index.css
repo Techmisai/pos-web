@@ -614,9 +614,6 @@ button:focus-visible {
   background: linear-gradient(180deg, #22c55e, #16a34a);
   color: #fff;
   cursor: pointer;
-  box-shadow:
-    0 10px 28px rgba(34, 197, 94, 0.35),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.25);
 }
 
 .billing-confirm-btn.active:active {
@@ -1095,22 +1092,27 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* ---------- TABLE GRID ---------- */
+/* ======================================================
+   TABLE GRID (HEADER + ROW MUST MATCH 1:1)
+====================================================== */
 
 .session-table-header,
 .session-row {
   display: grid;
   grid-template-columns:
-    minmax(180px, 2.5fr) /* Name */
-    110px               /* Status */
-    110px               /* Start */
-    110px               /* End */
-    minmax(240px, 2fr); /* Actions */
+    minmax(180px, 1.3fr) /* Name */
+    120px                /* Status */
+    120px                /* Start */
+    120px                /* End */
+    minmax(240px, 1.1fr); /* Actions */
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
 }
 
-/* ---------- HEADER ---------- */
+/* ======================================================
+   HEADER
+====================================================== */
 
 .session-table-header {
   padding: 10px 16px;
@@ -1122,14 +1124,31 @@ button:disabled {
   text-transform: uppercase;
 }
 
-/* ---------- ROW ---------- */
+.session-table-header > span {
+  display: flex;
+  align-items: center;
+}
+
+.session-table-header > span:nth-child(2),
+.session-table-header > span:nth-child(3),
+.session-table-header > span:nth-child(4) {
+  justify-content: center;
+}
+
+.session-table-header > span:last-child {
+  justify-content: center;
+}
+
+/* ======================================================
+   ROW
+====================================================== */
 
 .session-row {
   padding: 14px 16px;
   border-radius: 14px;
   background: #151515;
   margin-bottom: 10px;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .session-row:hover {
@@ -1137,7 +1156,9 @@ button:disabled {
   background: #181818;
 }
 
-/* ---------- ACTIVE SESSION ---------- */
+/* ======================================================
+   ACTIVE SESSION
+====================================================== */
 
 .session-row.active {
   background: linear-gradient(180deg, #1f2933, #0f172a);
@@ -1146,21 +1167,43 @@ button:disabled {
     0 10px 30px rgba(34, 197, 94, 0.15);
 }
 
-/* ---------- NAME ---------- */
+/* ======================================================
+   NAME
+====================================================== */
 
 .session-row > span:first-child {
   font-weight: 700;
   font-size: 14px;
   color: #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ---------- STATUS BADGES ---------- */
+/* ======================================================
+   STATUS / TIME CELLS
+====================================================== */
+
+.session-row > span:nth-child(2),
+.session-row > span:nth-child(3),
+.session-row > span:nth-child(4) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  color: #cbd5f5;
+}
+
+/* ======================================================
+   STATUS BADGES
+====================================================== */
 
 .session-status {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 4px 10px;
+  min-width: 64px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
@@ -1177,12 +1220,16 @@ button:disabled {
   color: #94a3b8;
 }
 
-/* ---------- ACTIONS ---------- */
+/* ======================================================
+   ACTIONS
+====================================================== */
 
 .session-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 10px;
+  white-space: nowrap;
 }
 
 /* Primary */
@@ -1214,22 +1261,37 @@ button:disabled {
   font-weight: 700;
 }
 
+.session-actions button {
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
 .session-actions button:hover {
   filter: brightness(1.1);
 }
 
-/* ---------- INPUTS ---------- */
+.session-actions button:active {
+  transform: scale(0.96);
+}
+
+/* ======================================================
+   INPUTS
+====================================================== */
 
 .session-row input {
+  width: 100%;
   background: #0f172a;
   border: 1px solid #334155;
   color: #e5e7eb;
   padding: 6px 10px;
   border-radius: 8px;
   font-weight: 600;
+  text-align: center;
 }
 
-/* ---------- DELETED / IGNORED ---------- */
+/* ======================================================
+   DELETED / IGNORED
+====================================================== */
 
 .session-row.ignored {
   opacity: 0.45;
@@ -1247,7 +1309,7 @@ button:disabled {
 ================================ */
 
 .report-container {
-  padding: 16px 20px;
+  padding: 0px 20px;
   background: #0f0f0f;
   min-height: 100%;
   color: #ffffff;
@@ -1259,7 +1321,7 @@ button:disabled {
 /* ===== Title ===== */
 
 .report-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.3px;
 }
@@ -1449,12 +1511,15 @@ button:disabled {
   gap: 20px;
 }
 
+/* ───── LOADING ───── */
 .dashboard-loading {
-  padding: 40px;
+  padding: 60px;
   text-align: center;
   font-size: 18px;
+  opacity: 0.7;
 }
 
+/* ───── TOP STATS ───── */
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1462,10 +1527,13 @@ button:disabled {
 }
 
 .stat-card {
-  background: #0f172a;
+  background: #111827;
   border-radius: 14px;
-  padding: 20px;
+  padding: 18px 20px;
   color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .stat-card.highlight {
@@ -1476,82 +1544,112 @@ button:disabled {
   background: linear-gradient(135deg, #dc2626, #7f1d1d);
 }
 
-.stat-title {
+.stat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  margin-top: 6px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
+/* ───── BOTTOM SECTION ───── */
 .dashboard-bottom {
   display: grid;
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: 1fr 1.6fr;
   gap: 16px;
 }
 
+/* ───── DAY CLOSE ───── */
 .day-close-card {
   background: #020617;
   color: #e5e7eb;
   border-radius: 14px;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-close-card h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
 }
 
 .day-close-info {
-  margin: 10px 0;
   font-size: 14px;
+  opacity: 0.9;
+  line-height: 1.6;
+  padding-bottom: 20px;
 }
 
 .close-day-btn {
-  width: 100%;
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 20px;
   padding: 12px;
   border-radius: 10px;
   background: #2563eb;
   color: white;
-  font-weight: bold;
+  font-weight: 600;
   border: none;
   cursor: pointer;
 }
 
+.close-day-btn:hover {
+  background: #1d4ed8;
+}
+
+/* ───── AUDIT ───── */
 .audit-card {
   background: #020617;
   border-radius: 14px;
   padding: 20px;
   color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-card h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
 }
 
 .audit-list {
-  max-height: 300px;
+  max-height: 320px;
   overflow-y: auto;
-  margin-top: 10px;
 }
 
 .audit-item {
+  padding: 10px 0;
   border-bottom: 1px solid #1e293b;
-  padding: 8px 0;
 }
 
 .audit-action {
   font-weight: 600;
+  font-size: 14px;
 }
 
 .audit-reason {
   font-size: 13px;
   opacity: 0.8;
+  margin-top: 2px;
 }
 
 .audit-time {
   font-size: 11px;
   opacity: 0.6;
+  margin-top: 4px;
 }
 
 .audit-empty {
   opacity: 0.6;
   font-size: 14px;
+  padding: 20px 0;
+  text-align: center;
 }
 
 /* ===== DELIVERY ORDER MANAGEMENT ===== */
@@ -1851,97 +1949,163 @@ button:disabled {
 }
 
 /* ─────────────────────────────
-   USER MANAGEMENT (SCOPED)
-   ───────────────────────────── */
+   USER MANAGEMENT – ENHANCED
+───────────────────────────── */
 
 .user-page {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  padding: 0px 16px;
+  color: #e5e7eb;
 }
 
-/* Header + create row grouped */
-.user-header {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 26px;
 }
 
-/* Create row alignment */
-.user-create-row {
+/* TOOLBAR */
+.user-toolbar {
   display: grid;
-  grid-template-columns: 2fr 1.5fr 1.5fr auto;
+  grid-template-columns: 1.8fr 1.4fr 1.4fr auto;
   gap: 10px;
-  align-items: center;
+  margin-bottom: 16px;
 }
 
-.user-table-header,
-.user-table-row {
+/* TABLE HEADER */
+.user-table-header {
   display: grid;
-  grid-template-columns: 2fr 2fr 1fr 2fr 200px;
-  align-items: center;
-}
-
-/* View-only password field */
-.user-table-row input[disabled] {
-  background: #0f0f0f;
-  border: 1px dashed #2a2a2a;
+  grid-template-columns: 2fr 2fr 1fr 1.5fr 220px;
+  font-size: 12px;
   color: #9ca3af;
-  cursor: default;
+  padding: 8px 10px;
+  border-bottom: 1px solid #1f2937;
 }
 
-.user-actions {
+.user-table-header .right {
+  text-align: start;
+}
+
+/* ROW */
+.user-row {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1.5fr 220px;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #111827;
+}
+
+.user-table-header > :nth-child(5) {
+  padding-left: 20px;
+}
+
+.user-row > :nth-child(5) {
+  padding-left: 20px;
+}
+
+.user-row.disabled {
+  opacity: 0.5;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.role {
+  color: #9ca3af;
+}
+
+/* STATUS */
+.status {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status.active {
+  color: #22c55e;
+}
+
+.status.inactive {
+  color: #ef4444;
+}
+
+/* PASSWORD */
+.password-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.password-mask {
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+
+.password-edit {
+  width: 100%;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+/* ACTIONS */
+.actions {
   display: flex;
   gap: 8px;
-  justify-content: flex-end;
+  justify-content: start;
 }
 
-.btn-primary {
-  background: #2563eb; /* Blue */
-  color: #fff;
-}
-
-.btn-primary:hover {
-  background: #1d4ed8;
-}
-
-.btn-secondary {
-  background: #374151; /* Neutral gray */
-  color: #fff;
-}
-
-.btn-secondary:hover {
-  background: #4b5563;
-}
-
-.btn-danger {
-  background: #dc2626;
-  color: #fff;
+/* BUTTONS */
+.icon-btn {
+  background: #1f2937;
   border: none;
-  padding: 6px 12px;
+  color: #e5e7eb;
+  padding: 6px;
   border-radius: 6px;
   cursor: pointer;
 }
 
-.btn-danger:hover {
+.icon-btn:hover {
+  background: #374151;
+}
+
+.icon-btn.save {
+  background: #2563eb;
+}
+
+.icon-btn.cancel {
+  background: #4b5563;
+}
+
+.pill-btn {
+  background: #374151;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.pill-btn:hover {
+  background: #4b5563;
+}
+
+.pill-btn.danger {
+  background: #dc2626;
+}
+
+.pill-btn.danger:hover {
   background: #b91c1c;
 }
 
-.btn-danger:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.icon-btn {
-  background: transparent;
-  border: none;
-  color: #9ca3af;
-  cursor: pointer;
-  padding: 4px;
-}
-
-.icon-btn:hover {
-  color: #fff;
+/* EMPTY */
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
 }
 
 /* ─────────────────────────────

@@ -101,32 +101,47 @@ export default function KitchenPage() {
                             : 1,
                       }}
                     >
-                      <span>
+                      <span
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: 600,
+                        }}
+                      >
                         {i.orderItem.menuItem.name} × {i.qty}
                       </span>
-
                       <div style={{ display: "flex", gap: 4 }}>
                         {i.status === "PENDING" && (
                           <button
-                            onClick={() =>
-                              updateItemStatus(
-                                i.id,
-                                "PREPARING"
-                              )
-                            }
+                            onClick={() => updateItemStatus(i.id, "PREPARING")}
+                            style={{
+                              marginLeft: "6px",
+                              padding: "4px 10px",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              borderRadius: "6px",
+                              border: "none",
+                              backgroundColor: "#f59e0b",
+                              color: "#111827",
+                              cursor: "pointer",
+                            }}
                           >
                             Prep
                           </button>
                         )}
-
                         {i.status === "PREPARING" && (
                           <button
-                            onClick={() =>
-                              updateItemStatus(
-                                i.id,
-                                "DONE"
-                              )
-                            }
+                            onClick={() => updateItemStatus(i.id, "DONE")}
+                            style={{
+                              marginLeft: "6px",
+                              padding: "3px 8px",
+                              fontSize: "11px",
+                              fontWeight: 500,
+                              borderRadius: "999px",
+                              border: "1px solid #16a34a",
+                              backgroundColor: "#16a34a",
+                              color: "#ffffff",
+                              cursor: "pointer",
+                            }}
                           >
                             Done
                           </button>
@@ -136,13 +151,20 @@ export default function KitchenPage() {
                   ))}
                 </div>
 
-                {/* COMPLETE */}
                 <button
-                  disabled={!canComplete}
-                  onClick={() =>
-                    completeTicket(t.id)
-                  }
-                  style={{ marginTop: 10 }}
+                  onClick={() => completeTicket(t.id)}
+                  style={{
+                    marginTop: 10,
+                    width: "100%",
+                    padding: "10px 12px",
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    borderRadius: "8px",
+                    border: "none",
+                    backgroundColor: "#2563eb", // blue
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
                 >
                   Complete
                 </button>

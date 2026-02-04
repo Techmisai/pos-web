@@ -5,47 +5,40 @@ import {
   setUserActive,
   deleteUser,
   updateUser,
-  User,
 } from "@/api/users.api";
 import { Eye, EyeOff, Edit, Save, X } from "lucide-react";
+import { User } from "@/domain/user";
+import { useAuthStore } from "@/store/auth.store";
 
 export default function UserManagementPage() {
+  const currentUser = useAuthStore((s) => s.user);
+
   const [users, setUsers] = useState<User[]>([]);
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("cashier_manager");
-  const [loading, setLoading] = useState(false);
 
-  // 👇 NEW STATE
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editPassword, setEditPassword] = useState("");
-  const [showPasswordUserId, setShowPasswordUserId] = useState<string | null>(null);
+  const [showPasswordUserId, setShowPasswordUserId] =
+    useState<string | null>(null);
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
 
   async function loadUsers() {
     const data = await getUsers();
     setUsers(data);
   }
 
-  useEffect(() => {
-    loadUsers();
-  }, []);
-
   async function handleCreateUser() {
     if (!name.trim() || !password.trim()) return;
 
-    try {
-      setLoading(true);
-      await createUser({
-        name: name.trim(),
-        password,
-        role,
-      });
-      setName("");
-      setPassword("");
-      await loadUsers();
-    } finally {
-      setLoading(false);
-    }
+    await createUser({ name: name.trim(), password, role });
+    setName("");
+    setPassword("");
+    await loadUsers();
   }
 
   async function handleToggleActive(user: User) {
@@ -69,107 +62,146 @@ export default function UserManagementPage() {
   }
 
   return (
-    <div className="menu-container pos-scroll user-page">
-      {/* ───── HEADER + CREATE ───── */}
-      <div className="user-header">
-        <h2 className="menu-title">User Management</h2>
+    <div className="user-page">
+      <h2 className="page-title">User Management</h2>
 
-        <div className="menu-create-row user-create-row">
-          <input
-            placeholder="Username"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+      {/* CREATE TOOLBAR */}
+      <div
+        className="menu-create-row"
+        style={{ display: "flex", gap: 16, marginBottom: 16 }}
+      >
+        <input
+          placeholder="Username"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
 
-          <input
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="cashier_manager">Cashier / Manager</option>
-            <option value="captain">Captain</option>
-            <option value="kitchenUser">Kitchen</option>
-            <option value="owner">Owner</option>
-          </select>
+        <select value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="cashier_manager">Cashier / Manager</option>
+          <option value="captain">Captain</option>
+          <option value="kitchenUser">Kitchen</option>
+          {/* <option value="owner">Owner</option> */}
+        </select>
 
-          <button
-            className="btn-primary"
-            onClick={handleCreateUser}
-            disabled={loading}
-          >
-            Add User
-          </button>
-        </div>
+        <button className="btn-primary" onClick={handleCreateUser}>
+          Add User
+        </button>
       </div>
 
-      {/* ───── TABLE HEADER ───── */}
-      <div className="menu-table-header user-table-header">
+      {/* TABLE HEADER */}
+      <div className="user-table-header">
         <span>Name</span>
         <span>Role</span>
         <span>Status</span>
         <span>Password</span>
-        <span>Actions</span>
+        <span className="right">Actions</span>
       </div>
 
-
-      {/* ───── TABLE BODY ───── */}
-      <div className="menu-table-body">
+      {/* TABLE BODY */}
+      <div className="user-table-body">
         {users.map((u) => {
           const isEditing = editingUserId === u.id;
           const isShowing = showPasswordUserId === u.id;
+          const isCurrentUser = currentUser?.id === u.id;
+
+          const canViewPassword =
+            !isCurrentUser &&
+            !(
+              currentUser?.role === "cashier_manager" &&
+              u.role === "cashier_manager"
+            );
 
           return (
             <div
               key={u.id}
-              className={`menu-table-row user-table-row ${
-                !u.isActive ? "disabled" : ""
-              }`}
+              className={`user-row ${!u.isActive ? "disabled" : ""}`}
             >
-              <span>{u.name}</span>
-              <span>{u.role}</span>
-              <span>{u.isActive ? "ACTIVE" : "DISABLED"}</span>
+              {/* NAME */}
+              <span className="name">
+                {u.name}
+                {isCurrentUser && (
+                  <span style={{ marginLeft: 6, fontSize: 12, opacity: 0.6 }}>
+                    (You)
+                  </span>
+                )}
+              </span>
 
-              {/* PASSWORD COLUMN */}
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {/* ROLE */}
+              <span className="role">{u.role}</span>
+
+              {/* STATUS */}
+              <span
+                className={`status ${u.isActive ? "active" : "inactive"}`}
+              >
+                {u.isActive ? "ACTIVE" : "DISABLED"}
+              </span>
+
+              {/* PASSWORD */}
+              <div className="password-cell">
                 {isEditing ? (
                   <input
-                    type="text"
-                    placeholder="New password"
+                    className="password-edit"
                     value={editPassword}
                     onChange={(e) => setEditPassword(e.target.value)}
+                    placeholder="New password"
+                    autoFocus
+                    disabled={!canViewPassword}
                   />
                 ) : (
-                  <input
-                    type={isShowing ? "text" : "password"}
-                    value="********"
-                    disabled
-                  />
-                )}
+                  <>
+                    <span className="password-mask">
+                      {canViewPassword && isShowing
+                        ? u.password
+                        : "••••••••"}
+                    </span>
 
-                <button
-                  className="icon-btn"
-                  onClick={() =>
-                    setShowPasswordUserId(isShowing ? null : u.id)
-                  }
-                >
-                  {isShowing ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                    {canViewPassword && (
+                      <button
+                        className="icon-btn"
+                        onClick={() =>
+                          setShowPasswordUserId(isShowing ? null : u.id)
+                        }
+                      >
+                        {isShowing ? (
+                          <EyeOff size={14} />
+                        ) : (
+                          <Eye size={14} />
+                        )}
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
 
               {/* ACTIONS */}
-              <div className="user-actions">
+              <div className="actions">
                 {isEditing ? (
                   <>
                     <button
-                      className="btn-primary"
-                      onClick={() => handleSavePassword(u)}
+                      className="icon-btn save"
+                      disabled={!canViewPassword}
+                      title={
+                        !canViewPassword
+                          ? "You are not allowed to edit this password"
+                          : "Save"
+                      }
+                      onClick={() => {
+                        if (!canViewPassword) return;
+                        handleSavePassword(u);
+                      }}
                     >
                       <Save size={14} />
                     </button>
+
                     <button
-                      className="btn-secondary"
+                      className="icon-btn cancel"
                       onClick={() => {
                         setEditingUserId(null);
                         setEditPassword("");
@@ -181,8 +213,15 @@ export default function UserManagementPage() {
                 ) : (
                   <>
                     <button
-                      className="btn-secondary"
+                      className="icon-btn"
+                      disabled={!canViewPassword}
+                      title={
+                        !canViewPassword
+                          ? "You cannot edit password of same role"
+                          : "Edit password"
+                      }
                       onClick={() => {
+                        if (!canViewPassword) return;
                         setEditingUserId(u.id);
                         setEditPassword("");
                       }}
@@ -191,15 +230,33 @@ export default function UserManagementPage() {
                     </button>
 
                     <button
-                      className="btn-secondary"
-                      onClick={() => handleToggleActive(u)}
+                      className="pill-btn"
+                      disabled={isCurrentUser}
+                      title={
+                        isCurrentUser
+                          ? "You cannot disable yourself"
+                          : ""
+                      }
+                      onClick={() => {
+                        if (isCurrentUser) return;
+                        handleToggleActive(u);
+                      }}
                     >
                       {u.isActive ? "Disable" : "Enable"}
                     </button>
 
                     <button
-                      className="btn-danger"
-                      onClick={() => handleDelete(u)}
+                      className="pill-btn danger"
+                      disabled={isCurrentUser}
+                      title={
+                        isCurrentUser
+                          ? "You cannot delete yourself"
+                          : ""
+                      }
+                      onClick={() => {
+                        if (isCurrentUser) return;
+                        handleDelete(u);
+                      }}
                     >
                       Delete
                     </button>
@@ -212,7 +269,7 @@ export default function UserManagementPage() {
       </div>
 
       {users.length === 0 && (
-        <div className="menu-empty">No users found</div>
+        <div className="empty">No users found</div>
       )}
     </div>
   );

@@ -52,6 +52,8 @@ export default function RefundsPage() {
           border: "1px solid #262626",
           borderRadius: 12,
           padding: 12,
+          paddingTop: 0,
+          paddingBottom: 12,
           display: "flex",
           flexDirection: "column",
         }}
@@ -204,8 +206,9 @@ export default function RefundsPage() {
               opacity: 0.6,
               height: "100%",
               display: "flex",
-              alignItems: "center",
+              alignItems: "start",
               justifyContent: "center",
+              paddingTop: 100,
             }}
           >
             Select an order to process refund

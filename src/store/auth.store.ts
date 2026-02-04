@@ -8,28 +8,53 @@ export type AuthUser = {
 
 type AuthState = {
   user: AuthUser | null;
+  hydrated: boolean;
 
   setUser: (user: AuthUser) => void;
   clearUser: () => void;
   logout: () => void;
+  hydrate: () => void;
 };
+
+const STORAGE_KEY = "auth_user";
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
+  hydrated: false,
 
   setUser: (user) => {
     set({ user });
-    localStorage.setItem("auth_user", JSON.stringify(user));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   },
 
   clearUser: () => {
     set({ user: null });
-    localStorage.removeItem("auth_user");
+    localStorage.removeItem(STORAGE_KEY);
   },
 
   logout: () => {
+    localStorage.removeItem(STORAGE_KEY);
     set({ user: null });
-    localStorage.removeItem("auth_user");
-    window.location.href = "/login";
+
+    if (window.location.pathname !== "/login") {
+      window.history.replaceState(null, "", "/login");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  },
+
+  hydrate: () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const user = JSON.parse(raw) as AuthUser;
+        set({ user, hydrated: true });
+        return;
+      }
+    }
+    catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    set({ user: null, hydrated: true });
   },
 }));

@@ -5,7 +5,7 @@ export type Setting = {
 
 export interface GstSetting {
   enabled: boolean;
-  percentage: number;
+  rate: number;
   rounding?: "NEAREST" | "UP" | "DOWN";
   priceIncludesTax?: boolean;
 }

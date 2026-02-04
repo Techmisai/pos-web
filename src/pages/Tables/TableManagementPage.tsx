@@ -28,7 +28,7 @@ export default function TableManagementPage() {
       </div>
 
       {/* CREATE TABLE */}
-      <div
+      <div className="menu-create-row"
         style={{
           display: "flex",
           gap: 8,

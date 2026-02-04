@@ -1,5 +1,17 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import {
+  LayoutDashboard,
+  ShoppingCart,
+  RotateCcw,
+  Table,
+  BookOpen,
+  Clock,
+  ChefHat,
+  Users,
+  BarChart3,
+  Settings,
+} from "lucide-react";
 
 export function Sidebar() {
   const navigate = useNavigate();
@@ -10,78 +22,92 @@ export function Sidebar() {
 
   return (
     <>
+      {/* ───── LOGO / TITLE ───── */}
       <div
         style={{
-          padding: 12,
+          padding: "14px 16px",
           fontWeight: 700,
-          borderBottom: "1px solid #333",
+          fontSize: 16,
+          borderBottom: "1px solid #2a2a2a",
+          letterSpacing: 0.5,
         }}
       >
-        POS
+        POS SYSTEM
       </div>
 
-      <SidebarBtn
-        label="Dashboard"
-        active={isActive("/dashboard")}
-        onClick={() => navigate("/dashboard")}
-      />
-      <SidebarBtn
-        label="Orders"
-        active={
-          isActive("/orders") ||
-          isActive("/delivery")
-        }
-        onClick={() => navigate("/orders")}
-      />
-      <SidebarBtn
-        label="Refunds"
-        active={isActive("/refunds")}
-        onClick={() => navigate("/refunds")}
-      />
-      <SidebarBtn
-        label="Tables"
-        active={isActive("/tables")}
-        onClick={() => navigate("/tables")}
-      />
-      <SidebarBtn
-        label="Menus"
-        active={isActive("/menus")}
-        onClick={() => navigate("/menus")}
-      />
-      <SidebarBtn
-        label="Sessions"
-        active={isActive("/sessions")}
-        onClick={() => navigate("/sessions")}
-      />
-      <SidebarBtn
-        label="Kitchen"
-        active={isActive("/kitchen")}
-        onClick={() => navigate("/kitchen")}
-      />
-      <SidebarBtn
-        label="Reports"
-        active={isActive("/reports")}
-        onClick={() => navigate("/reports")}
-      />
-      <SidebarBtn
-        label="Users"
-        active={isActive("/users")}
-        onClick={() => navigate("/users")}
-      />
-      <SidebarBtn
-        label="Settings"
-        active={isActive("/settings")}
-        onClick={() => navigate("/settings")}
-      />
+      <div style={{ padding: 6 }}>
+        <SidebarBtn
+          icon={<LayoutDashboard size={18} />}
+          label="Dashboard"
+          active={isActive("/dashboard")}
+          onClick={() => navigate("/dashboard")}
+        />
+        <SidebarBtn
+          icon={<ShoppingCart size={18} />}
+          label="Orders"
+          active={isActive("/orders") || isActive("/delivery")}
+          onClick={() => navigate("/orders")}
+        />
+        <SidebarBtn
+          icon={<RotateCcw size={18} />}
+          label="Refunds"
+          active={isActive("/refunds")}
+          onClick={() => navigate("/refunds")}
+        />
+        <SidebarBtn
+          icon={<Table size={18} />}
+          label="Tables"
+          active={isActive("/tables")}
+          onClick={() => navigate("/tables")}
+        />
+        <SidebarBtn
+          icon={<BookOpen size={18} />}
+          label="Menus"
+          active={isActive("/menus")}
+          onClick={() => navigate("/menus")}
+        />
+        <SidebarBtn
+          icon={<Clock size={18} />}
+          label="Sessions"
+          active={isActive("/sessions")}
+          onClick={() => navigate("/sessions")}
+        />
+        <SidebarBtn
+          icon={<ChefHat size={18} />}
+          label="Kitchen"
+          active={isActive("/kitchen")}
+          onClick={() => navigate("/kitchen")}
+        />
+        <SidebarBtn
+          icon={<Users size={18} />}
+          label="Users"
+          active={isActive("/users")}
+          onClick={() => navigate("/users")}
+        />
+        <SidebarBtn
+          icon={<BarChart3 size={18} />}
+          label="Reports"
+          active={isActive("/reports")}
+          onClick={() => navigate("/reports")}
+        />
+        <SidebarBtn
+          icon={<Settings size={18} />}
+          label="Settings"
+          active={isActive("/settings")}
+          onClick={() => navigate("/settings")}
+        />
+      </div>
     </>
   );
 }
 
 function SidebarBtn({
+  icon,
   label,
   active,
   onClick,
 }: {
+  icon: React.ReactNode;
   label: string;
   active: boolean;
   onClick: () => void;
@@ -90,17 +116,54 @@ function SidebarBtn({
     <button
       onClick={onClick}
       style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
         padding: "10px 12px",
+        marginBottom: 4,
+        width: "100%",
         background: active ? "#2e7d32" : "transparent",
         border: "none",
-        color: active ? "#fff" : "#ddd",
-        textAlign: "left",
+        borderRadius: 6,
+        color: active ? "#fff" : "#cfcfcf",
         cursor: "pointer",
-        width: "100%",
-        fontWeight: active ? 600 : 400,
+        fontSize: 14,
+        fontWeight: active ? 600 : 500,
+        lineHeight: 1,
+        transition: "background 0.15s ease",
+      }}
+      onMouseEnter={(e) => {
+        if (!active) e.currentTarget.style.background = "#222";
+      }}
+      onMouseLeave={(e) => {
+        if (!active) e.currentTarget.style.background = "transparent";
       }}
     >
-      {label}
+      {/* ───── ICON WRAPPER ───── */}
+      <span
+        style={{
+          width: 20,
+          height: 20,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          opacity: active ? 1 : 0.85,
+        }}
+      >
+        {icon}
+      </span>
+
+      {/* ───── LABEL ───── */}
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center",
+          height: "100%",
+        }}
+      >
+        {label}
+      </span>
     </button>
   );
 }

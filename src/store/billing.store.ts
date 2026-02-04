@@ -57,11 +57,11 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>((set) => ({
   gst: {
     enabled: false,
-    percentage: 0,
+    rate: 0,
   },
-
+  
   loadGst: async () => {
-    const res = await getSetting<GstSetting>("gst");
-    set({ gst: res.data });
+    const gst = await getSetting<GstSetting>("gst");
+    set({ gst });
   },
 }));

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { loginApi } from "@/api/auth.api";
 import { useAuthStore } from "@/store/auth.store";
 import { useNavigate } from "react-router-dom";
+import { User, Lock, LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const setUser = useAuthStore((s) => s.setUser);
@@ -10,14 +11,25 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
+    if (!name || !password) {
+      setError("Enter username and password");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+
     try {
       const user = await loginApi(name, password);
       setUser(user);
       navigate("/dashboard");
     } catch (e: any) {
       setError(e.response?.data?.error || "Login failed");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -29,44 +41,170 @@ export default function LoginPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#0f0f0f",
+        background:
+          "radial-gradient(circle at top, #1a1a1a, #0b0b0b)",
       }}
     >
+      {/* ───── LOGIN CARD ───── */}
       <div
         style={{
-          width: 360,
-          padding: 24,
-          background: "#1a1a1a",
-          borderRadius: 8,
+          width: 380,
+          padding: 28,
+          background: "#161616",
+          borderRadius: 12,
+          boxShadow:
+            "0 20px 40px rgba(0,0,0,0.5)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 18,
         }}
       >
-        <h2 style={{ marginBottom: 16 }}>POS Login</h2>
+        {/* ───── TITLE ───── */}
+        <div style={{ textAlign: "center" }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: 0.5,
+            }}
+          >
+            POS Login
+          </h2>
+          <div
+            style={{
+              marginTop: 6,
+              fontSize: 13,
+              opacity: 0.6,
+            }}
+          >
+            Sign in to continue
+          </div>
+        </div>
 
-        <input
+        {/* ───── USERNAME ───── */}
+        <InputField
+          icon={<User size={16} />}
           placeholder="Username"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          style={{ width: "100%", marginBottom: 12 }}
+          onEnter={handleLogin}
         />
 
-        <input
+        {/* ───── PASSWORD ───── */}
+        <InputField
+          icon={<Lock size={16} />}
           type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          style={{ width: "100%", marginBottom: 12 }}
+          onEnter={handleLogin}
         />
 
+        {/* ───── ERROR ───── */}
         {error && (
-          <p style={{ color: "red", marginBottom: 8 }}>
+          <div
+            style={{
+              background: "#3f1d1d",
+              color: "#fecaca",
+              padding: "8px 10px",
+              borderRadius: 6,
+              fontSize: 13,
+            }}
+          >
             {error}
-          </p>
+          </div>
         )}
 
-        <button style={{ width: "100%" }} onClick={handleLogin}>
-          Login
+        {/* ───── LOGIN BUTTON ───── */}
+        <button
+          onClick={handleLogin}
+          disabled={loading}
+          style={{
+            marginTop: 4,
+            height: 44,
+            borderRadius: 10,
+            background: loading
+              ? "#1f2937"
+              : "#2563eb",
+            color: "#fff",
+            fontWeight: 600,
+            fontSize: 14,
+            border: "none",
+            cursor: loading ? "default" : "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+          }}
+        >
+          <LogIn size={16} />
+          {loading ? "Signing in…" : "Login"}
         </button>
       </div>
+    </div>
+  );
+}
+
+/* ───── INPUT COMPONENT ───── */
+
+function InputField({
+  icon,
+  type = "text",
+  placeholder,
+  value,
+  onChange,
+  onEnter,
+}: {
+  icon: React.ReactNode;
+  type?: string;
+  placeholder: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onEnter: () => void;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        background: "#0f0f0f",
+        border: "1px solid #2a2a2a",
+        borderRadius: 10,
+        padding: "10px 12px",
+      }}
+    >
+      <span
+        style={{
+          width: 18,
+          height: 18,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: 0.7,
+        }}
+      >
+        {icon}
+      </span>
+
+      <input
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") onEnter();
+        }}
+        style={{
+          flex: 1,
+          background: "transparent",
+          border: "none",
+          outline: "none",
+          color: "#e5e7eb",
+          fontSize: 14,
+        }}
+      />
     </div>
   );
 }

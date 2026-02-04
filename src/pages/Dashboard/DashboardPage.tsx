@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from "react";
+import {
+  IndianRupee,
+  TrendingUp,
+  TrendingDown,
+  Wallet,
+  CreditCard,
+  Smartphone,
+  Clock,
+} from "lucide-react";
+
 import { DayClose, SalesSummary, AuditLog } from "@/domain/dashboard";
-import { getDashboardSummary, closeDayApi } from "@/api/dashboard.api";
+import {
+  getDashboardSummary,
+  closeDayApi,
+} from "@/api/dashboard.api";
 
 export default function DashboardPage() {
   const [sales, setSales] = useState<SalesSummary | null>(null);
@@ -32,26 +45,56 @@ export default function DashboardPage() {
   }, []);
 
   if (loading || !sales) {
-    return <div className="dashboard-loading">Loading…</div>;
+    return (
+      <div className="dashboard-loading">
+        Loading dashboard…
+      </div>
+    );
   }
 
   return (
     <div className="dashboard-container">
-      {/* SALES */}
+      {/* ───── SALES ───── */}
       <div className="dashboard-grid">
-        <StatCard title="Gross Sales" value={sales.gross} />
-        <StatCard title="Net Sales" value={sales.net} highlight />
-        <StatCard title="Refunds" value={sales.refund} negative />
+        <StatCard
+          title="Gross Sales"
+          value={sales.gross}
+          icon={<IndianRupee size={16} />}
+        />
+        <StatCard
+          title="Net Sales"
+          value={sales.net}
+          icon={<TrendingUp size={16} />}
+          highlight
+        />
+        <StatCard
+          title="Refunds"
+          value={sales.refund}
+          icon={<TrendingDown size={16} />}
+          negative
+        />
       </div>
 
-      {/* PAYMENT SPLIT */}
+      {/* ───── PAYMENTS ───── */}
       <div className="dashboard-grid">
-        <StatCard title="Cash" value={sales.cash} />
-        <StatCard title="UPI" value={sales.upi} />
-        <StatCard title="Card" value={sales.card} />
+        <StatCard
+          title="Cash"
+          value={sales.cash}
+          icon={<Wallet size={16} />}
+        />
+        <StatCard
+          title="UPI"
+          value={sales.upi}
+          icon={<Smartphone size={16} />}
+        />
+        <StatCard
+          title="Card"
+          value={sales.card}
+          icon={<CreditCard size={16} />}
+        />
       </div>
 
-      {/* BOTTOM */}
+      {/* ───── BOTTOM ───── */}
       <div className="dashboard-bottom">
         <DayCloseCard
           lastDayClose={lastDayClose}
@@ -68,11 +111,13 @@ export default function DashboardPage() {
 function StatCard({
   title,
   value,
+  icon,
   highlight,
   negative,
 }: {
   title: string;
   value: number;
+  icon: React.ReactNode;
   highlight?: boolean;
   negative?: boolean;
 }) {
@@ -82,7 +127,10 @@ function StatCard({
         highlight ? "highlight" : negative ? "negative" : ""
       }`}
     >
-      <div className="stat-title">{title}</div>
+      <div className="stat-header">
+        {icon}
+        <span>{title}</span>
+      </div>
       <div className="stat-value">₹{value}</div>
     </div>
   );
@@ -103,7 +151,9 @@ function DayCloseCard({
         <div className="day-close-info">
           <div>
             Date:{" "}
-            {new Date(lastDayClose.date).toDateString()}
+            {new Date(
+              lastDayClose.date
+            ).toDateString()}
           </div>
           <div>Total: ₹{lastDayClose.totalSales}</div>
           <div>
@@ -139,14 +189,21 @@ function AuditTimeline({ audits }: { audits: AuditLog[] }) {
 
         {audits.map((a) => (
           <div key={a.id} className="audit-item">
-            <div className="audit-action">{a.action}</div>
+            <div className="audit-action">
+              {a.action}
+            </div>
+
             {a.reason && (
               <div className="audit-reason">
                 {a.reason}
               </div>
             )}
+
             <div className="audit-time">
-              {new Date(a.createdAt).toLocaleString()}
+              <Clock size={12} />{" "}
+              {new Date(
+                a.createdAt
+              ).toLocaleString()}
             </div>
           </div>
         ))}

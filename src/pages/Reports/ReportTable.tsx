@@ -12,6 +12,40 @@ interface Props {
   loading?: boolean;
 }
 
+/* =========================
+   STATUS / ENUM COLORS
+========================= */
+const STATUS_COLORS: Record<string, string> = {
+  // Order Status
+  CREATED: "#6b7280",    // gray
+  PREPARING: "#f59e0b",  // orange
+  READY: "#2563eb",      // blue
+  BILLING: "#9333ea",    // purple
+  COMPLETED: "#16a34a",  // green
+  CANCELLED: "#dc2626",  // red
+
+  // Bill / Payment
+  PAID: "#16a34a",
+  UNPAID: "#f59e0b",
+  REFUNDED: "#7c3aed",
+
+  // Order Types
+  DINE_IN: "#16a34a",
+  PARCEL: "#2563eb",
+  DELIVERY: "#f97316",
+
+  // Sessions
+  MORNING: "#fde047",
+  AFTERNOON: "#fb923c",
+  EVENING: "#6366f1",
+  BREAKFAST: "#fde047",
+  LUNCH: "#fb923c",
+  DINNER: "#6366f1",
+};
+
+/* =========================
+   HELPERS
+========================= */
 function getValue(obj: any, path: string) {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
 }
@@ -19,12 +53,19 @@ function getValue(obj: any, path: string) {
 const shortId = (id?: string, len = 6) =>
   id ? id.slice(-len) : "—";
 
+/* =========================
+   COMPONENT
+========================= */
 export default function ReportTable({ columns, data, loading }: Props) {
   if (loading) return <div className="table-state">Loading…</div>;
   if (!data.length) return <div className="table-state">No records found</div>;
 
   const handleIdClick = (columnKey: string, raw: string) => {
-    if (columnKey === "id" || columnKey === "order.id") {
+    if (
+      columnKey === "id" ||
+      columnKey === "order.id" ||
+      columnKey === "orderId"
+    ) {
       // Orders receipt
       window.open(
         `http://localhost:3000/order/${raw}/receipt`,
@@ -43,12 +84,14 @@ export default function ReportTable({ columns, data, loading }: Props) {
 
   return (
     <div className="report-table">
+      {/* HEADER */}
       <div className="report-table-header">
         {columns.map((c) => (
           <span key={c.key}>{c.label}</span>
         ))}
       </div>
 
+      {/* ROWS */}
       {data.map((row, rowIndex) => (
         <div key={rowIndex} className="report-table-row">
           {columns.map((c) => {
@@ -66,6 +109,21 @@ export default function ReportTable({ columns, data, loading }: Props) {
                 c.key === "billId" ||
                 c.key === "bill.billId");
 
+            // 🔍 detect status / enum-like columns
+            const isStatusLike =
+              typeof raw === "string" &&
+              (
+                c.key.toLowerCase().includes("status") ||
+                c.key.toLowerCase().includes("ordertype") ||
+                c.key.toLowerCase().includes("session")
+              );
+
+            const statusColor =
+              isStatusLike
+                ? STATUS_COLORS[raw.toUpperCase()]
+                : undefined;
+
+            // value formatting
             let value: any;
             if (c.format) {
               value = c.format(raw);
@@ -84,14 +142,18 @@ export default function ReportTable({ columns, data, loading }: Props) {
                     ? () => handleIdClick(c.key, raw)
                     : undefined
                 }
-                style={
-                  isClickableId
-                    ? {
-                        cursor: "pointer",
-                        textDecoration: "underline",
-                      }
-                    : undefined
-                }
+                style={{
+                  ...(isClickableId && {
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                  }),
+
+                  ...(statusColor && {
+                    color: statusColor,
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                  }),
+                }}
               >
                 {value}
               </span>

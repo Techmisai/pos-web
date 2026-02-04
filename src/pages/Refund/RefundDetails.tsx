@@ -39,7 +39,7 @@ export function RefundDetails({ order }: { order: any }) {
     amount !== "" &&
     Number(amount) > 0 &&
     Number(amount) <= refundableAmount &&
-    reason.trim().length >= 5;
+    reason.trim().length >= 2;
 
   /* ================== ACTION ================== */
   const submitRefund = async () => {
@@ -122,29 +122,44 @@ export function RefundDetails({ order }: { order: any }) {
           border: "1px solid #262626",
         }}
       >
-        <h4 style={{ marginBottom: 10 }}>
+        <h4
+          style={{
+            marginBottom: 10,
+            fontSize: 14,
+            fontWeight: 700,
+            color: "#e5e7eb",
+          }}
+        >
           Process Refund
         </h4>
 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
+            gridTemplateColumns: "1.2fr 1fr",
             gap: 10,
+            marginBottom: 8,
           }}
         >
           <input
             type="number"
-            placeholder="Refund Amount"
+            placeholder={`Refund Amount (max ₹${refundableAmount})`}
             value={amount}
             max={refundableAmount}
             onChange={(e) =>
               setAmount(
-                e.target.value
-                  ? Number(e.target.value)
-                  : ""
+                e.target.value ? Number(e.target.value) : ""
               )
             }
+            style={{
+              padding: "10px 12px",
+              borderRadius: 8,
+              border: "1px solid #374151",
+              background: "#0f172a",
+              color: "#e5e7eb",
+              fontSize: 13,
+              fontWeight: 600,
+            }}
           />
 
           <select
@@ -152,24 +167,40 @@ export function RefundDetails({ order }: { order: any }) {
             onChange={(e) =>
               setMode(e.target.value as any)
             }
+            style={{
+              padding: "10px 12px",
+              borderRadius: 8,
+              border: "1px solid #374151",
+              background: "#0f172a",
+              color: "#e5e7eb",
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
           >
             <option value="CASH">Cash</option>
             <option value="UPI">UPI</option>
             <option value="CARD">Card</option>
-            <option value="AGGREGATOR">
-              Aggregator
-            </option>
+            <option value="AGGREGATOR">Aggregator</option>
           </select>
         </div>
 
         <textarea
           rows={2}
-          placeholder="Refund reason (min 5 characters)"
+          placeholder="Refund reason (min 2 characters)"
           value={reason}
-          onChange={(e) =>
-            setReason(e.target.value)
-          }
-          style={{ marginTop: 8, width: "100%" }}
+          onChange={(e) => setReason(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "10px 12px",
+            borderRadius: 8,
+            border: "1px solid #374151",
+            background: "#0f172a",
+            color: "#e5e7eb",
+            fontSize: 13,
+            resize: "none",
+            marginBottom: 10,
+          }}
         />
 
         {/* QUICK FULL REFUND */}

@@ -24,17 +24,17 @@ export function AppLayout({
         style={{
           display: "flex",
           height: "100vh",
-          background: "#121212",
-          color: "#fff",
+          background: "#0f0f0f",
+          color: "#eaeaea",
           overflow: "hidden",
         }}
       >
-        {/* ───── LEFT SIDEBAR ───── */}
+        {/* ───── SIDEBAR ───── */}
         <aside
           style={{
-            width: 220,
-            background: "#1a1a1a",
-            borderRight: "1px solid #333",
+            width: 230,
+            background: "#161616",
+            borderRight: "1px solid #2a2a2a",
             display: "flex",
             flexDirection: "column",
             flexShrink: 0,
@@ -43,7 +43,7 @@ export function AppLayout({
           {sidebar}
         </aside>
 
-        {/* ───── RIGHT CONTENT AREA ───── */}
+        {/* ───── MAIN AREA ───── */}
         <div
           style={{
             flex: 1,
@@ -52,40 +52,39 @@ export function AppLayout({
             minWidth: 0,
           }}
         >
-          {/* ───── TOP HEADER ───── */}
+          {/* ───── HEADER ───── */}
           <header
             style={{
               position: "sticky",
               top: 0,
               zIndex: 100,
-              height: 50,
-              background: "#242424",
-              borderBottom: "1px solid #333",
+              height: 52,
+              background: "#1e1e1e",
+              borderBottom: "1px solid #2a2a2a",
               display: "flex",
               alignItems: "center",
-              padding: "0 12px",
+              padding: "0 16px",
               flexShrink: 0,
             }}
           >
             {header}
           </header>
 
-          {/* ───── PAGE CONTENT ───── */}
+          {/* ───── CONTENT ───── */}
           <main
             style={{
               flex: 1,
-              display: "flex",
-              padding: 2,
-              width: "100%",
-              alignSelf: "stretch",
-              minHeight: 0,
+              padding: 6,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
-                flex: 1,
+                height: "100%",
+                background: "#121212",
+                borderRadius: 8,
                 overflow: "auto",
-                minHeight: 0,
+                padding: 8,
               }}
             >
               {children}

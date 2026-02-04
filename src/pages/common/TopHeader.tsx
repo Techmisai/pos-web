@@ -1,5 +1,6 @@
 import React from "react";
 import { useAuthStore } from "@/store/auth.store";
+import { LogOut, User } from "lucide-react";
 
 export function TopHeader() {
   const user = useAuthStore((s) => s.user);
@@ -15,38 +16,48 @@ export function TopHeader() {
         height: "100%",
       }}
     >
-      {/* ───── LEFT: TITLE ───── */}
+      {/* ───── LEFT ───── */}
       <div
         style={{
           fontWeight: 600,
-          fontSize: 15,
+          fontSize: 14,
+          opacity: 0.85,
         }}
       >
-        {/* Order Management */}
+        {/* Optional page title */}
       </div>
 
-      {/* ───── RIGHT: USER INFO + ACTIONS ───── */}
+      {/* ───── RIGHT ───── */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           gap: 16,
           fontSize: 12,
-          opacity: 0.85,
         }}
       >
-        {/* User */}
-        <span>
-          {user?.name ?? "User"} · {user?.role ?? "Staff"}
-        </span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            opacity: 0.85,
+          }}
+        >
+          <User size={14} />
+          <span>
+            {user?.name ?? "User"} · {user?.role ?? "Staff"}
+          </span>
+        </div>
 
-        {/* Divider */}
-        <span style={{ opacity: 0.4 }}>|</span>
+        <span style={{ opacity: 0.3 }}>|</span>
 
-        {/* Logout */}
         <button
           onClick={logout}
           style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
             background: "transparent",
             border: "none",
             color: "#ff6b6b",
@@ -54,6 +65,7 @@ export function TopHeader() {
             fontSize: 12,
           }}
         >
+          <LogOut size={14} />
           Logout
         </button>
       </div>

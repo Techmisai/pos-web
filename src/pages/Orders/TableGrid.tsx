@@ -74,11 +74,17 @@ export function TableGrid() {
     page * TABLES_PER_PAGE + TABLES_PER_PAGE
   );
 
-  const todayTableOrders = activeOrders.filter(
-    o =>
-      o.orderType === "DINE_IN" &&
-      o.tableNo &&
-      ["COMPLETED", "CANCELLED"].includes(o.status)
+  const todayTableOrders = activeOrders
+    .filter(
+      o =>
+        o.orderType === "DINE_IN" &&
+        o.tableNo &&
+        ["COMPLETED", "CANCELLED"].includes(o.status)
+    )
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime()
   );
 
   const recentTotalPages = Math.ceil(

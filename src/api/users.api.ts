@@ -1,11 +1,5 @@
 import { api } from "@/api/http";
-
-export type User = {
-  id: string;
-  name: string;
-  role: string;
-  isActive: boolean;
-};
+import { User } from "@/domain/user";
 
 export async function getUsers(): Promise<User[]> {
   const res = await api.get("/users");
