@@ -184,7 +184,7 @@ export default function MenuManagementPage() {
                   onChange={(e) => setEditName(e.target.value)}
                 />
               ) : (
-                <span>{item.name}</span>
+                <span>{item.name} ({item.serialNo})</span>
               )}
 
               {isEditing ? (
@@ -198,7 +198,7 @@ export default function MenuManagementPage() {
                   }
                 />
               ) : (
-                <span>₹{item.price}</span>
+                <span style={{ fontWeight: "bold", color: "#30a01a" }}>₹{item.price}</span>
               )}
 
               {isEditing ? (
