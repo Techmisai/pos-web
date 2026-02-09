@@ -60,7 +60,7 @@ export function CompletedOrderView() {
             gap: 8,
             padding: "10px 14px",
             background: "transparent",
-            border: "1px solid #374151",
+            border: "1px solid #fffb00",
             borderRadius: 8,
             color: "#e5e7eb",
             cursor: "pointer",

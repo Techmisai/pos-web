@@ -167,7 +167,7 @@ export function MenuPanel() {
     <div className="menu-container" style={{ height: "100%" }}>
       {/* ───────── HEADER ───────── */}
       <div className="menu-header">
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10, paddingLeft: 5, paddingTop: 10 }}>
           <h3 className="menu-title">Menu</h3>
           <span className="menu-count">
             ({items.length} Item)
@@ -176,12 +176,19 @@ export function MenuPanel() {
 
         {order && (
           <button
-            className="order-back-link"
             onClick={() => {
               resetOrder();
               resetBilling();
               resetTable();
             }}
+          style={{
+            padding: "12px 12px",
+            borderRadius: 8,
+            border: "1px solid #fffb00",
+            background: "transparent",
+            color: "#e5e7eb",
+            cursor: "pointer",
+          }}
           >
             ← Back to orders
           </button>

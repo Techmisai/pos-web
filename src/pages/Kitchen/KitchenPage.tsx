@@ -8,6 +8,7 @@ export default function KitchenPage() {
     updateItemStatus,
     completeTicket,
     completeAllTickets,
+    cancelTicket
   } = useKitchenStore();
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export default function KitchenPage() {
                 {/* HEADER */}
                 <div>
                   <div className="menu-name">
-                    Order #{t.orderId.slice(-4)}
+                    Order #{t.orderId.slice(-5)}
                   </div>
                   <div style={{ fontSize: 12 }}>
                     Table: {t.order.tableNo ?? "-"}
@@ -151,7 +152,7 @@ export default function KitchenPage() {
                   ))}
                 </div>
 
-                <button
+                {/* <button
                   onClick={() => completeTicket(t.id)}
                   style={{
                     marginTop: 10,
@@ -167,7 +168,55 @@ export default function KitchenPage() {
                   }}
                 >
                   Complete
-                </button>
+                </button> */}
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 6,
+                    marginTop: 10,
+                  }}
+                >
+                  {/* COMPLETE */}
+                  <button
+                    onClick={() => completeTicket(t.id)}
+                    disabled={!canComplete}
+                    style={{
+                      flex: 1,
+                      padding: "10px 12px",
+                      fontSize: "14px",
+                      fontWeight: 700,
+                      borderRadius: "8px",
+                      border: "none",
+                      backgroundColor: canComplete ? "#2563eb" : "#94a3b8",
+                      color: "#fff",
+                      cursor: canComplete ? "pointer" : "not-allowed",
+                    }}
+                  >
+                    Complete
+                  </button>
+
+                  {/* CANCEL */}
+                  <button
+                    onClick={() => {
+                      const reason = prompt("Cancel kitchen ticket reason?");
+                      if (!reason) return;
+                      cancelTicket(t.id, reason);
+                    }}
+                    style={{
+                      padding: "10px 12px",
+                      fontSize: "14px",
+                      fontWeight: 700,
+                      borderRadius: "8px",
+                      border: "none",
+                      backgroundColor: "#dc2626", // red
+                      color: "#fff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+
               </div>
             );
           })}

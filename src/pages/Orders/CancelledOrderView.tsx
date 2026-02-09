@@ -36,7 +36,7 @@ export function CancelledOrderView() {
             padding: "12px 12px",
             borderRadius: 8,
             width: "100%",
-            border: "1px solid #333",
+            border: "1px solid #fffb00",
             background: "transparent",
             color: "#e5e7eb",
             cursor: "pointer",

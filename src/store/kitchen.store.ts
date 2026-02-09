@@ -6,6 +6,7 @@ import {
   completeKitchenTicket,
   getKitchenOrderSummary,
   completeAllKitchenTickets,
+  cancelKitchenTicket
 } from "@/api/kitchen.api";
 
 interface KitchenState {
@@ -29,6 +30,7 @@ interface KitchenState {
 
   completeTicket: (ticketId: string) => Promise<void>;
   completeAllTickets: () => Promise<void>;
+  cancelTicket: (ticketId: string, reason: string) => Promise<void>;
   // markCapNotified: (orderId: string) => void;
 }
 
@@ -116,5 +118,19 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
     const orderIds = Array.from(new Set(tickets.map(t => t.orderId)));
     await get().loadSummariesForOrders(orderIds, true);
+  },
+
+  cancelTicket: async (ticketId, reason) => {
+    const ticket = get().tickets.find(t => t.id === ticketId);
+
+    await cancelKitchenTicket(ticketId, reason);
+
+    set((state) => ({
+      tickets: state.tickets.filter(t => t.id !== ticketId),
+    }));
+
+    if (ticket) {
+      await get().loadSummary(ticket.orderId, true);
+    }
   },
 }));

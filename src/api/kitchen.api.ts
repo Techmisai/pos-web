@@ -24,3 +24,13 @@ export const notifyCaptainApi = (orderId: string) =>
 
 export const completeAllKitchenTickets = () =>
   api.post("/kitchen/complete-all");
+
+export const cancelKitchenTicket = (
+  ticketId: string,
+  reason: string
+) =>
+  api.post(
+    `/kitchen/ticket/${ticketId}/cancel`,
+    { reason },
+    { silent: true }
+  );

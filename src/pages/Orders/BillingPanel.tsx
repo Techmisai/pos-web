@@ -163,6 +163,89 @@ export function BillingPanel() {
     0
   );
 
+  const goBackToOrders = () => {
+    resetOrder();
+    resetBilling();
+    resetTable();
+  };
+
+  const generateBill = async () => {
+    if (bill) return;
+
+    const ok = window.confirm("Generate bill for this order?");
+    if (!ok) return;
+
+    const newBill = await createBill(order.id);
+    if (!newBill) return;
+  };
+
+  const sendToKitchen = async () => {
+    if (!order) return;
+    if (items.length === 0) return;
+
+    const ok = window.confirm("Send order to kitchen?");
+    if (!ok) return;
+
+    await useOrderStore.getState().sendToKitchen();
+
+    // alert("Order sent to kitchen 🍳");
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+
+      const isTyping =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT";
+
+      /* =============================
+        CTRL + K → Send to Kitchen
+      ============================== */
+      if (e.ctrlKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        sendToKitchen();
+        return;
+      }
+
+      /* =============================
+        CTRL + ENTER → Generate Bill
+      ============================== */
+      if (e.ctrlKey && e.key === "Enter") {
+        e.preventDefault();
+        if (!bill) generateBill();
+        return;
+      }
+
+      /* =============================
+        ENTER → Confirm Payment
+      ============================== */
+      if (!isTyping && e.key === "Enter") {
+        if (!bill) return;
+        if (remaining !== 0) return;
+
+        e.preventDefault();
+        confirmPayment();
+        return;
+      }
+
+      /* =============================
+        BACKSPACE / CTRL+BACKSPACE
+      ============================== */
+      if (!isTyping && e.key === "Backspace") {
+        e.preventDefault();
+        goBackToOrders();
+        return;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [bill, remaining, order, items]);
+
   return (
     <div
       className="billing-panel billing-advanced"
@@ -179,7 +262,7 @@ export function BillingPanel() {
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
-          marginBottom: 12,
+          marginBottom: 0,
         }}
       >
         <button
@@ -193,7 +276,7 @@ export function BillingPanel() {
             padding: "12px 12px",
             borderRadius: 8,
             width: "100%",
-            border: "1px solid #333",
+            border: "1px solid #fffb00",
             background: "transparent",
             color: "#e5e7eb",
             cursor: "pointer",

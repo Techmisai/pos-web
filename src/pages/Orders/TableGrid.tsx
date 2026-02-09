@@ -23,7 +23,7 @@ const ORDER_COLORS: Record<string, string> = {
 };
 
 const TABLES_PER_PAGE = 12;
-const RECENT_PER_PAGE = 4;
+const RECENT_PER_PAGE = 5;
 
 export function TableGrid() {
   const { tables, loadTables, selectTable, reset: resetTable } =
@@ -291,6 +291,11 @@ export function TableGrid() {
             >
               <button
                 disabled={page === 0}
+                style={{
+                  borderRadius: 8,
+                  border: "1px solid #fffb00",
+                  color: "#e5e7eb",
+                }}
                 onClick={() =>
                   setPage(p => Math.max(0, p - 1))
                 }
@@ -304,6 +309,11 @@ export function TableGrid() {
 
               <button
                 disabled={page >= totalPages - 1}
+                style={{
+                  borderRadius: 8,
+                  border: "1px solid #fffb00",
+                  color: "#e5e7eb",
+                }}
                 onClick={() =>
                   setPage(p =>
                     Math.min(totalPages - 1, p + 1)
@@ -384,6 +394,11 @@ export function TableGrid() {
             >
               <button
                 disabled={recentPage === 0}
+                style={{
+                  borderRadius: 8,
+                  border: "1px solid #fffb00",
+                  color: "#e5e7eb",
+                }}
                 onClick={() =>
                   setRecentPage(p => Math.max(0, p - 1))
                 }
@@ -399,6 +414,11 @@ export function TableGrid() {
                 disabled={
                   recentPage >= recentTotalPages - 1
                 }
+                style={{
+                  borderRadius: 8,
+                  border: "1px solid #fffb00",
+                  color: "#e5e7eb",
+                }}
                 onClick={() =>
                   setRecentPage(p =>
                     Math.min(

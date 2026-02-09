@@ -339,6 +339,11 @@ export function ParcelEntryPanel({
               >
                 <button
                   disabled={page === 0}
+                  style={{
+                    borderRadius: 8,
+                    border: "1px solid #fffb00",
+                    color: "#e5e7eb",
+                  }}
                   onClick={() =>
                     setPage((p) => Math.max(0, p - 1))
                   }
@@ -357,6 +362,11 @@ export function ParcelEntryPanel({
 
                 <button
                   disabled={page >= totalPages - 1}
+                  style={{
+                    borderRadius: 8,
+                    border: "1px solid #fffb00",
+                    color: "#e5e7eb",
+                  }}
                   onClick={() =>
                     setPage((p) =>
                       Math.min(
@@ -430,6 +440,54 @@ export function ParcelEntryPanel({
               </button>
             ))}
           </div>
+          {recentTotalPages > 1 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginTop: 10,
+              }}
+            >
+              <button
+                disabled={recentPage === 0}
+                style={{
+                  borderRadius: 8,
+                  border: "1px solid #fffb00",
+                  color: "#e5e7eb",
+                }}
+                onClick={() =>
+                  setRecentPage(p => Math.max(0, p - 1))
+                }
+              >
+                ⬅ Prev
+              </button>
+
+              <span style={{ fontSize: 12, opacity: 0.7 }}>
+                Page {recentPage + 1} / {recentTotalPages}
+              </span>
+
+              <button
+                disabled={
+                  recentPage >= recentTotalPages - 1
+                }
+                style={{
+                  borderRadius: 8,
+                  border: "1px solid #fffb00",
+                  color: "#e5e7eb",
+                }}
+                onClick={() =>
+                  setRecentPage(p =>
+                    Math.min(
+                      recentTotalPages - 1,
+                      p + 1
+                    )
+                  )
+                }
+              >
+                Next ➡
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

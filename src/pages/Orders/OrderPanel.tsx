@@ -62,7 +62,7 @@ export function OrderPanel() {
 
             <div>
               <h3 className="order-panel-title">
-                Current Order
+                Current Order (#{order.id.slice(-5)})
               </h3>
               <div className="order-panel-sub">
                 Items: {orderItems.length}
