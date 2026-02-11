@@ -3,6 +3,7 @@ import { useMenuStore, useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
 import { BillingPanel } from "./BillingPanel";
+import { ChefHat, Trash2, XCircle } from "lucide-react";
 
 export function OrderPanel() {
   const {
@@ -12,14 +13,14 @@ export function OrderPanel() {
     cancelOrder,
     reset: resetOrder,
     updateItemQty,
+    removeItem,
+    clearOrderItems,
     sendToKitchen,
     sentToKitchen,
   } = useOrderStore();
 
   const { items: menuItems } = useMenuStore();
-
   const { bill, reset: resetBilling } = useBillingStore();
-
   const {
     selectedTable,
     loadTables,
@@ -40,30 +41,43 @@ export function OrderPanel() {
 
   return (
     <div
-        className="order-panel-advanced"
-        style={{
-          flex: bill ? 1 : "0 0 340px",
-          width: bill ? "auto" : 340,
-        }}
-      >
+      className="order-panel-advanced"
+      style={{
+        flex: bill ? 1 : "0 0 340px",
+        width: bill ? "auto" : 340,
+        display: "flex",
+        flexDirection: "column",
+        minHeight: 0,
+      }}
+    >
+      {/* ===============================
+          BILL MODE
+         =============================== */}
+      {bill && (
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <BillingPanel />
+        </div>
+      )}
 
-      {/* =================================================
-          BILL GENERATED → ONLY BILLING (CANCEL BILL INSIDE)
-         ================================================= */}
-      {bill && <BillingPanel />}
-
-      {/* =================================================
-          NO BILL → NORMAL ORDER FLOW
-         ================================================= */}
+      {/* ===============================
+          NORMAL ORDER FLOW
+         =============================== */}
       {!bill && (
         <>
           {/* ===== HEADER ===== */}
           <div className="order-panel-header">
-
             <div>
               <h3 className="order-panel-title">
                 Current Order (#{order.id.slice(-5)})
               </h3>
+
               <div className="order-panel-sub">
                 Items: {orderItems.length}
                 {sentToKitchen && (
@@ -75,8 +89,15 @@ export function OrderPanel() {
             </div>
           </div>
 
-          {/* ===== ITEMS ===== */}
-          <div className="order-panel-items pos-scroll">
+          {/* ===== SCROLLABLE ITEMS ===== */}
+          <div
+            className="order-panel-items"
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              minHeight: 0,
+            }}
+          >
             {orderItems.length === 0 && (
               <div className="order-empty">
                 No items added yet
@@ -100,14 +121,30 @@ export function OrderPanel() {
                   </div>
 
                   <div className="order-item-controls">
-                    
+                    {/* REMOVE */}
+                    <button
+                      className="remove-btn"
+                      disabled={isLocked || sentToKitchen}
+                      onClick={async () => {
+                        // const ok = window.confirm(
+                        //   "Remove this item?"
+                        // );
+                        // if (!ok) return;
+                        await removeItem(i.id);
+                      }}
+                    >
+                      ✕
+                    </button>
+
+                    {/* QTY */}
                     <div className="order-qty">
                       × {i.qty}
                     </div>
-                    
+
+                    {/* DECREASE */}
                     <button
                       className="qty-btn"
-                      disabled={isLocked}
+                      disabled={isLocked || sentToKitchen}
                       onClick={() =>
                         updateItemQty(i.id, -1)
                       }
@@ -115,9 +152,10 @@ export function OrderPanel() {
                       −
                     </button>
 
+                    {/* INCREASE */}
                     <button
                       className="qty-btn"
-                      disabled={isLocked}
+                      disabled={isLocked || sentToKitchen}
                       onClick={() =>
                         updateItemQty(i.id, +1)
                       }
@@ -131,11 +169,16 @@ export function OrderPanel() {
           </div>
 
           {/* ===== ACTION BAR ===== */}
-          <div className="order-panel-actions">
+          <div
+            className="order-panel-actions"
+            style={{
+              display: "flex",
+              gap: 10,
+              padding: 12,
+            }}
+          >
+            {/* SEND */}
             <button
-              className={`order-primary-btn ${
-                sentToKitchen ? "sent" : ""
-              }`}
               disabled={
                 sentToKitchen ||
                 orderItems.length === 0 ||
@@ -148,14 +191,75 @@ export function OrderPanel() {
                 if (!ok) return;
                 await sendToKitchen();
               }}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "none",
+                background: sentToKitchen
+                  ? "linear-gradient(145deg,#064e3b,#065f46)"
+                  : "linear-gradient(145deg,#166534,#15803d)",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+                opacity:
+                  sentToKitchen ||
+                  orderItems.length === 0 ||
+                  isLocked
+                    ? 0.5
+                    : 1,
+              }}
             >
-              {sentToKitchen
-                ? "✓ Sent to Kitchen"
-                : "Send to Kitchen"}
+              <ChefHat size={18} />
+              {sentToKitchen ? "Sent" : "Send"}
             </button>
 
+            {/* CLEAR */}
             <button
-              className="order-danger-btn"
+              disabled={
+                orderItems.length === 0 ||
+                isLocked ||
+                sentToKitchen
+              }
+              onClick={async () => {
+                const ok = window.confirm(
+                  "Clear all items from this order?"
+                );
+                if (!ok) return;
+                await clearOrderItems();
+              }}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "none",
+                background:
+                  "linear-gradient(145deg,#78350f,#92400e)",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+                opacity:
+                  orderItems.length === 0 ||
+                  isLocked ||
+                  sentToKitchen
+                    ? 0.5
+                    : 1,
+              }}
+            >
+              <Trash2 size={18} />
+              Clear
+            </button>
+
+            {/* CANCEL */}
+            <button
               onClick={async () => {
                 const reason = window.prompt(
                   "Cancel order reason?"
@@ -168,12 +272,28 @@ export function OrderPanel() {
                 resetTable();
                 await loadTables();
               }}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "none",
+                background:
+                  "linear-gradient(145deg,#7f1d1d,#991b1b)",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
             >
-              Cancel Order
+              <XCircle size={18} />
+              Cancel
             </button>
           </div>
 
-          {/* ===== BILLING (GENERATE BILL) ===== */}
+          {/* ===== BILLING PREVIEW ===== */}
           <div className="order-panel-billing">
             <BillingPanel />
           </div>

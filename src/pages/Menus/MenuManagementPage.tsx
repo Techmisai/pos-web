@@ -1,10 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMenuStore } from "@/store/menu.store";
 import { useSessionStore } from "@/store/session.store";
-import { ExternalMenuMapRow, getExternalMenuMap, saveExternalMenuMap } from "@/api/externalMenu.api";
-
-/* ===== TYPES ===== */
-type Platform = "SWIGGY" | "ZOMATO";
+import { useCategoryStore } from "@/store/category.store";
+import {
+  ExternalMenuMapRow,
+  getExternalMenuMap,
+} from "@/api/externalMenu.api";
+import {
+  FiEdit,
+  FiTrash2,
+  FiSave,
+  FiX,
+} from "react-icons/fi";
+import CategoryManagementSection from "./CategoryManagementSection";
 
 type ExternalMapState = Record<
   string,
@@ -28,36 +36,39 @@ export default function MenuManagementPage() {
   } = useMenuStore();
 
   const { sessions, loadSessions } = useSessionStore();
+  const { categories, loadCategories } = useCategoryStore();
 
-  /* ---------- FILTER ---------- */
+  /* ================= STATE ================= */
+
   const [sessionFilter, setSessionFilter] = useState("ALL");
 
-  /* ---------- CREATE ---------- */
   const [newName, setNewName] = useState("");
   const [newPrice, setNewPrice] = useState<number | "">("");
+  const [newParcelPrice, setNewParcelPrice] = useState<number | "">("");
   const [newSession, setNewSession] = useState("");
+  const [newCategoryId, setNewCategoryId] = useState("");
 
-  /* ---------- EDIT ---------- */
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editPrice, setEditPrice] = useState<number | "">("");
+  const [editParcelPrice, setEditParcelPrice] = useState<number | "">("");
   const [editSession, setEditSession] = useState("");
-  const [editSwiggyIds, setEditSwiggyIds] = useState("");
-  const [editZomatoIds, setEditZomatoIds] = useState("");
+  const [editCategoryId, setEditCategoryId] = useState("");
 
-  /* ---------- EXTERNAL MAP ---------- */
   const [externalMap, setExternalMap] = useState<ExternalMapState>({});
-
-  /* ---------- PAGINATION ---------- */
   const [page, setPage] = useState(1);
+
+  const [tab, setTab] = useState<"items" | "categories">("items");
+
+  /* ================= LOAD ================= */
 
   useEffect(() => {
     loadAllMenus();
     loadSessions();
+    loadCategories();
 
     getExternalMenuMap().then((res) => {
       const map: ExternalMapState = {};
-
       res.data.forEach((row: ExternalMenuMapRow) => {
         if (!map[row.menuItemId]) map[row.menuItemId] = {};
         map[row.menuItemId][row.platform] =
@@ -67,12 +78,12 @@ export default function MenuManagementPage() {
               row.externalItemId
             : row.externalItemId;
       });
-
       setExternalMap(map);
     });
   }, []);
 
-  /* ---------- FILTER ---------- */
+  /* ================= FILTER ================= */
+
   const filtered = useMemo(() => {
     return sessionFilter === "ALL"
       ? allItems
@@ -93,276 +104,387 @@ export default function MenuManagementPage() {
     setPage(1);
   }, [sessionFilter]);
 
+  /* ================= UI ================= */
+
   return (
     <div className="menu-container">
+
       {/* HEADER */}
       <div className="menu-header">
-        <h2 className="menu-title">Menu Management</h2>
+        <h2 className="menu-title">
+          {tab === "items" ? "Menu Management" : "Category Management"}
+        </h2>
 
-        <select
-          value={sessionFilter}
-          onChange={(e) => setSessionFilter(e.target.value)}
-        >
-          <option value="ALL">All Sessions</option>
-          {sessions.map((s) => (
-            <option key={s.id} value={s.name}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+        <div className="menu-header-tabs">
+          <button
+            className={`menu-tab-btn ${tab === "items" ? "active" : ""}`}
+            onClick={() => setTab("items")}
+          >
+            Items
+          </button>
+
+          <button
+            className={`menu-tab-btn ${tab === "categories" ? "active" : ""}`}
+            onClick={() => setTab("categories")}
+          >
+            Categories
+          </button>
+        </div>
       </div>
+      
+      {tab === "items" && (
+        <>
+          {/* CREATE */}
+          <div className="menu-create-card">
 
-      {/* CREATE */}
-      <div className="menu-create-row">
-        <input
-          placeholder="Item name"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
+            <div className="menu-create-grid">
 
-        <input
-          type="number"
-          placeholder="Price"
-          value={newPrice}
-          onChange={(e) =>
-            setNewPrice(e.target.value ? Number(e.target.value) : "")
-          }
-        />
+              <input
+                className="menu-input"
+                placeholder="Item name"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+              />
 
-        <select
-          value={newSession}
-          onChange={(e) => setNewSession(e.target.value)}
-        >
-          <option value="">Select Session</option>
-          {sessions.map((s) => (
-            <option key={s.id} value={s.name}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+              <input
+                className="menu-input"
+                type="number"
+                placeholder="Price"
+                value={newPrice}
+                onChange={(e) =>
+                  setNewPrice(e.target.value ? Number(e.target.value) : "")
+                }
+              />
 
-        <button
-          onClick={() => {
-            if (!newName || newPrice === "" || !newSession) return;
-            create(newName, Number(newPrice), newSession);
-            setNewName("");
-            setNewPrice("");
-            setNewSession("");
-          }}
-        >
-          Add
-        </button>
-      </div>
+              <input
+                className="menu-input"
+                type="number"
+                placeholder="Parcel Price"
+                value={newParcelPrice}
+                onChange={(e) =>
+                  setNewParcelPrice(
+                    e.target.value ? Number(e.target.value) : ""
+                  )
+                }
+              />
 
-      {/* TABLE HEADER */}
-      <div className="menu-table-header">
-        <span>Name</span>
-        <span>Price</span>
-        <span>Session</span>
-        <span>Swiggy IDs</span>
-        <span>Zomato IDs</span>
-        <span>Enabled</span>
-        <span>Override</span>
-        <span>Actions</span>
-      </div>
+              <select
+                className="menu-input"
+                value={newSession}
+                onChange={(e) => setNewSession(e.target.value)}
+              >
+                <option value="">Select Session</option>
+                {sessions.map((s) => (
+                  <option key={s.id} value={s.name}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
 
-      {/* TABLE BODY */}
-      <div className="menu-table-body pos-scroll">
-        {pagedItems.map((item) => {
-          const isEditing = editingId === item.id;
+              <select
+                className="menu-input"
+                value={newCategoryId}
+                onChange={(e) => setNewCategoryId(e.target.value)}
+              >
+                <option value="">Select Category</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
 
-          return (
-            <div
-              key={item.id}
-              className={`menu-table-row ${
-                !item.isActive ? "disabled" : ""
-              }`}
-            >
-              {isEditing ? (
-                <input
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                />
-              ) : (
-                <span>{item.name} ({item.serialNo})</span>
-              )}
+              {/* BUTTON INSIDE GRID */}
+              <button
+                className="menu-add-btn"
+                onClick={() => {
+                  if (
+                    !newName ||
+                    newPrice === "" ||
+                    !newSession ||
+                    !newCategoryId
+                  )
+                    return;
 
-              {isEditing ? (
-                <input
-                  type="number"
-                  value={editPrice}
-                  onChange={(e) =>
-                    setEditPrice(
-                      e.target.value ? Number(e.target.value) : ""
-                    )
-                  }
-                />
-              ) : (
-                <span style={{ fontWeight: "bold", color: "#30a01a" }}>₹{item.price}</span>
-              )}
+                  create(
+                    newName,
+                    Number(newPrice),
+                    newSession,
+                    newParcelPrice === ""
+                      ? undefined
+                      : Number(newParcelPrice),
+                    newCategoryId
+                  );
 
-              {isEditing ? (
-                <select
-                  value={editSession}
-                  onChange={(e) => setEditSession(e.target.value)}
-                >
-                  {sessions.map((s) => (
-                    <option key={s.id} value={s.name}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <span>{item.session}</span>
-              )}
-
-              {isEditing ? (
-                <input
-                  placeholder="Comma separated"
-                  value={editSwiggyIds}
-                  onChange={(e) => setEditSwiggyIds(e.target.value)}
-                />
-              ) : (
-                <span className="muted">
-                  {externalMap[item.id]?.SWIGGY ?? "—"}
-                </span>
-              )}
-
-              {isEditing ? (
-                <input
-                  placeholder="Comma separated"
-                  value={editZomatoIds}
-                  onChange={(e) => setEditZomatoIds(e.target.value)}
-                />
-              ) : (
-                <span className="muted">
-                  {externalMap[item.id]?.ZOMATO ?? "—"}
-                </span>
-              )}
-
-              <label className="pos-toggle">
-                <input
-                  type="checkbox"
-                  checked={item.isEnabled}
-                  disabled={!item.isActive}
-                  onChange={(e) =>
-                    toggle(item.id, e.target.checked)
-                  }
-                />
-                <span className="slider" />
-              </label>
-
-              <label className="pos-toggle">
-                <input
-                  type="checkbox"
-                  checked={item.sessionOverride}
-                  disabled={!item.isActive}
-                  onChange={(e) =>
-                    toggleSessionOverride(item.id, e.target.checked)
-                  }
-                />
-                <span className="slider" />
-              </label>
-
-              {isEditing ? (
-                <div className="menu-actions">
-                  <button
-                    onClick={async () => {
-                      if (editPrice === "") return;
-
-                      await update(item.id, {
-                        name: editName,
-                        price: Number(editPrice),
-                        session: editSession,
-                      });
-
-                      await saveExternalMenuMap(
-                        item.id,
-                        "SWIGGY",
-                        editSwiggyIds
-                          .split(",")
-                          .map((x) => x.trim())
-                          .filter(Boolean)
-                      );
-
-                      await saveExternalMenuMap(
-                        item.id,
-                        "ZOMATO",
-                        editZomatoIds
-                          .split(",")
-                          .map((x) => x.trim())
-                          .filter(Boolean)
-                      );
-
-                      setExternalMap((prev) => ({
-                        ...prev,
-                        [item.id]: {
-                          SWIGGY: editSwiggyIds,
-                          ZOMATO: editZomatoIds,
-                        },
-                      }));
-
-                      setEditingId(null);
-                    }}
-                  >
-                    Save
-                  </button>
-                  <button onClick={() => setEditingId(null)}>
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <div className="menu-actions">
-                  <button
-                    disabled={!item.isActive}
-                    onClick={() => {
-                      setEditingId(item.id);
-                      setEditName(item.name);
-                      setEditPrice(item.price);
-                      setEditSession(item.session);
-                      setEditSwiggyIds(
-                        externalMap[item.id]?.SWIGGY ?? ""
-                      );
-                      setEditZomatoIds(
-                        externalMap[item.id]?.ZOMATO ?? ""
-                      );
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="danger"
-                    disabled={!item.isActive}
-                    onClick={() => {
-                      if (confirm(`Delete ${item.name}?`)) {
-                        remove(item.id);
-                      }
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              )}
+                  setNewName("");
+                  setNewPrice("");
+                  setNewParcelPrice("");
+                  setNewSession("");
+                  setNewCategoryId("");
+                }}
+              >
+                Add
+              </button>
             </div>
-          );
-        })}
-      </div>
+          </div>
 
-      {/* PAGINATION */}
-      <div className="menu-pagination">
-        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-          Prev
-        </button>
-        <span>
-          Page {page} / {totalPages}
-        </span>
-        <button
-          disabled={page === totalPages}
-          onClick={() => setPage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+          {/* TABLE HEADER */}
+          <div className="menu-table-header">
+            <span>Name</span>
+            <span>Price</span>
+            <span>Parcel</span>
+            <span>Session</span>
+            <span>Category</span>
+            <span>Swiggy</span>
+            <span>Zomato</span>
+            <span>Enabled</span>
+            <span>Override</span>
+            <span>Actions</span>
+          </div>
+
+          {/* TABLE BODY */}
+          <div className="menu-table-body pos-scroll">
+            {pagedItems.map((item) => {
+              const isEditing = editingId === item.id;
+
+              return (
+                <div key={item.id} className="menu-table-row">
+
+                  {/* NAME */}
+                  {isEditing ? (
+                    <input
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                    />
+                  ) : (
+                    <span>{item.name} ({item.serialNo})</span>
+                  )}
+
+                  {/* PRICE */}
+                  {isEditing ? (
+                    <input
+                      type="number"
+                      value={editPrice}
+                      onChange={(e) =>
+                        setEditPrice(
+                          e.target.value ? Number(e.target.value) : ""
+                        )
+                      }
+                    />
+                  ) : (
+                    <span>₹{item.price}</span>
+                  )}
+
+                  {/* PARCEL */}
+                  {isEditing ? (
+                    <input
+                      type="number"
+                      value={editParcelPrice}
+                      onChange={(e) =>
+                        setEditParcelPrice(
+                          e.target.value ? Number(e.target.value) : ""
+                        )
+                      }
+                    />
+                  ) : (
+                    <span>₹{item.parcelPrice}</span>
+                  )}
+
+                  {/* SESSION */}
+                  {isEditing ? (
+                    <select
+                      style={{ fontSize: 12, padding: "4px 6px" }}
+                      value={editSession}
+                      onChange={(e) => setEditSession(e.target.value)}
+                    >
+                      {sessions.map((s) => (
+                        <option key={s.id} value={s.name} style={{ fontSize: 5 }}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span style={{ fontSize: 13 }}>{item.session}</span>
+                  )}
+
+                  {/* CATEGORY */}
+                  {isEditing ? (
+                    <select
+                      value={editCategoryId}
+                      onChange={(e) =>
+                        setEditCategoryId(e.target.value)
+                      }
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span>{item.category?.name ?? "-"}</span>
+                  )}
+
+                  {/* SWIGGY */}
+                  {isEditing ? (
+                    <input
+                      className="external-id-input"
+                      value={externalMap[item.id]?.SWIGGY ?? ""}
+                      onChange={(e) =>
+                        setExternalMap((prev) => ({
+                          ...prev,
+                          [item.id]: {
+                            ...prev[item.id],
+                            SWIGGY: e.target.value,
+                          },
+                        }))
+                      }
+                    />
+                  ) : (
+                    <span className="external-id-text">
+                      {externalMap[item.id]?.SWIGGY ?? "-"}
+                    </span>
+                  )}
+
+                  {/* ZOMATO */}
+                  {isEditing ? (
+                    <input
+                      className="external-id-input"
+                      value={externalMap[item.id]?.ZOMATO ?? ""}
+                      onChange={(e) =>
+                        setExternalMap((prev) => ({
+                          ...prev,
+                          [item.id]: {
+                            ...prev[item.id],
+                            ZOMATO: e.target.value,
+                          },
+                        }))
+                      }
+                    />
+                  ) : (
+                    <span className="external-id-text">
+                      {externalMap[item.id]?.ZOMATO ?? "-"}
+                    </span>
+                  )}
+
+                  {/* ENABLE */}
+                  <label className="pos-toggle">
+                    <input
+                      type="checkbox"
+                      checked={item.isEnabled}
+                      onChange={(e) =>
+                        toggle(item.id, e.target.checked)
+                      }
+                    />
+                    <span className="slider" />
+                  </label>
+
+                  {/* OVERRIDE */}
+                  <label className="pos-toggle">
+                    <input
+                      type="checkbox"
+                      checked={item.sessionOverride}
+                      onChange={(e) =>
+                        toggleSessionOverride(
+                          item.id,
+                          e.target.checked
+                        )
+                      }
+                    />
+                    <span className="slider" />
+                  </label>
+
+                  {/* ACTIONS */}
+                  <div className="menu-actions">
+                    {isEditing ? (
+                      <>
+                        <button
+                          className="icon-btn success"
+                          onClick={async () => {
+                            if (editPrice === "") return;
+
+                            await update(item.id, {
+                              name: editName,
+                              price: Number(editPrice),
+                              parcelPrice:
+                                editParcelPrice === ""
+                                  ? undefined
+                                  : Number(editParcelPrice),
+                              session: editSession,
+                              categoryId: editCategoryId,
+                            });
+
+                            setEditingId(null);
+                          }}
+                        >
+                          <FiSave size={16} />
+                        </button>
+
+                        <button
+                          className="icon-btn"
+                          onClick={() => setEditingId(null)}
+                        >
+                          <FiX size={16} />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="icon-btn"
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setEditName(item.name);
+                            setEditPrice(item.price);
+                            setEditParcelPrice(item.parcelPrice);
+                            setEditSession(item.session);
+                            setEditCategoryId(item.categoryId);
+                          }}
+                        >
+                          <FiEdit size={16} />
+                        </button>
+
+                        <button
+                          className="icon-btn danger"
+                          onClick={() => {
+                            if (confirm(`Delete ${item.name}?`)) {
+                              remove(item.id);
+                            }
+                          }}
+                        >
+                          <FiTrash2 size={16} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                </div>
+              );
+            })}
+          </div>
+
+          {/* PAGINATION */}
+          <div className="menu-pagination">
+            <button
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Prev
+            </button>
+            <span>
+              Page {page} / {totalPages}
+            </span>
+            <button
+              disabled={page === totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
+      {tab === "categories" && (
+        <CategoryManagementSection />
+      )}
     </div>
   );
 }

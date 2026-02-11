@@ -8,7 +8,7 @@ export type ReportType =
 type Column = {
   label: string;
   key: string;
-  format?: (v: any) => string;
+  format?: (v: any, row?: any) => string;
 };
 
 const dateTime = (v?: string | Date) =>
@@ -40,7 +40,15 @@ const durationFromNow = (v?: string | Date) => {
 export const REPORT_COLUMNS: Record<ReportType, Column[]> = {
   orders: [
     { label: "Order ID", key: "id" },
-    { label: "Type", key: "orderType" },
+    {
+      label: "Type",
+      key: "orderType",
+        format: (_: any, row?: any) =>
+          row?.orderType === "QO"
+            ? `QO (${row?.qoType ?? "—"})`
+            : row?.orderType ?? "—",
+
+    },
     { label: "Status", key: "status" },
     { label: "Amount", key: "totalAmount", format: currency },
     { label: "Session", key: "session" },

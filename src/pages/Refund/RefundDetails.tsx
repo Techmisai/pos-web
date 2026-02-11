@@ -181,7 +181,6 @@ export function RefundDetails({ order }: { order: any }) {
             <option value="CASH">Cash</option>
             <option value="UPI">UPI</option>
             <option value="CARD">Card</option>
-            <option value="AGGREGATOR">Aggregator</option>
           </select>
         </div>
 

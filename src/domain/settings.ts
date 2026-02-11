@@ -9,3 +9,9 @@ export interface GstSetting {
   rounding?: "NEAREST" | "UP" | "DOWN";
   priceIncludesTax?: boolean;
 }
+
+export const QO_TYPE_OPTIONS = [
+  { label: "None", value: 0 },
+  { label: "PARCEL", value: 1 },
+  { label: "SELF SERVICE", value: 2 },
+];

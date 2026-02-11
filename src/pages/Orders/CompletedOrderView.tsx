@@ -1,12 +1,10 @@
 import React, { useEffect } from "react";
 import { useOrderStore, useTableStore } from "@/store";
-import {
-  useBillingStore,
-  useSettingsStore,
-} from "@/store/billing.store";
+import { useBillingStore } from "@/store/billing.store";
 import { useMenuStore } from "@/store/menu.store";
 import { getMenuNameById } from "@/helper/menuLookup";
 import { ArrowLeft, Receipt } from "lucide-react";
+import { useSettingsStore } from "@/store/settings.store";
 
 /* =========================
    COMPLETED ORDER VIEW

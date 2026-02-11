@@ -80,9 +80,11 @@ export default function KitchenPage() {
                   <div className="menu-name">
                     Order #{t.orderId.slice(-5)}
                   </div>
-                  <div style={{ fontSize: 12 }}>
-                    Table: {t.order.tableNo ?? "-"}
-                  </div>
+                    <div style={{ fontSize: 12 }}>
+                      {t.order.orderType === "DINE_IN"
+                        ? `Table: ${t.order.tableNo ?? "-"}`
+                        : `QO: ${t.order.qoType}`}
+                    </div>
                 </div>
 
                 {/* ITEMS */}

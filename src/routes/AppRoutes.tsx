@@ -17,7 +17,7 @@ import ReportsPage from "@/pages/Reports/ReportsPage";
 import SettingsPage from "@/pages/Settings/SettingsPage";
 import { DeliveryOrderPage } from "@/pages/Orders/DeliveryOrderPanel";
 import UserManagementPage from "@/pages/Users/UserManagementPage";
-import RefundsPage from "@/pages/Refund/Refundspage";
+import RefundsPage from "@/pages/Refund/RefundsPage";
 
 export function AppRoutes() {
   const user = useAuthStore((s) => s.user);

@@ -1,3 +1,5 @@
+import { OrderType, QOType } from "./order";
+
 export interface KitchenItem {
   id: string;
   qty: number;
@@ -17,6 +19,8 @@ export interface KitchenTicket {
   order: {
     id: string;
     tableNo?: string;
+    orderType: OrderType;
+    qoType?: QOType;
   };
   items: KitchenItem[];
 }

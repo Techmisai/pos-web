@@ -6,6 +6,9 @@ import { useKitchenStore } from "@/store";
 import { CookingPot } from "lucide-react";
 import { notifyCaptainApi } from "@/api/kitchen.api";
 import { useNavigate } from "react-router-dom";
+import { QODialog } from "./QODialog";
+import { Package, ShoppingBag } from "lucide-react";
+import { useSettingsStore } from "@/store/settings.store";
 
 const ORDER_COLORS: Record<string, string> = {
   CREATED: "#546e7a",
@@ -26,10 +29,10 @@ const GRID_WIDTH =
 const ORDERS_PER_PAGE = 8;
 const RECENT_PER_PAGE = 5;
 
-export function ParcelEntryPanel({
+export function QOEntryPanel({
   mode,
 }: {
-  mode: "PARCEL" | "DELIVERY";
+  mode: "QO" | "DELIVERY";
 }) {
   const {
     createNewOrder,
@@ -48,9 +51,18 @@ export function ParcelEntryPanel({
   const [page, setPage] = useState(0);
   const [recentPage, setRecentPage] = useState(0);
 
+  const [showDialog, setShowDialog] = useState(false);
+
+  const qoTypeSetting = useSettingsStore((s: any) => s.qoType);
+  const loadQoType = useSettingsStore((s: any) => s.loadQoType);
+
   useEffect(() => {
     loadActiveOrders();
   }, [mode]);
+
+  useEffect(() => {
+    loadQoType?.();
+  }, []);
 
   useEffect(() => {
     setPage(0);
@@ -112,8 +124,31 @@ export function ParcelEntryPanel({
     });
 
   const onCreate = async () => {
-    const order = await createNewOrder(mode);
-    loadOrder(order, []);
+    if (mode === "QO") {
+
+      if (qoTypeSetting === 1) {
+        const order = await createNewOrder(
+          "QO",
+          undefined,
+          "PARCEL"
+        );
+        loadOrder(order, []);
+        return;
+      }
+
+      if (qoTypeSetting === 2) {
+        const order = await createNewOrder(
+          "QO",
+          undefined,
+          "SELF_SERVICE"
+        );
+        loadOrder(order, []);
+        return;
+      }
+    }
+
+    setShowDialog(true);
+    return;
   };
 
   const navigate = useNavigate();
@@ -147,6 +182,34 @@ export function ParcelEntryPanel({
       setPage(Math.floor(index / ORDERS_PER_PAGE));
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (showDialog) return;
+
+      const target = e.target as HTMLElement;
+      const tag = target?.tagName?.toLowerCase();
+
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        onCreate();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mode, qoTypeSetting, showDialog]);
 
   useEffect(() => {
     loadActiveOrders();
@@ -183,8 +246,8 @@ export function ParcelEntryPanel({
         }}
       >
         <h3 style={{ margin: 0, flex: 0.5 }}>
-          {mode === "PARCEL"
-            ? "Parcel Orders"
+          {mode === "QO"
+            ? "QO Orders"
             : "Delivery Orders"}
         </h3>
 
@@ -221,8 +284,8 @@ export function ParcelEntryPanel({
                 justifyContent: "flex-start",
               }}
             >
-              {/* CREATE CARD – PARCEL ONLY */}
-              {mode === "PARCEL" && (
+              {/* CREATE CARD – QO ONLY */}
+              {mode === "QO" && (
                 <button
                   onClick={onCreate}
                   style={{
@@ -307,9 +370,24 @@ export function ParcelEntryPanel({
                         </button>
                       )}
 
-                    <strong>
-                      {mode} – {o.sequence}
-                    </strong>
+                      {/* <strong>
+                        {mode === "QO"
+                          ? `QO (${o.qoType})`
+                          : mode} – {o.sequence}
+                      </strong> */}
+                      <strong>
+                        {mode === "QO"
+                          ? `QO`
+                          : mode} – {o.sequence}
+                      </strong>
+
+                      {o.qoType === "PARCEL" && (
+                        <Package size={14} style={{ marginLeft: 5, paddingTop: 2 }} />
+                      )}
+
+                      {o.qoType === "SELF_SERVICE" && (
+                        <ShoppingBag size={12} style={{ marginLeft: 4 }} />
+                      )}
 
                     <div
                       style={{
@@ -490,6 +568,19 @@ export function ParcelEntryPanel({
           )}
         </div>
       </div>
+      <QODialog
+        open={showDialog}
+        onClose={() => setShowDialog(false)}
+        onSelect={async (type) => {
+          const order = await createNewOrder(
+            "QO",
+            undefined,
+            type
+          );
+          loadOrder(order, []);
+          setShowDialog(false);
+        }}
+      />
     </div>
   );
 }

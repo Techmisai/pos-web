@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { getAllSettings, updateSetting } from "@/api/settings.api";
+import { QO_TYPE_OPTIONS } from "@/domain";
 
 /* ───────── DEFAULT SHAPE (MATCHES BACKEND) ───────── */
 const DEFAULT_SETTINGS = {
@@ -28,6 +29,7 @@ const DEFAULT_SETTINGS = {
     footer: "Thank you!",
     showGstBreakup: true,
   },
+  qoType: 1,
 };
 
 type SettingsMap = typeof DEFAULT_SETTINGS;
@@ -60,6 +62,9 @@ export default function SettingsPage() {
             break;
           case "receipt":
             merged.receipt = { ...merged.receipt, ...s.value };
+            break;
+          case "qoType":
+            merged.qoType = Number(s.value) || 0;
             break;
         }
       }
@@ -106,6 +111,13 @@ export default function SettingsPage() {
     await updateSetting("autoSession", {
       enabled: settings.autoSession.enabled,
     });
+    setSaving(null);
+    alert("Saved");
+  };
+
+  const saveQOType = async () => {
+    setSaving("qoType");
+    await updateSetting("qoType", settings.qoType);
     setSaving(null);
     alert("Saved");
   };
@@ -268,6 +280,36 @@ export default function SettingsPage() {
 
       {/* RECEIPT */}
       <div className="settings-receipt">
+
+        {/* QO TYPE */}
+        <SettingsQOCard
+          title="Quick Order Type"
+          desc="Default QO behavior"
+        >
+          <SettingsRow label="Default QO Type">
+            <select
+              value={settings.qoType}
+              onChange={(e) =>
+                setSettings(s => ({
+                  ...s,
+                  qoType: Number(e.target.value),
+                }))
+              }
+              className="settings-input"
+            >
+              {QO_TYPE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </SettingsRow>
+          <Save
+            loading={saving === "qoType"}
+            onClick={saveQOType}
+          />
+        </SettingsQOCard>
+        
         <SettingsCard title="Receipt" desc="Printed bill layout">
           <SettingsRow label="Restaurant Name">
             <Input
@@ -347,6 +389,19 @@ export default function SettingsPage() {
 function SettingsCard({ title, desc, children }: any) {
   return (
     <div className="settings-card">
+      <h3 className="settings-card-title">{title}</h3>
+      <p className="settings-card-desc">{desc}</p>
+      {children}
+    </div>
+  );
+}
+
+function SettingsQOCard({ title, desc, children }: any) {
+  return (
+    <div
+      className="settings-card"
+      style={{ marginBottom: 24 }}
+    >
       <h3 className="settings-card-title">{title}</h3>
       <p className="settings-card-desc">{desc}</p>
       {children}

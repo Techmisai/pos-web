@@ -141,6 +141,30 @@ button:focus-visible {
    MENU PANEL – DARK POS
 ========================= */
 
+.category-scroll {
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+}
+
+.category-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.category-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.category-scroll::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 20px;
+}
+
+.category-scroll::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
 .menu-container {
   flex: 2;
   padding: 16px;
@@ -154,7 +178,6 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
 }
 
 .menu-title {
@@ -278,6 +301,20 @@ button:focus-visible {
 /* =========================
    ADVANCED ORDER PANEL
 ========================= */
+
+.remove-btn {
+  background: #450a0a;
+  border: 1px solid #7f1d1d;
+  color: #fecaca;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.remove-btn:hover {
+  background: #7f1d1d;
+}
 
 .order-panel-advanced {
   display: flex;
@@ -803,10 +840,11 @@ button:focus-visible {
 .menu-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 16px;
+  padding: 20px;
   color: #e5e7eb;
 }
+
 
 /* ───────── HEADER ───────── */
 
@@ -816,139 +854,374 @@ button:focus-visible {
   align-items: center;
 }
 
-.menu-title {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-/* ───────── CREATE ROW ───────── */
-
-.menu-create-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
-  gap: 8px;
-}
-
-.menu-create-row input,
-.menu-create-row select {
-  padding: 8px 10px;
+.menu-header-tabs {
+  display: flex;
+  background: #1f1f1f;
   border-radius: 8px;
-  background: #2a2a2a;
-  border: 1px solid #333;
+  padding: 4px;
+  gap: 4px;
+}
+
+.menu-tab-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.15s ease;
+}
+
+.menu-tab-btn.active {
+  background: #2e7d32;
   color: #fff;
 }
 
-.menu-create-row button {
-  padding: 8px 14px;
+.menu-tab-btn:hover:not(.active) {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+
+/* ───────── CREATE ROW ───────── */
+
+/* ===== MENU CREATE CARD ===== */
+
+.menu-create-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: #151515;
+  border-radius: 12px;
+  border: 1px solid #2a2a2a;
+}
+
+/* Grid layout */
+.menu-create-grid {
+  display: grid;
+  grid-template-columns: 
+    1.4fr   /* Name */
+    0.8fr   /* Price */
+    0.8fr   /* Parcel */
+    1fr     /* Session */
+    1fr     /* Category */
+    120px;  /* Button */
+
+  gap: 12px;
+  align-items: center;
+}
+
+/* Button */
+.menu-add-btn {
+  height: 36px;
   border-radius: 8px;
   background: #2563eb;
   color: #fff;
   border: none;
+  font-weight: 500;
   cursor: pointer;
+  transition: 0.15s ease;
 }
 
-/* ───────── TABLE HEADER ───────── */
+.menu-add-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Input styling */
+.menu-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  color: #e5e7eb;
+  font-size: 14px;
+  transition: 0.15s ease;
+}
+
+.menu-input:focus {
+  border-color: #2563eb;
+  outline: none;
+}
+
+/* Actions */
+.menu-create-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Add button */
+.menu-add-btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.menu-add-btn:hover {
+  background: #1d4ed8;
+}
+
+.menu-create-row {
+  display: grid;
+  grid-template-columns:
+    2fr
+    1fr
+    1fr
+    1.2fr
+    1.2fr
+    120px;
+  gap: 12px;
+  align-items: center;
+}
+
+.menu-create-row input,
+.menu-create-row select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #1e1e1e;
+  border: 1px solid #2f2f2f;
+  color: #fff;
+  font-size: 13px;
+  transition: border 0.15s ease;
+}
+
+.menu-create-row input:focus,
+.menu-create-row select:focus {
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.menu-create-row button {
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.menu-create-row button:hover {
+  opacity: 0.9;
+}
+
+
+/* ───────── TABLE HEADER & ROW GRID ───────── */
 
 .menu-table-header,
 .menu-table-row {
   display: grid;
   grid-template-columns:
     2fr        /* Name */
-    1fr        /* Price */
-    1.2fr      /* Session */
-    1fr        /* Swiggy IDs */
-    1fr        /* Zomato IDs */
-    90px       /* Enabled */
-    90px       /* Override */
-    110px;     /* Actions */
+    0.8fr      /* Price */
+    0.8fr      /* Parcel */
+    1.3fr      /* Session */
+    1.3fr      /* Category */
+    0.8fr      /* Swiggy */
+    0.8fr      /* Zomato */
+    80px       /* Enabled */
+    80px       /* Override */
+    80px;     /* Actions */
 
-  gap: 8px;
+  gap: 12px;
   align-items: center;
 }
 
-/* Header */
+
+/* ───────── TABLE HEADER ───────── */
+
 .menu-table-header {
-  padding: 8px 12px;
+  padding: 10px 16px;
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   color: #9ca3af;
-  border-bottom: 1px solid #2a2a2a;
+  border-bottom: 1px solid #262626;
 }
+
 
 /* ───────── TABLE BODY ───────── */
 
 .menu-table-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-/* Row */
+
+/* ───────── ROW STYLE ───────── */
+
 .menu-table-row {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #151515;
-  overflow: hidden; /* 🔑 prevents edit overflow */
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #141414;
+  transition: background 0.15s ease;
+  overflow: hidden;
 }
 
-/* Disabled rows */
+.menu-table-row:hover {
+  background: #1b1b1b;
+}
+
 .menu-table-row.disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   pointer-events: none;
 }
 
-/* ───────── INPUT SAFETY (CRITICAL) ───────── */
+
+/* ───────── TEXT IMPROVEMENTS ───────── */
+
+.menu-table-row span {
+  font-size: 14px;
+}
+
+.menu-table-row span:first-child {
+  font-weight: 500;
+}
+
+
+/* ───────── CATEGORY BADGE ───────── */
+
+.category-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(59,130,246,0.15);
+  color: #60a5fa;
+}
+
+
+/* ───────── INPUT SAFETY (EDIT MODE) ───────── */
 
 .menu-table-row input,
 .menu-table-row select {
   width: 100%;
-  min-width: 0;            /* 🔑 grid overflow fix */
-  box-sizing: border-box;  /* 🔑 */
-  padding: 6px 8px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 8px;
   border-radius: 6px;
   background: #1f1f1f;
-  border: 1px solid #333;
+  border: 1px solid #2f2f2f;
   color: #e5e7eb;
   font-size: 13px;
 }
 
-/* External ID inputs */
-.external-id-input {
-  font-size: 12px;
+.menu-table-row input:focus,
+.menu-table-row select:focus {
+  border-color: #3b82f6;
+  outline: none;
 }
 
-/* External ID text (view mode) */
+
+/* ───────── EXTERNAL ID TEXT ───────── */
+
 .external-id-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: 0.8;
+  opacity: 0.75;
+  font-size: 12px;
 }
+
+
+/* ───────── TOGGLES CENTER ALIGN ───────── */
+
+.pos-toggle {
+  display: flex;
+  justify-content: center;
+}
+
 
 /* ───────── ACTION BUTTONS ───────── */
 
 .menu-actions {
   display: flex;
-  gap: 6px;
-  justify-content: flex-end;
+  gap: 8px;
+  justify-content: center;
 }
 
-.menu-actions button {
-  padding: 6px 10px;
-  border-radius: 6px;
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   border: none;
+  background: #1f2937;
+  color: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  font-size: 12px;
+  transition: 0.15s ease;
 }
 
-.menu-actions button:first-child {
+.icon-btn:hover {
   background: #374151;
-  color: #fff;
 }
 
-.menu-actions .danger {
-  background: linear-gradient(180deg, #dc2626, #991b1b);
-  color: #fff;
+.icon-btn.success {
+  background: #052e16;
+  color: #22c55e;
+}
+
+.icon-btn.success:hover {
+  background: #064e25;
+}
+
+.icon-btn.danger {
+  background: #3f0d0d;
+  color: #ef4444;
+}
+
+.icon-btn.danger:hover {
+  background: #5f1414;
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* ───────── PAGINATION ───────── */
+
+.menu-pagination {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+
+.menu-pagination button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #1f2937;
+  border: 1px solid #2f2f2f;
+  color: #e5e7eb;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.menu-pagination button:hover:not(:disabled) {
+  background: #374151;
+}
+
+.menu-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* ───────── TOGGLE SWITCH ───────── */
@@ -1081,6 +1354,102 @@ button:focus-visible {
   align-items: center;
   gap: 12px;
   margin-top: 12px;
+}
+
+/* ================================
+   CATEGORY MANAGEMENT
+================================ */
+
+/* Container */
+.category-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Create Card */
+.category-create-card {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: #151515;
+  border-radius: 10px;
+  border: 1px solid #2a2a2a;
+}
+
+/* Input */
+.category-input {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  color: #e5e7eb;
+  font-size: 14px;
+  margin-right: 14px;
+}
+
+.category-input.small {
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+/* Add Button */
+.category-add-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.category-add-btn:hover {
+  background: #1d4ed8;
+}
+
+/* List */
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Row */
+.category-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: #151515;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  transition: 0.15s ease;
+}
+
+.category-row:hover {
+  background: #1c1c1c;
+}
+
+/* Name */
+.category-name {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* Actions */
+.category-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Empty state */
+.category-empty {
+  text-align: center;
+  padding: 20px;
+  opacity: 0.6;
+  font-size: 13px;
 }
 
 /* ================================

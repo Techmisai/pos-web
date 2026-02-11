@@ -211,9 +211,13 @@ export function TableGrid() {
               return (
                 <div
                   key={t.id}
-                  onClick={() => onSelectTable(t)}
+                  onClick={
+                    t.status === "MAINTENANCE"
+                      ? undefined
+                      : () => onSelectTable(t)
+                  }
                   role="button"
-                  tabIndex={0}
+                  tabIndex={t.status === "MAINTENANCE" ? -1 : 0}
                   style={{
                     width: 100,
                     height: 75,
@@ -221,7 +225,9 @@ export function TableGrid() {
                     color: "#fff",
                     position: "relative",
                     cursor:
-                      t.status === "MAINTENANCE" ? "not-allowed" : "pointer",
+                      t.status === "MAINTENANCE"
+                        ? "not-allowed"
+                        : "pointer",
                     opacity: t.status === "MAINTENANCE" ? 0.5 : 1,
                     borderRadius: 6,
                     display: "flex",
@@ -229,6 +235,8 @@ export function TableGrid() {
                     alignItems: "center",
                     justifyContent: "center",
                     userSelect: "none",
+                    pointerEvents:
+                      t.status === "MAINTENANCE" ? "none" : "auto",
                   }}
                 >
                   {/* 🟠 PREPARING */}

@@ -1,0 +1,168 @@
+import { useEffect } from "react";
+
+type Props = {
+  bill: any;
+  remaining: number;
+  payments: any[];
+  PAYMENT_MODES: string[];
+  sendToKitchen: () => void;
+  generateBill: () => void;
+  addPaymentRow: () => void;
+  confirmPayment: () => void;
+  goBackToOrders: () => void;
+  updatePayment: (
+    index: number,
+    key: string,
+    value: any
+  ) => void;
+};
+
+export function usePOSShortcuts({
+  bill,
+  remaining,
+  payments,
+  PAYMENT_MODES,
+  sendToKitchen,
+  generateBill,
+  addPaymentRow,
+  confirmPayment,
+  goBackToOrders,
+  updatePayment,
+}: Props) {
+  useEffect(() => {
+    const playBeep = (
+      type: "success" | "error" | "normal" = "normal"
+    ) => {
+      const ctx = new (window.AudioContext ||
+        (window as any).webkitAudioContext)();
+
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.type = "sine";
+
+      if (type === "success") oscillator.frequency.value = 1000;
+      else if (type === "error") oscillator.frequency.value = 400;
+      else oscillator.frequency.value = 700;
+
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        ctx.currentTime + 0.1
+      );
+
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.1);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+
+      const isTyping =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT";
+
+      if (e.code === "NumpadDivide") {
+        e.preventDefault();
+        playBeep();
+        sendToKitchen();
+        return;
+      }
+
+      if (e.code === "NumpadMultiply") {
+        e.preventDefault();
+        if (!bill) {
+          playBeep();
+          generateBill();
+        } else {
+          playBeep("error");
+        }
+        return;
+      }
+
+      if (e.code === "NumpadAdd") {
+        e.preventDefault();
+        playBeep();
+        addPaymentRow();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        playBeep();
+        goBackToOrders();
+        return;
+      }
+
+      if (e.key === "Enter" || e.code === "NumpadEnter") {
+        if (!bill) return;
+
+        if (remaining !== 0) {
+          playBeep("error");
+          return;
+        }
+
+        if (!isTyping) {
+          e.preventDefault();
+          playBeep("success");
+          confirmPayment();
+        }
+
+        return;
+      }
+
+      if (!isTyping && bill && payments.length > 0) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+
+          const index = 0;
+          const currentMode = payments[index].mode;
+          const currentIndex =
+            PAYMENT_MODES.indexOf(currentMode);
+
+          let newIndex = currentIndex;
+
+          if (e.key === "ArrowDown")
+            newIndex =
+              (currentIndex + 1) %
+              PAYMENT_MODES.length;
+
+          if (e.key === "ArrowUp")
+            newIndex =
+              (currentIndex - 1 +
+                PAYMENT_MODES.length) %
+              PAYMENT_MODES.length;
+
+          updatePayment(
+            index,
+            "mode",
+            PAYMENT_MODES[newIndex]
+          );
+
+          playBeep();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [
+    bill,
+    remaining,
+    payments,
+    PAYMENT_MODES,
+    sendToKitchen,
+    generateBill,
+    addPaymentRow,
+    confirmPayment,
+    goBackToOrders,
+    updatePayment,
+  ]);
+}

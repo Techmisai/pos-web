@@ -83,7 +83,8 @@ export default function SessionManagementPage() {
             borderRadius: 10,
             padding: "10px 16px",
             border: "none",
-            fontWeight: 800,
+            fontWeight: 700,
+            width: "180px"
           }}
           onClick={async () => {
             if (confirm("Deactivate ALL sessions?")) {

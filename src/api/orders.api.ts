@@ -1,8 +1,12 @@
 import { api } from "./http";
-import { Bill, Order, OrderItem, OrderType } from "@/domain";
+import { Bill, Order, OrderItem, OrderType, QOType } from "@/domain";
 
-export const createOrder = (orderType: OrderType, tableNo?: string) =>
-  api.post<Order>("/orders", { orderType, tableNo });
+export const createOrder = (
+  orderType: OrderType,
+  tableNo?: string,
+  qoType?: QOType
+) =>
+  api.post<Order>("/orders", { orderType, tableNo, qoType });
 
 export const addItemToOrder = (
   orderId: string,
@@ -47,3 +51,19 @@ export const getTodayActiveOrders = () =>
 
 export const completeDeliveryOrderApi = (orderId: string) =>
   api.patch(`/orders/${orderId}/delivery-complete`);
+
+export const deleteOrderItem = (
+  orderItemId: string
+) =>
+  api.delete(
+    `/orders/items/${orderItemId}`,
+    { silent: true }
+  );
+
+export const clearOrderItemsApi = (
+  orderId: string
+) =>
+  api.delete(
+    `/orders/${orderId}/items`,
+    { silent: true }
+  );

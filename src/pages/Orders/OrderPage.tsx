@@ -2,32 +2,38 @@ import React, { useEffect, useState } from "react";
 import { MenuPanel } from "./MenuPanel";
 import { OrderPanel } from "./OrderPanel";
 import { TableGrid } from "./TableGrid";
-import { ParcelEntryPanel } from "./ParcelEntryPanel";
+import { QOEntryPanel } from "./QoGrid";
 import { CancelledOrderView } from "./CancelledOrderView";
 import { CompletedOrderView } from "./CompletedOrderView";
 import { CurrentOrderDialog } from "./CurrentOrderDialog";
 import { OrderTypeSelector } from "./OrderTypeSelector";
+
 import { useTableStore } from "@/store/table.store";
 import { useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
+
 import { useLocation } from "react-router-dom";
 import { OrderType } from "@/domain";
 
 export default function OrderPage() {
-  const { order, showOrderDialog, closeOrderDialog } = useOrderStore();
+  const { order, showOrderDialog, closeOrderDialog, reset } =
+    useOrderStore();
+
   const { selectedTable } = useTableStore();
   const { bill } = useBillingStore();
   const location = useLocation();
 
-  const [mode, setMode] = useState<OrderType>("DINE_IN");
+  /* ───────── MODE STATE ───────── */
+  const [mode, setMode] = useState<OrderType>(
+    (location.state?.orderMode as OrderType) ?? "QO"
+  );
 
   const isCompleted = order?.status === "COMPLETED";
   const isCancelled = order?.status === "CANCELLED";
 
-  /* ───────── ROUTE INTENT (Delivery → Orders) ───────── */
+  /* ───────── CLEAR ROUTE STATE AFTER USE ───────── */
   useEffect(() => {
     if (location.state?.orderMode) {
-      setMode(location.state.orderMode);
       window.history.replaceState(
         {},
         document.title,
@@ -36,35 +42,34 @@ export default function OrderPage() {
     }
   }, [location.state, location.pathname]);
 
-  /* ───────── SAFETY: DELIVERY RESET ───────── */
+  /* ───────── DELIVERY SAFETY RESET ───────── */
   useEffect(() => {
     if (
       order?.orderType === "DELIVERY" &&
       order.status !== "COMPLETED" &&
       order.status !== "CANCELLED"
     ) {
-      useOrderStore.getState().reset();
+      reset();
       setMode("DELIVERY");
     }
-  }, [order]);
+  }, [order, reset]);
 
   return (
     <>
       <div className="order-page-root">
-        {/* ───────── MAIN CONTENT ───────── */}
         <div className="order-page-content">
-          {/* DINE IN – TABLE SELECTION */}
+          {/* ───────── DINE-IN (TABLE SELECT) ───────── */}
           {mode === "DINE_IN" &&
             !selectedTable &&
             !order && <TableGrid />}
 
-          {/* PARCEL / DELIVERY – ENTRY */}
+          {/* ───────── QUICK ORDER / DELIVERY ENTRY ───────── */}
           {mode !== "DINE_IN" &&
             !order && (
-              <ParcelEntryPanel mode={mode} />
+              <QOEntryPanel mode={mode} />
             )}
 
-          {/* ACTIVE ORDER (MENU + ORDER PANEL) */}
+          {/* ───────── ACTIVE ORDER ───────── */}
           {order &&
             !bill &&
             !isCompleted &&
@@ -75,7 +80,7 @@ export default function OrderPage() {
               </>
             )}
 
-          {/* BILL GENERATED */}
+          {/* ───────── BILL GENERATED ───────── */}
           {order &&
             bill &&
             !isCompleted &&
@@ -83,18 +88,18 @@ export default function OrderPage() {
               <OrderPanel />
             )}
 
-          {/* COMPLETED */}
+          {/* ───────── COMPLETED ───────── */}
           {order && isCompleted && (
             <CompletedOrderView />
           )}
 
-          {/* CANCELLED */}
+          {/* ───────── CANCELLED ───────── */}
           {order && isCancelled && (
             <CancelledOrderView />
           )}
         </div>
 
-        {/* ───────── ORDER TYPE SELECTOR (BOTTOM) ───────── */}
+        {/* ───────── ORDER TYPE SELECTOR ───────── */}
         {!order && (
           <div
             style={{

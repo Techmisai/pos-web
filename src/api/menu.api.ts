@@ -10,12 +10,16 @@ export const getAllMenuItems = () =>
 export const createMenuItem = (
   name: string,
   price: number,
-  session: string
+  session: string,
+  parcelPrice: number | undefined,
+  categoryId: string
 ) =>
   api.post<MenuItem>("/menu/items", {
     name,
     price,
     session,
+    parcelPrice,
+    categoryId,
   });
 
 export const updateMenuItem = (
@@ -23,7 +27,9 @@ export const updateMenuItem = (
   data: {
     name?: string;
     price?: number;
+    parcelPrice?: number;
     session?: string;
+    categoryId?: string;
   }
 ) =>
   api.patch<MenuItem>(`/menu/items/${id}`, data);
@@ -32,16 +38,21 @@ export const toggleMenuItem = (
   id: string,
   isEnabled: boolean
 ) =>
-  api.patch<MenuItem>(`/menu/items/${id}/enable`, {
-    isEnabled }, { silent: true });
+  api.patch<MenuItem>(
+    `/menu/items/${id}/enable`,
+    { isEnabled },
+    { silent: true }
+  );
 
 export const toggleSessionOverride = (
   id: string,
   sessionOverride: boolean
 ) =>
-  api.patch<MenuItem>(`/menu/items/${id}/sessionOverride`, {
-    sessionOverride,
-  }, { silent: true });
+  api.patch<MenuItem>(
+    `/menu/items/${id}/sessionOverride`,
+    { sessionOverride },
+    { silent: true }
+  );
 
 export const deleteMenuItem = (id: string) =>
   api.delete(`/menu/items/${id}`);

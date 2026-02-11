@@ -9,16 +9,13 @@ import { useBillingStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
 import { MenuItem } from "@/domain";
 
-const PAGE_SIZE = 12;
-
-/* ───────── BEEP SOUND (POS STYLE) ───────── */
 function playBeep() {
   try {
     const AudioCtx =
       window.AudioContext ||
       (window as any).webkitAudioContext;
-    const ctx = new AudioCtx();
 
+    const ctx = new AudioCtx();
     const oscillator = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -31,25 +28,17 @@ function playBeep() {
 
     oscillator.start();
     oscillator.stop(ctx.currentTime + 0.08);
-  } catch {
-    // ignore audio errors
-  }
+  } catch {}
 }
 
 export function MenuPanel() {
   const { items, loadMenus } = useMenuStore();
-  const { addItem, order, reset: resetOrder } =
-    useOrderStore();
-  const { reset: resetBilling } =
-    useBillingStore();
-  const { reset: resetTable } =
-    useTableStore();
+  const { addItem, order } = useOrderStore();
 
-  const [page, setPage] = useState(1);
+  const { reset: resetBilling } = useBillingStore();
+  const { reset: resetTable } = useTableStore();
 
-  /* ───────── QUICK ADD STATES ───────── */
-  const [serialInput, setSerialInput] =
-    useState("");
+  const [serialInput, setSerialInput] = useState("");
   const [qtyInput, setQtyInput] = useState("1");
   const [matchedItem, setMatchedItem] =
     useState<MenuItem | null>(null);
@@ -57,19 +46,21 @@ export function MenuPanel() {
   const serialRef = useRef<HTMLInputElement>(null);
   const qtyRef = useRef<HTMLInputElement>(null);
 
+  const [selectedCategory, setSelectedCategory] =
+    useState<string>("All");
+
   /* ───────── LOAD MENU ───────── */
+
   useEffect(() => {
     loadMenus().catch(() => {
       console.warn("Menu load failed – offline");
     });
   }, [loadMenus]);
 
-  /* ───────── AUTO FOCUS ───────── */
   useEffect(() => {
     serialRef.current?.focus();
   }, []);
 
-  /* ───────── SERIAL MATCH ───────── */
   useEffect(() => {
     if (!serialInput) {
       setMatchedItem(null);
@@ -82,30 +73,26 @@ export function MenuPanel() {
     const found = items.find(
       (i) => i.serialNo === serial
     );
+
     setMatchedItem(found ?? null);
   }, [serialInput, items]);
 
-  /* ───────── ADD ITEM ───────── */
-  const handleAdd = async (
-    id: string,
-    qty: number
-  ) => {
+  /* ───────── ACTIONS ───────── */
+
+  const handleAdd = async (id: string, qty: number) => {
     if (!order) {
       alert("Please select a table first");
       return;
     }
 
     await addItem(id, qty);
-    playBeep(); // 🔊 SUCCESS FEEDBACK
+    playBeep();
   };
 
   const handleEnter = async () => {
     if (!matchedItem) return;
 
-    const qty = Math.max(
-      1,
-      Number(qtyInput) || 1
-    );
+    const qty = Math.max(1, Number(qtyInput) || 1);
 
     await handleAdd(matchedItem.id, qty);
 
@@ -115,11 +102,8 @@ export function MenuPanel() {
     serialRef.current?.focus();
   };
 
-  /* ───────── KEYPAD HELPERS ───────── */
   const appendDigit = (d: string) => {
-    if (
-      document.activeElement === qtyRef.current
-    ) {
+    if (document.activeElement === qtyRef.current) {
       setQtyInput((p) =>
         (p === "0" ? d : (p + d)).slice(0, 3)
       );
@@ -131,9 +115,7 @@ export function MenuPanel() {
   };
 
   const backspace = () => {
-    if (
-      document.activeElement === qtyRef.current
-    ) {
+    if (document.activeElement === qtyRef.current) {
       setQtyInput((p) => p.slice(0, -1) || "1");
     } else {
       setSerialInput((p) => p.slice(0, -1));
@@ -146,73 +128,240 @@ export function MenuPanel() {
     setMatchedItem(null);
   };
 
-  /* ───────── PAGINATION ───────── */
-  const paginatedItems = items.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE
-  );
+  /* ───────── FILTERING ───────── */
 
-  /* ───────── PRIORITIZE MATCHED ITEM ───────── */
   const orderedItems = useMemo(() => {
-    if (!matchedItem) return paginatedItems;
+    if (!matchedItem) return items;
+
     return [
       matchedItem,
-      ...paginatedItems.filter(
-        (i) => i.id !== matchedItem.id
-      ),
+      ...items.filter((i) => i.id !== matchedItem.id),
     ];
-  }, [matchedItem, paginatedItems]);
+  }, [matchedItem, items]);
+
+  const filteredItems = useMemo(() => {
+    if (selectedCategory === "All") return orderedItems;
+
+    return orderedItems.filter(
+      (i) => i.category?.name === selectedCategory
+    );
+  }, [selectedCategory, orderedItems]);
+
+  const groupedItems = useMemo(() => {
+    const map = new Map<string, MenuItem[]>();
+
+    for (const item of filteredItems) {
+      const categoryName =
+        item.category?.name || "Others";
+
+      if (!map.has(categoryName)) {
+        map.set(categoryName, []);
+      }
+
+      map.get(categoryName)!.push(item);
+    }
+
+    return Array.from(map.entries());
+  }, [filteredItems]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+
+    items.forEach((item) => {
+      if (item.category?.name) {
+        set.add(item.category.name);
+      }
+    });
+
+    return ["All", ...Array.from(set)];
+  }, [items]);
+
+  /* ───────── UI ───────── */
 
   return (
-    <div className="menu-container" style={{ height: "100%" }}>
-      {/* ───────── HEADER ───────── */}
-      <div className="menu-header">
-        <div style={{ display: "flex", gap: 10, paddingLeft: 5, paddingTop: 10 }}>
-          <h3 className="menu-title">Menu</h3>
-          <span className="menu-count">
-            ({items.length} Item)
-          </span>
-        </div>
+    <div
+      style={{
+        height: "100vh",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* HEADER */}
+      <div
+        style={{
+          padding: "16px 12px 8px 12px",
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+        }}
+      >
+        <h3 style={{ margin: 0 }}>Menu</h3>
 
-        {order && (
-          <button
-            onClick={() => {
-              resetOrder();
-              resetBilling();
-              resetTable();
-            }}
+        <div
           style={{
-            padding: "12px 12px",
-            borderRadius: 8,
-            border: "1px solid #fffb00",
-            background: "transparent",
-            color: "#e5e7eb",
-            cursor: "pointer",
+            fontSize: 13,
+            opacity: 0.7,
           }}
-          >
-            ← Back to orders
-          </button>
-        )}
+        >
+          ({items.length} Items)
+        </div>
       </div>
 
-      {/* ───────── MAIN CONTENT ───────── */}
+      {/* CATEGORY BAR */}
+      <div
+        style={{
+          display: "flex",
+          gap: 12,
+          padding: "8px 12px",
+          overflowX: "auto",
+        }}
+      >
+        {categories.map((cat) => {
+          const isActive = selectedCategory === cat;
+
+          return (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              style={{
+                flex: "0 0 auto",
+                padding: "8px 20px",
+                borderRadius: 999,
+                border: isActive
+                  ? "2px solid #f43f5e"
+                  : "1px solid #1f2937",
+                background: isActive
+                  ? "linear-gradient(145deg,#881337,#4c0519)"
+                  : "#0f172a",
+                color: isActive
+                  ? "#ffe4e6"
+                  : "#cbd5e1",
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* MAIN GRID */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "260px 1fr",
+          gridTemplateColumns: "1fr 260px",
           gap: 16,
-          height: "calc(100% - 60px)",
+          flex: 1,
+          minHeight: 0,
+          padding: 12,
         }}
       >
-        {/* ───────── LEFT: KEYPAD ───────── */}
+        {/* LEFT MENU */}
+        <div
+          style={{
+            overflowY: "auto",
+            paddingRight: 8,
+            marginBottom: 70
+          }}
+        >
+          {groupedItems.map(
+            ([categoryName, categoryItems]) => (
+              <div
+                key={categoryName}
+                style={{ marginBottom: 28 }}
+              >
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: 14,
+                    marginTop: 4,
+                    marginBottom: 16,
+                    padding: "6px 10px",
+                    background: "#1e293b",
+                    borderRadius: 8,
+                    color: "#facc15",
+                    border: "2px solid #facc15",
+                  }}
+                >
+                  {categoryName}
+                </div>
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fill, 200px)",
+                    gap: 12,
+                  }}
+                >
+                  {categoryItems.map((i) => {
+                    const isMatched =
+                      matchedItem?.id === i.id;
+
+                    return (
+                      <button
+                        key={i.id}
+                        disabled={!i.isEnabled}
+                        onClick={() =>
+                          handleAdd(i.id, 1)
+                        }
+                        style={{
+                          padding: 10,
+                          borderRadius: 12,
+                          border: isMatched
+                            ? "2px solid #22c55e"
+                            : "1px solid #1f2937",
+                          background: isMatched
+                            ? "linear-gradient(145deg,#052e16,#064e3b)"
+                            : "#111827",
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontWeight: 700,
+                            fontSize: 13,
+                            paddingBottom: 4,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                          title={`#${i.serialNo} - ${i.name}`}
+                        >
+                          #{i.serialNo} - {i.name}
+                        </div>
+
+                        <div
+                          style={{
+                            color: "#22c55e",
+                            fontSize: 13,
+                          }}
+                        >
+                          ₹
+                          {order?.orderType === "QO" &&
+                          order?.qoType === "PARCEL"
+                            ? i.parcelPrice ?? i.price
+                            : i.price}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )
+          )}
+        </div>
+
+        {/* RIGHT KEYPAD */}
         <div
           style={{
             background: "#0f172a",
             padding: 10,
             borderRadius: 10,
+            height: "fit-content",
           }}
         >
-          {/* INPUTS */}
           <div style={{ display: "flex", gap: 8 }}>
             <input
               ref={serialRef}
@@ -224,10 +373,8 @@ export function MenuPanel() {
                 )
               }
               onKeyDown={(e) => {
-                if (e.key === "Enter")
-                  handleEnter();
-                if (e.key === "Backspace")
-                  backspace();
+                if (e.key === "Enter") handleEnter();
+                if (e.key === "Backspace") backspace();
               }}
               style={inputStyle}
             />
@@ -243,20 +390,18 @@ export function MenuPanel() {
                 )
               }
               onKeyDown={(e) => {
-                if (e.key === "Enter")
-                  handleEnter();
-                if (e.key === "Backspace")
-                  backspace();
+                if (e.key === "Enter") handleEnter();
+                if (e.key === "Backspace") backspace();
               }}
               style={{ ...inputStyle, width: 70 }}
             />
           </div>
 
-          {/* KEYPAD */}
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
+              gridTemplateColumns:
+                "repeat(3, 1fr)",
               gap: 8,
               marginTop: 10,
             }}
@@ -282,7 +427,9 @@ export function MenuPanel() {
 
             <button
               style={keypadBtn}
-              onClick={() => appendDigit("0")}
+              onClick={() =>
+                appendDigit("0")
+              }
             >
               0
             </button>
@@ -297,52 +444,6 @@ export function MenuPanel() {
             >
               ⏎
             </button>
-          </div>
-        </div>
-
-        {/* ───────── RIGHT: MENU (SCROLLABLE) ───────── */}
-        <div style={{ overflowY: "auto" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, 1fr)",
-              gap: 12,
-            }}
-          >
-            {orderedItems.map((i) => {
-              const isMatched =
-                matchedItem?.id === i.id;
-
-              return (
-                <button
-                  key={i.id}
-                  disabled={!i.isEnabled}
-                  onClick={() =>
-                    handleAdd(i.id, 1)
-                  }
-                  style={{
-                    padding: 14,
-                    borderRadius: 12,
-                    border: isMatched
-                      ? "2px solid #22c55e"
-                      : "1px solid #1f2937",
-                    background: isMatched
-                      ? "linear-gradient(145deg,#052e16,#064e3b)"
-                      : "#111827",
-                    boxShadow: isMatched
-                      ? "0 0 12px rgba(34,197,94,0.6)"
-                      : "none",
-                  }}
-                >
-                  <div style={{ fontWeight: 700 }}>
-                    #{i.serialNo} {i.name}
-                  </div>
-                  <div style={{ color: "#22c55e" }}>
-                    ₹{i.price}
-                  </div>
-                </button>
-              );
-            })}
           </div>
         </div>
       </div>

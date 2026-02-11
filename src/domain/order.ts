@@ -1,6 +1,8 @@
 import { OrderItem } from "./orderItem";
 
-export type OrderType = "DINE_IN" | "PARCEL" | "DELIVERY";
+export type OrderType = "DINE_IN" | "QO" | "DELIVERY";
+
+export type QOType = "PARCEL" | "SELF_SERVICE";
 
 export type OrderStatus =
   | "CREATED"
@@ -15,8 +17,9 @@ export type OrderSource = "POS" | "SWIGGY" | "ZOMATO";
 export interface Order {
   id: string;
   orderType: OrderType;
+  qoType?: QOType;
+  
   status: OrderStatus;
-
   tableNo?: string;
 
   source: OrderSource;

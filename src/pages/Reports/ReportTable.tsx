@@ -3,7 +3,7 @@ import React from "react";
 type Column = {
   label: string;
   key: string;
-  format?: (v: any) => string;
+  format?: (v: any, row?: any) => string;
 };
 
 interface Props {
@@ -31,7 +31,7 @@ const STATUS_COLORS: Record<string, string> = {
 
   // Order Types
   DINE_IN: "#16a34a",
-  PARCEL: "#2563eb",
+  QO: "#2563eb",
   DELIVERY: "#f97316",
 
   // Sessions
@@ -126,7 +126,7 @@ export default function ReportTable({ columns, data, loading }: Props) {
             // value formatting
             let value: any;
             if (c.format) {
-              value = c.format(raw);
+              value = c.format(raw, row);
             } else if (isId) {
               value = shortId(raw);
             } else {

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Order, OrderItem, OrderType } from "@/domain";
+import { Order, OrderItem, OrderType, QOType } from "@/domain";
 import {
   createOrder,
   addItemToOrder,
@@ -8,6 +8,8 @@ import {
   getOrderWithBill,
   updateOrderStatus,
   completeDeliveryOrderApi,
+  deleteOrderItem,
+  clearOrderItemsApi,
 } from "@/api";
 import { cancelOrderApi } from "@/api";
 import { sendToKitchenApi } from "@/api/kitchen.api";
@@ -22,9 +24,11 @@ interface OrderState {
   sentToKitchen: boolean;
   showOrderDialog: boolean;
 
-  createNewOrder: (type: OrderType, tableNo?: string) => Promise<Order>;
+  createNewOrder: (type: OrderType, tableNo?: string, qoType?: QOType) => Promise<Order>;
   addItem: (menuItemId: string, qty: number) => Promise<void>;
   updateItemQty: (orderItemId: string, delta: 1 | -1) => Promise<void>;
+  removeItem: (orderItemId: string) => Promise<void>;
+  clearOrderItems: () => Promise<void>;
   sendToKitchen: () => Promise<void>;
   cancelOrder: (reason: string) => Promise<void>;
   loadOrder: (order: Order, items: OrderItem[]) => Promise<void>;
@@ -42,8 +46,13 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   activeOrders: [],
   sentToKitchen: false,
 
-  createNewOrder: async (type, tableNo) => {
-    const res = await createOrder(type, tableNo);
+  createNewOrder: async (
+      type,
+      tableNo?,
+      qoType?
+    ) => {
+      
+    const res = await createOrder(type, tableNo, qoType);
     set({
       order: res.data,
       items: [],
@@ -138,6 +147,39 @@ export const useOrderStore = create<OrderState>((set, get) => ({
         ),
         sentToKitchen: false,
       };
+    });
+  },
+
+  removeItem: async (orderItemId) => {
+    const { order } = get();
+    if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
+
+    await deleteOrderItem(orderItemId);
+
+    set((state) => ({
+      items: state.items.filter(
+        (i) => i.id !== orderItemId
+      ),
+      sentToKitchen: false,
+    }));
+  },
+
+  clearOrderItems: async () => {
+    const { order } = get();
+    if (!order) return;
+
+    await clearOrderItemsApi(order.id);
+
+    set({
+      items: [],
+      sentToKitchen: false,
     });
   },
 

@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { generateBill, addPayment, cancelBillApi } from "@/api/billing.api";
-import { Bill, GstSetting } from "@/domain";
-import { getSetting } from "@/api/settings.api";
+import { Bill } from "@/domain";
 
 interface BillingState {
   bill: Bill | null;
@@ -47,21 +46,4 @@ export const useBillingStore = create<BillingState>((set, get) => ({
 
   loadBill: (bill) => set({ bill }),
   reset: () => set({ bill: null }),
-}));
-
-interface SettingsState {
-  gst: GstSetting;
-  loadGst: () => Promise<void>;
-}
-
-export const useSettingsStore = create<SettingsState>((set) => ({
-  gst: {
-    enabled: false,
-    rate: 0,
-  },
-  
-  loadGst: async () => {
-    const gst = await getSetting<GstSetting>("gst");
-    set({ gst });
-  },
 }));

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useOrderStore } from "@/store";
-import {
-  useBillingStore,
-  useSettingsStore,
-} from "@/store/billing.store";
+import { useBillingStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
+import { usePOSShortcuts } from "./hooks/usePOSShortcuts";
+import { useSettingsStore } from "@/store/settings.store";
+
 
 type SplitPayment = {
   mode: "CASH" | "UPI" | "CARD";
@@ -187,64 +187,21 @@ export function BillingPanel() {
     if (!ok) return;
 
     await useOrderStore.getState().sendToKitchen();
-
     // alert("Order sent to kitchen 🍳");
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-
-      const isTyping =
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.tagName === "SELECT";
-
-      /* =============================
-        CTRL + K → Send to Kitchen
-      ============================== */
-      if (e.ctrlKey && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        sendToKitchen();
-        return;
-      }
-
-      /* =============================
-        CTRL + ENTER → Generate Bill
-      ============================== */
-      if (e.ctrlKey && e.key === "Enter") {
-        e.preventDefault();
-        if (!bill) generateBill();
-        return;
-      }
-
-      /* =============================
-        ENTER → Confirm Payment
-      ============================== */
-      if (!isTyping && e.key === "Enter") {
-        if (!bill) return;
-        if (remaining !== 0) return;
-
-        e.preventDefault();
-        confirmPayment();
-        return;
-      }
-
-      /* =============================
-        BACKSPACE / CTRL+BACKSPACE
-      ============================== */
-      if (!isTyping && e.key === "Backspace") {
-        e.preventDefault();
-        goBackToOrders();
-        return;
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [bill, remaining, order, items]);
+  usePOSShortcuts({
+    bill,
+    remaining,
+    payments,
+    PAYMENT_MODES,
+    sendToKitchen,
+    generateBill,
+    addPaymentRow,
+    confirmPayment,
+    goBackToOrders,
+    updatePayment,
+  });
 
   return (
     <div
@@ -323,7 +280,10 @@ export function BillingPanel() {
         {!bill && (
           <button
             className="billing-primary-btn"
+            disabled={liveTotal === 0}
             onClick={async () => {
+              if (liveTotal === 0) return;
+
               const ok = window.confirm(
                 "Generate bill for this order?"
               );
@@ -331,11 +291,12 @@ export function BillingPanel() {
 
               const newBill = await createBill(order.id);
               if (!newBill) return;
-
-              // window.open(
-              //   `http://localhost:3000/billing/${newBill.id}/receipt`,
-              //   "_blank"
-              // );
+            }}
+            style={{
+              opacity: liveTotal === 0 ? 0.5 : 1,
+              cursor: liveTotal === 0 ? "not-allowed" : "pointer",
+              background:
+                liveTotal === 0 ? "#374151" : undefined,
             }}
           >
             Generate Bill – ₹{liveTotal}
