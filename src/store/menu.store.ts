@@ -23,7 +23,8 @@ interface MenuState {
     price: number,
     session: string,
     parcelPrice?: number,
-    category?: string   // ✅ NEW
+    premiumPrice?: number,
+    category?: string
   ) => Promise<void>;
 
   update: (id: string, data: Partial<MenuItem>) => Promise<void>;
@@ -68,6 +69,7 @@ export const useMenuStore = create<MenuState>((set, get) => ({
     price,
     session,
     parcelPrice,
+    premiumPrice,
     category
   ) => {
     const res = await createMenuItem(
@@ -75,6 +77,7 @@ export const useMenuStore = create<MenuState>((set, get) => ({
       price,
       session,
       parcelPrice,
+      premiumPrice,
       category
     );
 

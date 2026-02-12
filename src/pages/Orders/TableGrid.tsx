@@ -239,6 +239,23 @@ export function TableGrid() {
                       t.status === "MAINTENANCE" ? "none" : "auto",
                   }}
                 >
+
+                  {/* ⭐ PREMIUM BADGE (LEFT TOP) */}
+                  {t.isPremium && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: 6,
+                        left: 6,
+                        fontSize: 14,
+                        color: "#ffd700",
+                      }}
+                      title="Premium Table"
+                    >
+                      ⭐
+                    </div>
+                  )}
+
                   {/* 🟠 PREPARING */}
                   {summary && summary.pendingItems > 0 && (
                     <CookingPot
@@ -257,7 +274,7 @@ export function TableGrid() {
                     !summary.isCapNotified && (
                       <button
                         onClick={async (e) => {
-                          e.stopPropagation(); // 🔥 REQUIRED
+                          e.stopPropagation();
                           await notifyCaptainApi(order.id);
                           await loadSummariesForOrders([order.id], true);
                         }}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useMenuStore } from "@/store/menu.store";
 import { useSessionStore } from "@/store/session.store";
 import { useCategoryStore } from "@/store/category.store";
+import { useSettingsStore } from "@/store/settings.store";
 import {
   ExternalMenuMapRow,
   getExternalMenuMap,
@@ -35,6 +36,13 @@ export default function MenuManagementPage() {
     remove,
   } = useMenuStore();
 
+  const {
+    parcelPriceInclusive,
+    premiumPriceInclusive,
+    loadParcelPriceInclusive,
+    loadPremiumPriceInclusive,
+  } = useSettingsStore();
+
   const { sessions, loadSessions } = useSessionStore();
   const { categories, loadCategories } = useCategoryStore();
 
@@ -45,6 +53,7 @@ export default function MenuManagementPage() {
   const [newName, setNewName] = useState("");
   const [newPrice, setNewPrice] = useState<number | "">("");
   const [newParcelPrice, setNewParcelPrice] = useState<number | "">("");
+  const [newPremiumPrice, setNewPremiumPrice] = useState<number | "">("");
   const [newSession, setNewSession] = useState("");
   const [newCategoryId, setNewCategoryId] = useState("");
 
@@ -52,6 +61,7 @@ export default function MenuManagementPage() {
   const [editName, setEditName] = useState("");
   const [editPrice, setEditPrice] = useState<number | "">("");
   const [editParcelPrice, setEditParcelPrice] = useState<number | "">("");
+  const [editPremiumPrice, setEditPremiumPrice] = useState<number | "">("");
   const [editSession, setEditSession] = useState("");
   const [editCategoryId, setEditCategoryId] = useState("");
 
@@ -60,12 +70,61 @@ export default function MenuManagementPage() {
 
   const [tab, setTab] = useState<"items" | "categories">("items");
 
+  const isCreateValid =
+    newName &&
+    newPrice !== "" &&
+    newSession &&
+    newCategoryId;
+
+  const [showExternal, setShowExternal] = useState(false);
+
+  const gridTemplate = `
+    2fr
+    0.8fr
+    ${parcelPriceInclusive ? "0.8fr" : ""}
+    ${premiumPriceInclusive ? "0.8fr" : ""}
+    1.3fr
+    1.3fr
+    ${showExternal ? "0.8fr 0.8fr" : ""}
+    80px
+    80px
+    80px
+  `;
+
+  // const gridTemplate = showExternal
+  //   ? `
+  //     2fr
+  //     0.8fr
+  //     0.8fr
+  //     0.8fr
+  //     1.3fr
+  //     1.3fr
+  //     0.8fr
+  //     0.8fr
+  //     80px
+  //     80px
+  //     80px
+  //   `
+  //   : `
+  //     2fr
+  //     0.8fr
+  //     0.8fr
+  //     0.8fr
+  //     1.3fr
+  //     1.3fr
+  //     80px
+  //     80px
+  //     80px
+  //   `;
+
   /* ================= LOAD ================= */
 
   useEffect(() => {
     loadAllMenus();
     loadSessions();
     loadCategories();
+    loadParcelPriceInclusive();
+    loadPremiumPriceInclusive();
 
     getExternalMenuMap().then((res) => {
       const map: ExternalMapState = {};
@@ -156,7 +215,7 @@ export default function MenuManagementPage() {
                 }
               />
 
-              <input
+              {/* <input
                 className="menu-input"
                 type="number"
                 placeholder="Parcel Price"
@@ -167,6 +226,18 @@ export default function MenuManagementPage() {
                   )
                 }
               />
+
+              <input
+                className="menu-input"
+                type="number"
+                placeholder="Premium Price"
+                value={newPremiumPrice}
+                onChange={(e) =>
+                  setNewPremiumPrice(
+                    e.target.value ? Number(e.target.value) : ""
+                  )
+                }
+              /> */}
 
               <select
                 className="menu-input"
@@ -184,6 +255,7 @@ export default function MenuManagementPage() {
               <select
                 className="menu-input"
                 value={newCategoryId}
+                required
                 onChange={(e) => setNewCategoryId(e.target.value)}
               >
                 <option value="">Select Category</option>
@@ -197,6 +269,7 @@ export default function MenuManagementPage() {
               {/* BUTTON INSIDE GRID */}
               <button
                 className="menu-add-btn"
+                disabled={!isCreateValid}
                 onClick={() => {
                   if (
                     !newName ||
@@ -213,30 +286,50 @@ export default function MenuManagementPage() {
                     newParcelPrice === ""
                       ? undefined
                       : Number(newParcelPrice),
+                    newPremiumPrice === "" ? undefined : Number(newPremiumPrice),
                     newCategoryId
                   );
 
                   setNewName("");
                   setNewPrice("");
                   setNewParcelPrice("");
+                  setNewPremiumPrice("");
                   setNewSession("");
                   setNewCategoryId("");
                 }}
               >
                 Add
               </button>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 13 }}>Show External</span>
+
+                <label className="pos-toggle">
+                  <input
+                    type="checkbox"
+                    checked={showExternal}
+                    onChange={(e) => setShowExternal(e.target.checked)}
+                  />
+                  <span className="slider" />
+                </label>
+              </div>
             </div>
           </div>
 
           {/* TABLE HEADER */}
-          <div className="menu-table-header">
+          <div className="menu-table-header" style={{ gridTemplateColumns: gridTemplate }}>
             <span>Name</span>
             <span>Price</span>
-            <span>Parcel</span>
+            {parcelPriceInclusive && <span>Parcel</span>}
+            {premiumPriceInclusive && <span>A/C</span>}
             <span>Session</span>
             <span>Category</span>
-            <span>Swiggy</span>
-            <span>Zomato</span>
+            {showExternal && (
+              <>
+                <span>Swiggy</span>
+                <span>Zomato</span>
+              </>
+            )}
             <span>Enabled</span>
             <span>Override</span>
             <span>Actions</span>
@@ -248,7 +341,7 @@ export default function MenuManagementPage() {
               const isEditing = editingId === item.id;
 
               return (
-                <div key={item.id} className="menu-table-row">
+                <div key={item.id} className="menu-table-row" style={{ gridTemplateColumns: gridTemplate }}>
 
                   {/* NAME */}
                   {isEditing ? (
@@ -276,18 +369,37 @@ export default function MenuManagementPage() {
                   )}
 
                   {/* PARCEL */}
-                  {isEditing ? (
-                    <input
-                      type="number"
-                      value={editParcelPrice}
-                      onChange={(e) =>
-                        setEditParcelPrice(
-                          e.target.value ? Number(e.target.value) : ""
-                        )
-                      }
-                    />
-                  ) : (
-                    <span>₹{item.parcelPrice}</span>
+                  {parcelPriceInclusive && (
+                    isEditing ? (
+                      <input
+                        type="number"
+                        value={editParcelPrice}
+                        onChange={(e) =>
+                          setEditParcelPrice(
+                            e.target.value ? Number(e.target.value) : ""
+                          )
+                        }
+                      />
+                    ) : (
+                      <span>₹{item.parcelPrice ?? "-"}</span>
+                    )
+                  )}
+
+                  {/* PREMIUM */}
+                  {premiumPriceInclusive && (
+                    isEditing ? (
+                      <input
+                        type="number"
+                        value={editPremiumPrice}
+                        onChange={(e) =>
+                          setEditPremiumPrice(
+                            e.target.value ? Number(e.target.value) : ""
+                          )
+                        }
+                      />
+                    ) : (
+                      <span>₹{item.premiumPrice ?? "-"}</span>
+                    )
                   )}
 
                   {/* SESSION */}
@@ -325,46 +437,50 @@ export default function MenuManagementPage() {
                     <span>{item.category?.name ?? "-"}</span>
                   )}
 
-                  {/* SWIGGY */}
-                  {isEditing ? (
-                    <input
-                      className="external-id-input"
-                      value={externalMap[item.id]?.SWIGGY ?? ""}
-                      onChange={(e) =>
-                        setExternalMap((prev) => ({
-                          ...prev,
-                          [item.id]: {
-                            ...prev[item.id],
-                            SWIGGY: e.target.value,
-                          },
-                        }))
-                      }
-                    />
-                  ) : (
-                    <span className="external-id-text">
-                      {externalMap[item.id]?.SWIGGY ?? "-"}
-                    </span>
-                  )}
+                  {showExternal && (
+                    <>
+                      {/* SWIGGY */}
+                      {isEditing ? (
+                        <input
+                          className="external-id-input"
+                          value={externalMap[item.id]?.SWIGGY ?? ""}
+                          onChange={(e) =>
+                            setExternalMap((prev) => ({
+                              ...prev,
+                              [item.id]: {
+                                ...prev[item.id],
+                                SWIGGY: e.target.value,
+                              },
+                            }))
+                          }
+                        />
+                      ) : (
+                        <span className="external-id-text">
+                          {externalMap[item.id]?.SWIGGY ?? "-"}
+                        </span>
+                      )}
 
-                  {/* ZOMATO */}
-                  {isEditing ? (
-                    <input
-                      className="external-id-input"
-                      value={externalMap[item.id]?.ZOMATO ?? ""}
-                      onChange={(e) =>
-                        setExternalMap((prev) => ({
-                          ...prev,
-                          [item.id]: {
-                            ...prev[item.id],
-                            ZOMATO: e.target.value,
-                          },
-                        }))
-                      }
-                    />
-                  ) : (
-                    <span className="external-id-text">
-                      {externalMap[item.id]?.ZOMATO ?? "-"}
-                    </span>
+                      {/* ZOMATO */}
+                      {isEditing ? (
+                        <input
+                          className="external-id-input"
+                          value={externalMap[item.id]?.ZOMATO ?? ""}
+                          onChange={(e) =>
+                            setExternalMap((prev) => ({
+                              ...prev,
+                              [item.id]: {
+                                ...prev[item.id],
+                                ZOMATO: e.target.value,
+                              },
+                            }))
+                          }
+                        />
+                      ) : (
+                        <span className="external-id-text">
+                          {externalMap[item.id]?.ZOMATO ?? "-"}
+                        </span>
+                      )}
+                    </>
                   )}
 
                   {/* ENABLE */}
@@ -410,6 +526,10 @@ export default function MenuManagementPage() {
                                 editParcelPrice === ""
                                   ? undefined
                                   : Number(editParcelPrice),
+                              premiumPrice:
+                                editPremiumPrice === ""
+                                  ? undefined
+                                  : Number(editPremiumPrice),
                               session: editSession,
                               categoryId: editCategoryId,
                             });
@@ -436,6 +556,7 @@ export default function MenuManagementPage() {
                             setEditName(item.name);
                             setEditPrice(item.price);
                             setEditParcelPrice(item.parcelPrice);
+                            setEditPremiumPrice(item.premiumPrice);
                             setEditSession(item.session);
                             setEditCategoryId(item.categoryId);
                           }}

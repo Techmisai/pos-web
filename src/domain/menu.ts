@@ -4,6 +4,7 @@ export interface MenuItem {
   name: string;
   price: number;
   parcelPrice: number;
+  premiumPrice: number;
   session: string;
   isEnabled: boolean;
   isActive: boolean;

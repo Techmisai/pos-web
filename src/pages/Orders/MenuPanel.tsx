@@ -8,6 +8,7 @@ import { useMenuStore, useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
 import { useTableStore } from "@/store/table.store";
 import { MenuItem } from "@/domain";
+import { useSettingsStore } from "@/store/settings.store";
 
 function playBeep() {
   try {
@@ -35,8 +36,15 @@ export function MenuPanel() {
   const { items, loadMenus } = useMenuStore();
   const { addItem, order } = useOrderStore();
 
+  const {
+    parcelPriceInclusive,
+    premiumPriceInclusive,
+    loadParcelPriceInclusive,
+    loadPremiumPriceInclusive
+  } = useSettingsStore();
+
   const { reset: resetBilling } = useBillingStore();
-  const { reset: resetTable } = useTableStore();
+  const { selectedTable , reset: resetTable } = useTableStore();
 
   const [serialInput, setSerialInput] = useState("");
   const [qtyInput, setQtyInput] = useState("1");
@@ -50,6 +58,18 @@ export function MenuPanel() {
     useState<string>("All");
 
   /* ───────── LOAD MENU ───────── */
+
+  useEffect(() => {
+    loadParcelPriceInclusive().catch(() => {
+      console.warn("Parcel price setting load failed");
+    });
+  }, [loadParcelPriceInclusive]);
+
+  useEffect(() => {
+    loadPremiumPriceInclusive().catch(() => {
+      console.warn("Premium price setting load failed");
+    });
+  }, [loadPremiumPriceInclusive]);
 
   useEffect(() => {
     loadMenus().catch(() => {
@@ -300,6 +320,22 @@ export function MenuPanel() {
                     const isMatched =
                       matchedItem?.id === i.id;
 
+                    const isParcel =
+                      order?.orderType === "QO" &&
+                      order?.qoType === "PARCEL";
+
+                    let displayPrice = i.price;
+
+                    if (isParcel && parcelPriceInclusive) {
+                      displayPrice = i.parcelPrice ?? i.price;
+                    }
+                    else if (
+                      selectedTable?.isPremium &&
+                      premiumPriceInclusive
+                    ) {
+                      displayPrice = i.premiumPrice ?? i.price;
+                    }
+
                     return (
                       <button
                         key={i.id}
@@ -338,11 +374,14 @@ export function MenuPanel() {
                             fontSize: 13,
                           }}
                         >
-                          ₹
+                          ₹ {displayPrice}
+                          {/* ₹
                           {order?.orderType === "QO" &&
                           order?.qoType === "PARCEL"
-                            ? i.parcelPrice ?? i.price
-                            : i.price}
+                            ? parcelPriceInclusive
+                              ? i.parcelPrice ?? i.price
+                              : i.price
+                            : i.price} */}
                         </div>
                       </button>
                     );

@@ -30,6 +30,8 @@ const DEFAULT_SETTINGS = {
     showGstBreakup: true,
   },
   qoType: 1,
+  parcelPriceInclusive: true,
+  premiumPriceInclusive: true,
 };
 
 type SettingsMap = typeof DEFAULT_SETTINGS;
@@ -65,6 +67,12 @@ export default function SettingsPage() {
             break;
           case "qoType":
             merged.qoType = Number(s.value) || 0;
+            break;
+          case "parcelPriceInclusive":
+            merged.parcelPriceInclusive = !!s.value;
+            break;
+          case "premiumPriceInclusive":
+            merged.premiumPriceInclusive = !!s.value;
             break;
         }
       }
@@ -120,6 +128,35 @@ export default function SettingsPage() {
     await updateSetting("qoType", settings.qoType);
     setSaving(null);
     alert("Saved");
+  };
+
+  const saveParcelPriceInclusive = async () => {
+    setSaving("parcelPriceInclusive");
+    await updateSetting("parcelPriceInclusive", settings.parcelPriceInclusive);
+    setSaving(null);
+    alert("Saved");
+  };
+
+  const premiumPriceInclusive = async () => {
+    setSaving("premiumPriceInclusive");
+    await updateSetting("premiumPriceInclusive", settings.premiumPriceInclusive);
+    setSaving(null);
+    alert("Saved");
+  };
+
+  const saveQOSettings = async () => {
+    try {
+      setSaving("qoSettings");
+      await Promise.all([
+        updateSetting("qoType", settings.qoType),
+        updateSetting("parcelPriceInclusive", settings.parcelPriceInclusive),
+        updateSetting("premiumPriceInclusive", settings.premiumPriceInclusive),
+      ]);
+      alert("Saved");
+    }
+    finally {
+      setSaving(null);
+    }
   };
 
   if (loading) {
@@ -283,7 +320,7 @@ export default function SettingsPage() {
 
         {/* QO TYPE */}
         <SettingsQOCard
-          title="Quick Order Type"
+          title="QO Configure & Price"
           desc="Default QO behavior"
         >
           <SettingsRow label="Default QO Type">
@@ -304,9 +341,38 @@ export default function SettingsPage() {
               ))}
             </select>
           </SettingsRow>
+
+          <SettingsRow label="Parcel Price Inclusive">
+            <div style={{ paddingTop: 8 }}>
+              <Toggle
+                checked={settings.parcelPriceInclusive}
+                onChange={(v) =>
+                  setSettings(s => ({
+                    ...s,
+                    parcelPriceInclusive: v,
+                  }))
+                }
+              />
+            </div>
+          </SettingsRow>
+
+          <SettingsRow label="Premium Price Inclusive">
+            <div style={{ paddingTop: 8 }}>
+              <Toggle
+                checked={settings.premiumPriceInclusive}
+                onChange={(v) =>
+                  setSettings(s => ({
+                    ...s,
+                    premiumPriceInclusive: v,
+                  }))
+                }
+              />
+            </div>
+          </SettingsRow>
+          
           <Save
-            loading={saving === "qoType"}
-            onClick={saveQOType}
+            loading={saving === "qoSettings"}
+            onClick={saveQOSettings}
           />
         </SettingsQOCard>
         

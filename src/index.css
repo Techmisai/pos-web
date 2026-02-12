@@ -796,6 +796,19 @@ button:focus-visible {
   opacity: 0.6;
 }
 
+.table-create-grid {
+  display: grid;
+  grid-template-columns: 
+    1fr   /* Name */
+    0.8fr 
+    0.8fr
+    0.4fr
+    1fr;
+
+  gap: 12px;
+  align-items: center;
+}
+
 /* STATUS TEXT */
 .table-status {
   margin-top: 6px;
@@ -828,6 +841,41 @@ button:focus-visible {
 .table-actions button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.table-edit-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.table-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.menu-input.compact {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.table-edit-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.table-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.table-card.editing {
+  box-shadow: 0 0 0 2px #f97316;
+  background: rgba(255, 115, 0, 0.05);
 }
 
 /* GRID TWEAK */
@@ -902,12 +950,12 @@ button:focus-visible {
 .menu-create-grid {
   display: grid;
   grid-template-columns: 
-    1.4fr   /* Name */
+    1fr   /* Name */
     0.8fr   /* Price */
     0.8fr   /* Parcel */
     1fr     /* Session */
     1fr     /* Category */
-    120px;  /* Button */
+    150px;  /* Button */
 
   gap: 12px;
   align-items: center;
@@ -915,6 +963,7 @@ button:focus-visible {
 
 /* Button */
 .menu-add-btn {
+  width: 85px;
   height: 36px;
   border-radius: 8px;
   background: #2563eb;
@@ -971,12 +1020,11 @@ button:focus-visible {
 .menu-create-row {
   display: grid;
   grid-template-columns:
-    2fr
     1fr
     1fr
-    1.2fr
-    1.2fr
-    120px;
+    1fr
+    1fr
+    150px;
   gap: 12px;
   align-items: center;
 }
@@ -1020,22 +1068,9 @@ button:focus-visible {
 .menu-table-header,
 .menu-table-row {
   display: grid;
-  grid-template-columns:
-    2fr        /* Name */
-    0.8fr      /* Price */
-    0.8fr      /* Parcel */
-    1.3fr      /* Session */
-    1.3fr      /* Category */
-    0.8fr      /* Swiggy */
-    0.8fr      /* Zomato */
-    80px       /* Enabled */
-    80px       /* Override */
-    80px;     /* Actions */
-
   gap: 12px;
   align-items: center;
 }
-
 
 /* ───────── TABLE HEADER ───────── */
 
