@@ -23,7 +23,7 @@ export default function CategoryManagementSection() {
           className="category-input"
           placeholder="Enter category name..."
           value={newName}
-          onChange={(e) => setNewName(e.target.value)}
+          onChange={(e) => setNewName(e.target.value.toUpperCase())}
         />
 
         <button

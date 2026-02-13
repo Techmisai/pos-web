@@ -21,12 +21,12 @@ const ORDER_COLORS: Record<string, string> = {
 /* ───────── GRID CONSTANTS ───────── */
 const CARD_WIDTH = 150;
 const CARD_GAP = 8;
-const GRID_COLUMNS = 3;
+const GRID_COLUMNS = 4;
 const GRID_WIDTH =
   GRID_COLUMNS * CARD_WIDTH +
   (GRID_COLUMNS - 1) * CARD_GAP;
 
-const ORDERS_PER_PAGE = 8;
+const ORDERS_PER_PAGE = 11;
 const RECENT_PER_PAGE = 5;
 
 export function QOEntryPanel({
@@ -240,18 +240,17 @@ export function QOEntryPanel({
       {/* ───────── HEADERS ───────── */}
       <div
         style={{
-          display: "flex",
+          display: "grid",
+          gridTemplateColumns: "1.78fr 1fr",
           gap: 16,
           marginBottom: 12,
         }}
       >
-        <h3 style={{ margin: 0, flex: 0.5 }}>
-          {mode === "QO"
-            ? "QO Orders"
-            : "Delivery Orders"}
+        <h3 style={{ margin: 0 }}>
+          {mode === "QO" ? "QO Orders" : "Delivery Orders"}
         </h3>
 
-        <h3 style={{ margin: 0, flex: 0.3 }}>
+        <h3 style={{ margin: 0, paddingBottom: 10 }}>
           Recent orders
         </h3>
       </div>
@@ -259,13 +258,13 @@ export function QOEntryPanel({
       {/* ───────── MAIN ROW ───────── */}
       <div
         style={{
-          display: "flex",
+          display: "grid",
+          gridTemplateColumns: "1.78fr 1fr",
           gap: 16,
-          paddingTop: 14,
         }}
       >
         {/* ───── LEFT: ACTIVE ───── */}
-        <div style={{ flex: 0.5 }}>
+        <div>
           {active.length === 0 && mode.toLowerCase() === "delivery" && (
             <p style={{ opacity: 0.6 }}>
               No active {mode.toLowerCase()} orders
@@ -412,7 +411,7 @@ export function QOEntryPanel({
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  marginTop: 12,
+                  marginTop: 30,
                 }}
               >
                 <button
@@ -462,7 +461,7 @@ export function QOEntryPanel({
         </div>
 
         {/* ───── RIGHT: RECENT ───── */}
-        <div style={{ flex: 0.3 }}>
+        <div>
           {pagedRecentOrders.length === 0 && (
             <p style={{ opacity: 0.6 }}>
               No completed / cancelled orders

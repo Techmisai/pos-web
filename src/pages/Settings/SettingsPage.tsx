@@ -32,6 +32,14 @@ const DEFAULT_SETTINGS = {
   qoType: 1,
   parcelPriceInclusive: true,
   premiumPriceInclusive: true,
+  standardParcel: {
+    enabled: false,
+    percent: 5,
+  },
+  standardServiceCharge: {
+    enabled: false,
+    percent: 5,
+  },
 };
 
 type SettingsMap = typeof DEFAULT_SETTINGS;
@@ -73,6 +81,18 @@ export default function SettingsPage() {
             break;
           case "premiumPriceInclusive":
             merged.premiumPriceInclusive = !!s.value;
+            break;
+          case "standardParcel":
+            merged.standardParcel = {
+              ...merged.standardParcel,
+              ...s.value,
+            };
+            break;
+          case "standardServiceCharge":
+            merged.standardServiceCharge = {
+              ...merged.standardServiceCharge,
+              ...s.value,
+            };
             break;
         }
       }
@@ -151,6 +171,8 @@ export default function SettingsPage() {
         updateSetting("qoType", settings.qoType),
         updateSetting("parcelPriceInclusive", settings.parcelPriceInclusive),
         updateSetting("premiumPriceInclusive", settings.premiumPriceInclusive),
+        updateSetting("standardParcel", settings.standardParcel),
+        updateSetting("standardServiceCharge", settings.standardServiceCharge),
       ]);
       alert("Saved");
     }
@@ -320,7 +342,7 @@ export default function SettingsPage() {
 
         {/* QO TYPE */}
         <SettingsQOCard
-          title="QO Configure & Price"
+          title="QO Configure & Price Modification"
           desc="Default QO behavior"
         >
           <SettingsRow label="Default QO Type">
@@ -350,6 +372,9 @@ export default function SettingsPage() {
                   setSettings(s => ({
                     ...s,
                     parcelPriceInclusive: v,
+                    standardParcel: v
+                      ? { ...s.standardParcel, enabled: false }
+                      : s.standardParcel,
                   }))
                 }
               />
@@ -366,6 +391,75 @@ export default function SettingsPage() {
                     premiumPriceInclusive: v,
                   }))
                 }
+              />
+            </div>
+          </SettingsRow>
+
+          <SettingsRow label="Standard Parcel Charge (%)">
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <Toggle
+                checked={settings.standardParcel.enabled}
+                onChange={(v) =>
+                  setSettings(s => ({
+                    ...s,
+                    standardParcel: {
+                      ...s.standardParcel,
+                      enabled: v,
+                    },
+                    parcelPriceInclusive: v ? false : s.parcelPriceInclusive,
+                  }))
+                }
+              />
+
+              <Input
+                type="number"
+                min={0}
+                disabled={!settings.standardParcel.enabled}
+                value={settings.standardParcel.percent}
+                onChange={(v) =>
+                  setSettings(s => ({
+                    ...s,
+                    standardParcel: {
+                      ...s.standardParcel,
+                      percent: Number(v),
+                    },
+                  }))
+                }
+                style={{ width: 80 }}
+              />
+            </div>
+          </SettingsRow>
+
+          <SettingsRow label="Standard Service Charge (%)">
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <Toggle
+                checked={settings.standardServiceCharge.enabled}
+                onChange={(v) =>
+                  setSettings(s => ({
+                    ...s,
+                    standardServiceCharge: {
+                      ...s.standardServiceCharge,
+                      enabled: v,
+                    },
+                  }))
+                }
+              />
+
+              <Input
+                type="number"
+                min={0}
+                disabled={!settings.standardServiceCharge.enabled}
+                value={settings.standardServiceCharge.percent}
+                onChange={(v) =>
+                  setSettings(s => ({
+                    ...s,
+                    standardServiceCharge: {
+                      ...s.standardServiceCharge,
+                      percent: Number(v),
+                    },
+                  }))
+                }
+                style={{ width: 80 }}
               />
             </div>
           </SettingsRow>

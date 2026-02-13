@@ -220,6 +220,7 @@ export function BillingPanel() {
           justifyContent: "space-between",
           gap: 12,
           marginBottom: 0,
+          paddingTop: 5
         }}
       >
         <button
@@ -398,18 +399,41 @@ export function BillingPanel() {
             {/* SUMMARY */}
             <div className="billing-footer">
               <div className="billing-summary">
+
+                {/* SUBTOTAL */}
                 <div className="billing-row">
                   <span>Subtotal</span>
                   <span>₹{bill.subtotal}</span>
                 </div>
+
+                {/* PARCEL (ONLY IF APPLICABLE) */}
+                {bill.parcelCharge > 0 && (
+                  <div className="billing-row">
+                    <span>Parcel Charge</span>
+                    <span>₹{bill.parcelCharge}</span>
+                  </div>
+                )}
+
+                {/* SERVICE CHARGE (NEW) */}
+                {bill.serviceCharge > 0 && (
+                  <div className="billing-row">
+                    <span>Service Charge</span>
+                    <span>₹{bill.serviceCharge}</span>
+                  </div>
+                )}
+
+                {/* GST */}
                 <div className="billing-row">
                   <span>GST</span>
                   <span>₹{bill.gstAmount}</span>
                 </div>
+
+                {/* TOTAL */}
                 <div className="billing-row billing-total">
                   <span>Total</span>
                   <span>₹{bill.total}</span>
                 </div>
+
               </div>
             </div>
           </>

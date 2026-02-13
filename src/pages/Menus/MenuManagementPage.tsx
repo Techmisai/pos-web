@@ -321,7 +321,7 @@ export default function MenuManagementPage() {
             <span>Name</span>
             <span>Price</span>
             {parcelPriceInclusive && <span>Parcel</span>}
-            {premiumPriceInclusive && <span>A/C</span>}
+            {premiumPriceInclusive && <span>Premium</span>}
             <span>Session</span>
             <span>Category</span>
             {showExternal && (

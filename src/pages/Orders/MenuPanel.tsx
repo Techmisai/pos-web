@@ -283,7 +283,7 @@ export function MenuPanel() {
           style={{
             overflowY: "auto",
             paddingRight: 8,
-            marginBottom: 70
+            marginBottom: 70,
           }}
         >
           {groupedItems.map(
@@ -311,8 +311,7 @@ export function MenuPanel() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fill, 200px)",
+                    gridTemplateColumns: "repeat(2, 1fr)",
                     gap: 12,
                   }}
                 >

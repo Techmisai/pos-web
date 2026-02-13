@@ -23,7 +23,6 @@ export default function OrderPage() {
   const { bill } = useBillingStore();
   const location = useLocation();
 
-  /* ───────── MODE STATE ───────── */
   const [mode, setMode] = useState<OrderType>(
     (location.state?.orderMode as OrderType) ?? "QO"
   );
@@ -31,7 +30,6 @@ export default function OrderPage() {
   const isCompleted = order?.status === "COMPLETED";
   const isCancelled = order?.status === "CANCELLED";
 
-  /* ───────── CLEAR ROUTE STATE AFTER USE ───────── */
   useEffect(() => {
     if (location.state?.orderMode) {
       window.history.replaceState(
@@ -42,7 +40,6 @@ export default function OrderPage() {
     }
   }, [location.state, location.pathname]);
 
-  /* ───────── DELIVERY SAFETY RESET ───────── */
   useEffect(() => {
     if (
       order?.orderType === "DELIVERY" &&
@@ -58,12 +55,13 @@ export default function OrderPage() {
     <>
       <div className="order-page-root">
         <div className="order-page-content">
-          {/* ───────── DINE-IN (TABLE SELECT) ───────── */}
+
+          {/* ───────── DINE-IN ───────── */}
           {mode === "DINE_IN" &&
             !selectedTable &&
             !order && <TableGrid />}
 
-          {/* ───────── QUICK ORDER / DELIVERY ENTRY ───────── */}
+          {/* ───────── QO / DELIVERY ENTRY ───────── */}
           {mode !== "DINE_IN" &&
             !order && (
               <QOEntryPanel mode={mode} />
@@ -74,10 +72,23 @@ export default function OrderPage() {
             !bill &&
             !isCompleted &&
             !isCancelled && (
-              <>
-                <MenuPanel />
-                <OrderPanel />
-              </>
+              <div
+                style={{
+                  display: "flex",
+                  height: "100%",
+                  width: "100%",
+                }}
+              >
+                {/* Menu takes remaining space */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <MenuPanel />
+                </div>
+
+                {/* Order takes only required width */}
+                <div style={{ flex: "0 0 auto" }}>
+                  <OrderPanel />
+                </div>
+              </div>
             )}
 
           {/* ───────── BILL GENERATED ───────── */}
@@ -97,6 +108,7 @@ export default function OrderPage() {
           {order && isCancelled && (
             <CancelledOrderView />
           )}
+
         </div>
 
         {/* ───────── ORDER TYPE SELECTOR ───────── */}
@@ -121,7 +133,6 @@ export default function OrderPage() {
         )}
       </div>
 
-      {/* ───────── CURRENT ORDER DIALOG ───────── */}
       {showOrderDialog && (
         <CurrentOrderDialog
           onClose={closeOrderDialog}

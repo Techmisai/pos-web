@@ -4,6 +4,9 @@ export interface Bill {
   billNo: string;
   total: number;
   subtotal: number;
+  parcelCharge: number;
+  serviceCharge: number;
+  gstRate: number;
   gstAmount: number;
   createdAt: string;
 }

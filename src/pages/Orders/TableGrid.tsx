@@ -167,143 +167,200 @@ export function TableGrid() {
     return () => clearInterval(interval);
   }, []);
 
+  const groupedTables = tables.reduce<Record<string, typeof tables>>(
+    (acc, table) => {
+      const categoryName =
+        table.category?.name ?? "Uncategorized";
+
+      if (!acc[categoryName]) {
+        acc[categoryName] = [];
+      }
+
+      acc[categoryName].push(table);
+      return acc;
+    },
+    {}
+  );
+
   return (
     <div style={{ flex: 1, padding: 16, width: "100%" }}>
       <div
         style={{
           display: "flex",
           gap: 16,
-          alignItems: "flex-start",
           marginBottom: 12,
         }}
       >
-        <h3 style={{ margin: 0, flex: 0.5 }}>
-          Table Orders
-        </h3>
+        <div style={{ flex: 1 }}>
+          <h3 style={{ margin: 0 }}>Table Orders</h3>
+        </div>
 
-        <h3 style={{ margin: 0, flex: 0.3, paddingBottom: 10 }}>
-          Recent orders
-        </h3>
+        <div style={{ flex: 0.6 }}>
+          <h3 style={{ margin: 0, paddingLeft: 16, paddingBottom: 10 }}>Recent orders</h3>
+        </div>
       </div>
 
       <div
         style={{
           display: "flex",
           gap: 16,
-          alignItems: "stretch",
         }}
       >
-        <div style={{ flex: 0.5, paddingTop: 4 }}>
+        <div style={{ flex: 1 }}>
           <div
+            className="pos-scroll"
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, 100px)",
-              gridTemplateRows: "repeat(2, 75px)",
-              gap: 12,
+              maxHeight: "calc(100vh - 180px)",
+              overflowY: "auto",
+              paddingRight: 8,
             }}
           >
-            {pagedTables.map(t => {
+            <div style={{ display: "flex", flexDirection: "column", gap: 24, marginBottom: 50 }}>
 
-              const order = getActiveOrderForTable(t.name);
-              const status = order?.status ?? null;
-              const summary = order ? summaries[order.id] : null;
+              {Object.entries(groupedTables).map(
+                ([categoryName, categoryTables]) => (
+                  <div key={categoryName}>
 
-              return (
-                <div
-                  key={t.id}
-                  onClick={
-                    t.status === "MAINTENANCE"
-                      ? undefined
-                      : () => onSelectTable(t)
-                  }
-                  role="button"
-                  tabIndex={t.status === "MAINTENANCE" ? -1 : 0}
-                  style={{
-                    width: 100,
-                    height: 75,
-                    background: TABLE_COLORS[t.status],
-                    color: "#fff",
-                    position: "relative",
-                    cursor:
-                      t.status === "MAINTENANCE"
-                        ? "not-allowed"
-                        : "pointer",
-                    opacity: t.status === "MAINTENANCE" ? 0.5 : 1,
-                    borderRadius: 6,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    userSelect: "none",
-                    pointerEvents:
-                      t.status === "MAINTENANCE" ? "none" : "auto",
-                  }}
-                >
-
-                  {/* ⭐ PREMIUM BADGE (LEFT TOP) */}
-                  {t.isPremium && (
+                    {/* CATEGORY HEADER */}
                     <div
                       style={{
-                        position: "absolute",
-                        top: 6,
-                        left: 6,
+                        fontWeight: 700,
                         fontSize: 14,
-                        color: "#ffd700",
+                        marginBottom: 10,
+                        paddingBottom: 8,
+                        borderBottom: "1px solid #333",
+                        opacity: 0.9,
+                        color: "#f8c007",
+                        position: "sticky",
+                        top: 0,
+                        background: "#121212",
+                        zIndex: 2,
                       }}
-                      title="Premium Table"
                     >
-                      ⭐
+                      {categoryName} ({categoryTables.length})
                     </div>
-                  )}
 
-                  {/* 🟠 PREPARING */}
-                  {summary && summary.pendingItems > 0 && (
-                    <CookingPot
-                      size={14}
-                      color="#ffa726"
-                      style={{ position: "absolute", top: 6, right: 6 }}
-                    />
-                  )}
+                    {/* CATEGORY TABLE GRID */}
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(7, 85px)",
+                        gap: 10,
+                        paddingTop: 4,
+                      }}
+                    >
+                      {categoryTables.map(t => {
+                        const order = getActiveOrderForTable(t.name);
+                        const summary = order ? summaries[order.id] : null;
 
-                  {/* 🔵 READY – notify */}
-                  {order &&
-                    ["OCCUPIED", "BILLING"].includes(t.status) &&
-                    !["COMPLETED", "CANCELLED"].includes(order.status) &&
-                    summary &&
-                    summary.isReady &&
-                    !summary.isCapNotified && (
-                      <button
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          await notifyCaptainApi(order.id);
-                          await loadSummariesForOrders([order.id], true);
-                        }}
-                        style={{
-                          position: "absolute",
-                          top: 6,
-                          right: 6,
-                          background: "transparent",
-                          border: "none",
-                          cursor: "pointer",
-                          padding: 0,
-                        }}
-                      >
-                        <CookingPot
-                          size={16}
-                          color={ORDER_COLORS.READY}
-                          style={{
-                            animation:
-                              "pulse-ready 1.2s ease-in-out infinite",
-                          }}
-                        />
-                      </button>
-                    )}
+                        return (
+                          <div
+                            key={t.id}
+                            onClick={
+                              t.status === "MAINTENANCE"
+                                ? undefined
+                                : () => onSelectTable(t)
+                            }
+                            style={{
+                              width: 85,
+                              height: 65,
+                              background: TABLE_COLORS[t.status],
+                              color: "#fff",
+                              position: "relative",
+                              cursor:
+                                t.status === "MAINTENANCE"
+                                  ? "not-allowed"
+                                  : "pointer",
+                              opacity:
+                                t.status === "MAINTENANCE"
+                                  ? 0.5
+                                  : 1,
+                              borderRadius: 6,
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              userSelect: "none",
+                            }}
+                          >
+                            {/* ⭐ PREMIUM BADGE */}
+                            {t.isPremium && (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  top: 6,
+                                  left: 6,
+                                  fontSize: 14,
+                                  color: "#ffd700",
+                                }}
+                                title="Premium Table"
+                              >
+                                ⭐
+                              </div>
+                            )}
 
-                  <div style={{ fontWeight: 600 }}>{t.name}</div>
-                  <small>{t.status}</small>
-                </div>
-              );
-            })}
+                            {/* 🟠 PREPARING */}
+                            {summary && summary.pendingItems > 0 && (
+                              <CookingPot
+                                size={14}
+                                color="#ffa726"
+                                style={{
+                                  position: "absolute",
+                                  top: 6,
+                                  right: 6,
+                                }}
+                              />
+                            )}
+
+                            {/* 🔵 READY NOTIFY */}
+                            {order &&
+                              ["OCCUPIED", "BILLING"].includes(t.status) &&
+                              summary &&
+                              summary.isReady &&
+                              !summary.isCapNotified && (
+                                <button
+                                  onClick={async e => {
+                                    e.stopPropagation();
+                                    await notifyCaptainApi(order.id);
+                                    await loadSummariesForOrders([order.id], true);
+                                  }}
+                                  style={{
+                                    position: "absolute",
+                                    top: 6,
+                                    right: 6,
+                                    background: "transparent",
+                                    border: "none",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                  }}
+                                >
+                                  <CookingPot
+                                    size={16}
+                                    color={ORDER_COLORS.READY}
+                                    style={{
+                                      animation:
+                                        "pulse-ready 1.2s ease-in-out infinite",
+                                    }}
+                                  />
+                                </button>
+                              )}
+
+                            <div style={{ fontWeight: 600, fontSize: 12 }}>
+                              {t.name}
+                            </div>
+
+                            <small style={{ fontSize: 10 }}>
+                              {t.status}
+                            </small>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )
+              )}
+
+            </div>
           </div>
 
           {totalPages > 1 && (
@@ -351,7 +408,7 @@ export function TableGrid() {
           )}
         </div>
 
-        <div style={{ paddingTop: 4, flex: 0.3 }}>
+        <div style={{ flex: 0.6 }}>
           <div
             style={{
               display: "flex",
@@ -360,7 +417,11 @@ export function TableGrid() {
             }}
           >
             {pagedRecentOrders.length === 0 && (
-              <p style={{ opacity: 0.6 }}>
+              <p style={{ 
+                opacity: 0.6,
+                marginTop: 4,
+                marginBottom: 0
+              }}>
                 No completed / cancelled orders
               </p>
             )}
