@@ -43,6 +43,11 @@ h1 {
   line-height: 1.1;
 }
 
+* {
+  min-width: 0;
+  min-height: 0;
+}
+
 button {
   font-family: inherit;
   font-size: 1em;
@@ -127,14 +132,15 @@ button:focus-visible {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .order-page-content {
   display: flex;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip;
 }
 
 /* =========================
@@ -479,8 +485,29 @@ button:focus-visible {
   margin-top: 12px;
 }
 
+/* ===== TOP BAR ===== */
+
+.order-back-link {
+  height: 44px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: #0b0b0b;
+  transition: 0.15s ease;
+}
+
+.order-back-link:hover {
+  background: #111;
+  border-color: #fde047;
+}
+
+.billing-panel > div:first-child button:last-child {
+  height: 44px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
 /* =========================
-   Billing (Compact)
+   Billing (Compact Core)
 ========================= */
 
 .billing-panel {
@@ -488,16 +515,20 @@ button:focus-visible {
   flex-direction: column;
   gap: 12px;
   background: linear-gradient(180deg, #0f0f0f, #0b0b0b);
-  padding: 12px;
-  border-radius: 14px;
+  padding: 16px;
+  border-radius: 12px;
   box-shadow: inset 0 0 0 1px #1f1f1f;
+  font-size: 13px;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* BODY */
 .billing-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  overflow-x: hidden;
+  min-width: 0;
 }
 
 /* =========================
@@ -505,11 +536,12 @@ button:focus-visible {
 ========================= */
 
 .billing-primary-btn {
-  height: 46px;
-  border-radius: 12px;
+  height: 40px;
+  border-radius: 10px;
   width: 100%;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.3px;
   background: linear-gradient(180deg, #2563eb, #1d4ed8);
   color: #fff;
   border: none;
@@ -520,58 +552,102 @@ button:focus-visible {
    PAYMENTS GRID
 ========================= */
 
-.billing-payments {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 4px;
-  padding-bottom: 10px;
+.billing-payments-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  margin-bottom: 12px;
 }
 
-/* PAYMENT CARD */
+.billing-payments {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #020617;
+  border: 1px solid #1f2937;
+}
+
 .billing-payment-card {
   display: flex;
-  gap: 8px;
   align-items: center;
-  padding: 10px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #0b1220, #020617);
-  border: 1px solid #1e293b;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  gap: 6px;
+  height: 40px;
 }
 
-.billing-payment-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-}
-
-.billing-payment-card:focus-within {
-  border-color: #3b82f6;
-  box-shadow:
-    0 0 0 1px rgba(59, 130, 246, 0.6),
-    0 6px 18px rgba(0, 0, 0, 0.6);
-}
-
-/* INPUTS */
 .billing-payment-card select {
-  min-width: 96px;
-  height: 36px;
-}
-
-.billing-payment-card input {
-  flex: 1;
-  min-width: 90px;
-  height: 36px;
-}
-
-.billing-payment-card select,
-.billing-payment-card input {
-  padding: 0 10px;
-  border-radius: 8px;
-  background: #141414;
-  border: 1px solid #2f2f2f;
-  color: #fff;
+  height: 32px;
+  padding: 0 8px;
   font-size: 13px;
+  font-weight: 700;
+
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+
+.billing-payment-card input {
+  width: 120px;
+  height: 32px;
+
+  font-size: 15px;
+  font-weight: 600;
+  padding-left: 10px;
+
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+}
+
+.billing-payment-card input:focus,
+.billing-payment-card select:focus {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 1px #22c55e33;
+}
+
+.billing-payments-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.billing-payments.split-flow {
+  display: flex;
+  align-items: center;
+}
+
+.billing-payment-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.billing-payment-card + .billing-payment-card {
+  border-left: 2px solid #facc15;
+  padding-left: 10px;
+}
+
+.billing-remaining-inline {
+  height: 40px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: #020617;
+  border: 1px solid #1f2937;
+  font-weight: 700;
+}
+
+.billing-warn {
+  color: #f59e0b;
+}
+
+.billing-ok {
+  color: #22c55e;
 }
 
 /* =========================
@@ -580,15 +656,15 @@ button:focus-visible {
 
 .billing-actions-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-top: 6px;
 }
 
 .billing-secondary-btn {
   flex: 1;
-  height: 40px;
+  height: 36px;
   border-radius: 10px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 13px;
   background: linear-gradient(180deg, #1f2933, #111827);
   border: 1px solid #334155;
@@ -596,40 +672,217 @@ button:focus-visible {
   cursor: pointer;
 }
 
-.billing-secondary-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* =========================
-   REMAINING (KEY ALERT)
+   REMAINING INDICATOR
 ========================= */
 
-.billing-remaining {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #0b1220, #020617);
-  border: 1px dashed #334155;
+.billing-remaining-inline {
+  min-width: 140px;
+  height: 48px;
+
+  padding: 0 16px;
+  border-radius: 14px;
+
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  font-weight: 600;
-  font-size: 14px;
-  box-shadow:
-    inset 0 0 0 1px rgba(51, 65, 85, 0.6),
-    0 6px 18px rgba(0, 0, 0, 0.5);
+  gap: 12px;
+
+  background: #020617;
+  border: 2px dashed #334155;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.billing-warn {
+  color: #fb923c;
+  font-size: 20px;
+  font-weight: 900;
 }
 
 .billing-ok {
   color: #22c55e;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 900;
 }
 
-.billing-warn {
-  color: #f97316;
+.billing-ok { color: #22c55e; font-size: 17px; font-weight: 900; }
+.billing-warn { color: #f97316; font-size: 17px; font-weight: 900; }
+
+/* =========================================================
+   ADDON STRIP — POS TILES
+   ========================================================= */
+
+.billing-addons-scroll {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 2px;
+  overscroll-behavior: contain;
+  position: relative;
+}
+
+.billing-addons {
+  overscroll-behavior: contain;
+  scroll-snap-type: x proximity;
+}
+
+
+.billing-addons {
+  display: flex;
+  gap: 12px;
+  padding: 6px 6px 10px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #475569 transparent;
+}
+
+.billing-addons::-webkit-scrollbar {
+  height: 6px;
+}
+.billing-addons::-webkit-scrollbar-track {
+  background: transparent;
+}
+.billing-addons::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 10px;
+}
+.billing-addons::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* TILE */
+.addon-chip {
+  flex: 0 0 auto;
+  width: 140px;
+  height: 90px;
+  padding: 10px 10px 8px;
+  border-radius: 12px;
+  border: 1px solid #2a3442;
+  background: linear-gradient(180deg,#1b2430,#141b24);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+
+  transition: border-color .12s ease, transform .08s ease, background .12s ease;
+}
+
+.addon-chip:hover {
+  transform: translateY(-1px);
+  border-color: #64748b;
+  background: linear-gradient(180deg,#1f2a38,#17202a);
+}
+
+.addon-chip:active {
+  transform: translateY(1px);
+  background: linear-gradient(180deg,#131a23,#0f141b);
+  border-color: #334155;
+}
+
+.addon-chip.active {
+  background: linear-gradient(180deg,#064e3b,#022c22);
+  border-color: #10b981;
+  outline: 2px solid rgba(16,185,129,.55);
+  outline-offset: -2px;
+}
+
+/* TEXT */
+.addon-chip-main {
+  text-align: center;
+  line-height: 1.25;
+}
+
+.addon-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .25px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.addon-price {
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+  margin-top: 6px;
+  margin-right: 3px;
+}
+
+.addon-chip-qty {
+  height: 32px;
+  margin-top: 8px;
+  padding: 2px;
+
+  background: #020617;
+  border-radius: 10px;
+  border: 1px solid #1f2937;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  overflow: hidden;
+}
+
+/* buttons */
+.addon-chip-qty button {
+  width: 32px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #e5e7eb;
+
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 800;
+  line-height: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  transition: background .12s ease, transform .05s ease;
+}
+
+.addon-chip-qty button:hover {
+  background: #1f2937;
+}
+
+.addon-chip-qty button:active {
+  background: #111827;
+  transform: scale(.92);
+}
+
+.addon-chip-qty span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .6px;
+  color: #22c55e;
+}
+
+.addon-chip.loading {
+  filter: brightness(0.8);
+  box-shadow: inset 0 0 0 1px #facc15;
+}
+
+.billing-panel,
+.billing-advanced,
+.billing-compact,
+.billing-payments-row {
+  min-width: 0;
 }
 
 /* =========================
@@ -638,26 +891,18 @@ button:focus-visible {
 
 .billing-confirm-btn {
   width: 100%;
-  height: 46px;
+  height: 44px;
   border-radius: 12px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 900;
   border: none;
-  margin-top: 14px;
+  margin-top: 8px;
   letter-spacing: 0.4px;
 }
 
 .billing-confirm-btn.active {
   background: linear-gradient(180deg, #22c55e, #16a34a);
   color: #fff;
-  cursor: pointer;
-}
-
-.billing-confirm-btn.active:active {
-  transform: translateY(1px);
-  box-shadow:
-    0 6px 18px rgba(34, 197, 94, 0.25),
-    inset 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .billing-confirm-btn.disabled {
@@ -665,20 +910,29 @@ button:focus-visible {
   color: #9ca3af;
 }
 
-/* =========================
-   FOOTER SUMMARY
-========================= */
-
 .billing-footer {
-  margin-top: 16px;
+  margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid #262626;
+  margin-left: 3px;
+  margin-right: 3px;
 }
 
-.billing-title {
-  font-size: 14px;
+.billing-divider {
+  height: 1px;
+  background: #262626;
+  margin: 6px 0;
+}
+
+.billing-addon-title {
+  color: #facc15;
   font-weight: 700;
-  margin-bottom: 6px;
+}
+
+.billing-addon-item {
+  font-size: 13px;
+  color: #9ca3af;
+  padding-left: 6px;
 }
 
 .billing-summary {
@@ -691,51 +945,17 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #cbd5e1;
-  opacity: 0.85;
 }
 
 .billing-row.billing-total {
-  margin-top: 8px;
-  padding-top: 10px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 1px dashed #2a2a2a;
-  font-size: 25px;
-  font-weight: 800;
-  color: #ffffff;
-  opacity: 1;
-}
-
-.billing-total-amount {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 900;
-}
-
-/* =========================
-   BILLING PANEL – ADVANCED
-========================= */
-
-.billing-advanced {
-  background: linear-gradient(180deg, #0f0f0f, #0b0b0b);
-  border-radius: 14px;
-  padding: 14px;
-  position: relative;
-}
-
-/* SCROLL FADE HINT */
-.billing-advanced::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 24px;
-  background: linear-gradient(
-    to bottom,
-    rgba(11, 11, 11, 0),
-    rgba(11, 11, 11, 0.9)
-  );
-  pointer-events: none;
+  color: #ffffff;
 }
 
 /* =========================
@@ -743,15 +963,112 @@ button:focus-visible {
 ========================= */
 
 @media (max-width: 1200px) {
-  .billing-payments {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .billing-payments { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 768px) {
-  .billing-payments {
-    grid-template-columns: 1fr;
-  }
+  .billing-payments { grid-template-columns: 1fr; }
+}
+
+/* =========================
+   ADDON MANAGEMENT
+========================= */
+
+.addon-row {
+  grid-template-columns: 40px 1fr 120px 120px 120px !important;
+  height: 48px;
+  align-items: center;
+}
+
+.menu-table-row.addon-row,
+.menu-table-header.addon-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 120px 120px 120px;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.addon-cell {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: 14px;
+}
+
+.addon-cell.drag {
+  justify-content: center;
+  padding-left: 0;
+  cursor: grab;
+  color: #777;
+}
+.addon-cell.drag:active { cursor: grabbing; }
+
+.addon-cell.name,
+.addon-cell.amount,
+.addon-cell.active,
+.addon-cell.actions {
+  justify-content: flex-start;
+}
+
+.addon-cell.amount {
+  font-weight: 600;
+}
+
+.addon-cell.actions {
+  gap: 10px;
+}
+
+.row-input {
+  width: 100%;
+  height: 30px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 0 8px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.cell-content {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: #fff;
+  font-weight: 400;
+}
+
+.menu-table-header .addon-cell {
+  padding-left: 14px;
+}
+
+.menu-table-header .cell-content {
+  font-size: 12px;
+  opacity: .7;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  justify-content: flex-start;
+  color: #fff;
+  font-weight: 900;
+}
+
+.addon-cell.actions {
+  justify-content: flex-start;
+  padding-left: 14px;
+  gap: 16px;
+}
+
+.addon-cell.actions .cell-content {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.addon-cell.actions .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* =========================
@@ -2188,6 +2505,8 @@ button:disabled {
 .billing-confirm-btn {
   flex: 1;
   padding: 10px;
+  margin-top: 18px;
+  margin-bottom: 10px;
   font-size: 16px;
   border-radius: 14px;
   border: none;
@@ -2350,6 +2669,163 @@ button:disabled {
 /* RECEIPT SECTION */
 .settings-receipt {
   margin-top: 20px;
+}
+
+.input-locked {
+  background: #f5f5f5;
+  color: #222;
+  cursor: not-allowed;
+  border: 1px dashed #ccc;
+  opacity: 1;
+}
+
+.input-locked:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.addons-page {
+  padding: 20px;
+  color: #eee;
+}
+
+.page-title {
+  margin-bottom: 16px;
+}
+
+.addons-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.input {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  color: white;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.amount {
+  width: 120px;
+}
+
+.btn {
+  background: #2a2a2a;
+  border: none;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #2f6fed;
+}
+
+.btn.danger {
+  background: #c0392b;
+}
+
+/* ─────────────────────────────
+   ADDONS MANAGEMENT
+───────────────────────────── */
+
+.pos-empty {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  text-align: center;
+}
+
+.pos-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.pos-empty-sub {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.addons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addon-row {
+  background: #1a1a1a;
+  border: 1px solid #2d2d2d;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.addon-row.inactive {
+  opacity: 0.4;
+}
+
+.addon-info {
+  display: flex;
+  gap: 14px;
+  font-size: 15px;
+}
+
+.addon-name {
+  font-weight: 500;
+}
+
+.addon-amount {
+  color: #9cdcfe;
+}
+
+.billing-addons {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: none;
+
+  touch-action: pan-x;
+}
+
+.addon-chip {
+  flex: 0 0 auto;
+}
+
+.billing-panel,
+.billing-advanced,
+.billing-compact {
+  min-width: 0;
+}
+
+.billing-addons::-webkit-scrollbar {
+  height: 5px;
+  display: none;
+}
+.billing-addons::-webkit-scrollbar-track {
+  background: transparent;
+}
+.billing-addons::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: 10px;
+}
+
+@media (pointer: coarse) {
+  .billing-addons::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* ─────────────────────────────

@@ -5,6 +5,7 @@ type Props = {
   remaining: number;
   payments: any[];
   PAYMENT_MODES: string[];
+  setShowPayments: (v: boolean) => void;
   sendToKitchen: () => void;
   generateBill: () => void;
   addPaymentRow: () => void;
@@ -22,6 +23,7 @@ export function usePOSShortcuts({
   remaining,
   payments,
   PAYMENT_MODES,
+  setShowPayments,
   sendToKitchen,
   generateBill,
   addPaymentRow,
@@ -118,6 +120,7 @@ export function usePOSShortcuts({
       if (!isTyping && bill && payments.length > 0) {
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
+          setShowPayments(true);
 
           const index = 0;
           const currentMode = payments[index].mode;

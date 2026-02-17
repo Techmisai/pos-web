@@ -75,7 +75,8 @@ export function AppLayout({
             style={{
               flex: 1,
               padding: 6,
-              overflow: "hidden",
+              minWidth: 0,
+              minHeight: 0,
             }}
           >
             <div
@@ -83,10 +84,14 @@ export function AppLayout({
                 height: "100%",
                 background: "#121212",
                 borderRadius: 8,
-                overflow: "auto",
+                overflowY: "auto",
+                overflowX: "hidden",
+                minWidth: 0,
+                minHeight: 0,
                 padding: 8,
               }}
             >
+
               {children}
             </div>
           </main>

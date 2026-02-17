@@ -11,6 +11,7 @@ import {
   Users,
   BarChart3,
   Settings,
+  Package
 } from "lucide-react";
 
 export function Sidebar() {
@@ -71,6 +72,12 @@ export function Sidebar() {
           label="Sessions"
           active={isActive("/sessions")}
           onClick={() => navigate("/sessions")}
+        />
+        <SidebarBtn
+          icon={<Package size={18} />}
+          label="Addons"
+          active={isActive("/addons")}
+          onClick={() => navigate("/addons")}
         />
         <SidebarBtn
           icon={<ChefHat size={18} />}

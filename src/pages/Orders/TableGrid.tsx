@@ -408,7 +408,7 @@ export function TableGrid() {
           )}
         </div>
 
-        <div style={{ flex: 0.6 }}>
+        <div style={{ flex: 0.56 }}>
           <div
             style={{
               display: "flex",

@@ -35,10 +35,12 @@ const DEFAULT_SETTINGS = {
   standardParcel: {
     enabled: false,
     percent: 5,
+    minimum: 10,
   },
   standardServiceCharge: {
     enabled: false,
     percent: 5,
+    minimum: 25,
   },
 };
 
@@ -48,6 +50,9 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<SettingsMap>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+  
+  const clampPercent = (n: any) => Math.min(100, Math.max(0, Number(n) || 0));
+  const toNumberOrDefault = (v: any, def: number) => v === "" || v === null || v === undefined ? def : Number(v);
 
   /* ───────── LOAD SETTINGS ───────── */
   useEffect(() => {
@@ -97,6 +102,10 @@ export default function SettingsPage() {
         }
       }
 
+      if (merged.parcelPriceInclusive && merged.standardParcel.enabled) {
+        merged.standardParcel.enabled = false;
+      }
+
       setSettings(merged);
       setLoading(false);
     })();
@@ -106,10 +115,22 @@ export default function SettingsPage() {
 
   const save = async (key: "gst" | "receipt") => {
     setSaving(key);
-    await updateSetting(key, settings[key]);
+
+    if (key === "gst") {
+      await updateSetting("gst", {
+        enabled: settings.gst.enabled,
+        rate: settings.gst.rate,
+        priceIncludesTax: settings.gst.priceIncludesTax,
+      });
+    }
+    else {
+      await updateSetting("receipt", settings.receipt);
+    }
+
     setSaving(null);
     alert("Saved");
   };
+
 
   const saveSystem = async () => {
     setSaving("system");
@@ -118,7 +139,7 @@ export default function SettingsPage() {
       syncEnabled: settings.system.syncEnabled,
       posLocked: settings.system.posLocked,
       lockReason: settings.system.posLocked
-        ? "Locked by admin"
+        ? settings.system.lockReason ?? "Locked from POS"
         : null,
     });
     setSaving(null);
@@ -128,7 +149,7 @@ export default function SettingsPage() {
   const saveAutoCancel = async () => {
     setSaving("autoCancel");
     await updateSetting("autoCancel", {
-      afterHours: settings.autoCancel.afterHours,
+      afterHours: toNumberOrDefault(settings.autoCancel.afterHours, 48),
     });
     setSaving(null);
     alert("Saved");
@@ -142,37 +163,34 @@ export default function SettingsPage() {
     setSaving(null);
     alert("Saved");
   };
-
-  const saveQOType = async () => {
-    setSaving("qoType");
-    await updateSetting("qoType", settings.qoType);
-    setSaving(null);
-    alert("Saved");
-  };
-
-  const saveParcelPriceInclusive = async () => {
-    setSaving("parcelPriceInclusive");
-    await updateSetting("parcelPriceInclusive", settings.parcelPriceInclusive);
-    setSaving(null);
-    alert("Saved");
-  };
-
-  const premiumPriceInclusive = async () => {
-    setSaving("premiumPriceInclusive");
-    await updateSetting("premiumPriceInclusive", settings.premiumPriceInclusive);
-    setSaving(null);
-    alert("Saved");
-  };
-
+  
   const saveQOSettings = async () => {
     try {
       setSaving("qoSettings");
+      const parcelInclusive = settings.parcelPriceInclusive;
+      const standardParcelEnabled = parcelInclusive
+        ? false
+        : settings.standardParcel.enabled;
+
       await Promise.all([
         updateSetting("qoType", settings.qoType),
-        updateSetting("parcelPriceInclusive", settings.parcelPriceInclusive),
+
+        updateSetting("parcelPriceInclusive", parcelInclusive),
+
         updateSetting("premiumPriceInclusive", settings.premiumPriceInclusive),
-        updateSetting("standardParcel", settings.standardParcel),
-        updateSetting("standardServiceCharge", settings.standardServiceCharge),
+
+        updateSetting("standardParcel", {
+          ...settings.standardParcel,
+          enabled: standardParcelEnabled,
+          percent: clampPercent(toNumberOrDefault(settings.standardParcel.percent, 0)),
+          minimum: toNumberOrDefault(settings.standardParcel.minimum, 0),
+        }),
+
+        updateSetting("standardServiceCharge", {
+          ...settings.standardServiceCharge,
+          percent: clampPercent(toNumberOrDefault(settings.standardServiceCharge.percent, 0)),
+          minimum: toNumberOrDefault(settings.standardServiceCharge.minimum, 0),
+        }),
       ]);
       alert("Saved");
     }
@@ -189,10 +207,25 @@ export default function SettingsPage() {
     );
   }
 
+  const posLocked = settings.system.posLocked;
+
   return (
     <div className="settings-root pos-scroll">
       {/* HEADER */}
       <div className="settings-header">
+        {posLocked && (
+          <div style={{
+            background: "#fff3cd",
+            border: "1px solid #ffeeba",
+            padding: "10px 14px",
+            borderRadius: 6,
+            marginBottom: 16,
+            color: "#856404",
+            fontWeight: 600
+          }}>
+            POS is currently locked — Unlock from System settings to resume billing
+          </div>
+        )}
         <h2 className="settings-title">Settings</h2>
         <p className="settings-subtitle">
           Control POS behavior, billing & automation
@@ -223,7 +256,10 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  gst: { ...s.gst, rate: Number(v) },
+                  gst: {
+                    ...s.gst,
+                    rate: Math.min(100, Math.max(0, Number(v) || 0)),
+                  },
                 }))
               }
             />
@@ -301,7 +337,7 @@ export default function SettingsPage() {
               onChange={(v) =>
                 setSettings(s => ({
                   ...s,
-                  autoCancel: { afterHours: Number(v) },
+                  autoCancel: { afterHours: v },
                 }))
               }
             />
@@ -372,9 +408,10 @@ export default function SettingsPage() {
                   setSettings(s => ({
                     ...s,
                     parcelPriceInclusive: v,
-                    standardParcel: v
-                      ? { ...s.standardParcel, enabled: false }
-                      : s.standardParcel,
+                    standardParcel: {
+                      ...s.standardParcel,
+                      enabled: v ? false : s.standardParcel.enabled,
+                    },
                   }))
                 }
               />
@@ -411,20 +448,67 @@ export default function SettingsPage() {
                 }
               />
 
+              <span style={{ fontSize: 12, opacity: 0.7 }}>Percent %</span>
+
+              {/* Percent */}
               <Input
-                type="number"
-                min={0}
-                disabled={!settings.standardParcel.enabled}
-                value={settings.standardParcel.percent}
-                onChange={(v) =>
+                type="text"
+                inputMode="numeric"
+                readOnly={!settings.standardParcel.enabled}
+                className={!settings.standardParcel.enabled ? "input-locked" : ""}
+                value={
+                  clampPercent(settings.standardParcel.percent) === 0
+                    ? ""
+                    : clampPercent(settings.standardParcel.percent) + "%"
+                }
+                onChange={(v) => {
+                  if (!settings.standardParcel.enabled) return;
+
+                  const cleaned = v.replace(/\D/g, "").slice(0,3);
+                  const num = cleaned === "" ? "" : Number(cleaned);
+
                   setSettings(s => ({
                     ...s,
                     standardParcel: {
                       ...s.standardParcel,
-                      percent: Number(v),
+                      percent: num === "" ? 0 : num,
                     },
-                  }))
-                }
+                  }));
+                }}
+                onBlur={() => {
+                  setSettings(s => ({
+                    ...s,
+                    standardParcel: {
+                      ...s.standardParcel,
+                      percent: clampPercent(s.standardParcel.percent),
+                    },
+                  }));
+                }}
+                style={{ width: 70, textAlign: "left" }}
+              />
+
+              <span style={{ fontSize: 12, opacity: 0.7 }}>Min ₹</span>
+
+              {/* Minimum */}
+              <Input
+                type="number"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                min={0}
+                readOnly={!settings.standardParcel.enabled}
+                className={!settings.standardParcel.enabled ? "input-locked" : ""}
+                value={settings.standardParcel.minimum}
+                onChange={(v) => {
+                  if (!settings.standardParcel.enabled) return;
+
+                  setSettings(s => ({
+                    ...s,
+                    standardParcel: {
+                      ...s.standardParcel,
+                      minimum: v,
+                    },
+                  }));
+                }}
                 style={{ width: 80 }}
               />
             </div>
@@ -445,20 +529,67 @@ export default function SettingsPage() {
                 }
               />
 
+              <span style={{ fontSize: 12, opacity: 0.7 }}>Percent %</span>
+
+              {/* Percent */}
               <Input
-                type="number"
-                min={0}
-                disabled={!settings.standardServiceCharge.enabled}
-                value={settings.standardServiceCharge.percent}
-                onChange={(v) =>
+                type="text"
+                inputMode="numeric"
+                readOnly={!settings.standardServiceCharge.enabled}
+                className={!settings.standardServiceCharge.enabled ? "input-locked" : ""}
+                value={
+                  clampPercent(settings.standardServiceCharge.percent) === 0
+                    ? ""
+                    : clampPercent(settings.standardServiceCharge.percent) + "%"
+                }
+                onChange={(v) => {
+                  if (!settings.standardServiceCharge.enabled) return;
+
+                  const cleaned = v.replace(/\D/g, "").slice(0,3);
+                  const num = cleaned === "" ? "" : Number(cleaned);
+
                   setSettings(s => ({
                     ...s,
                     standardServiceCharge: {
                       ...s.standardServiceCharge,
-                      percent: Number(v),
+                      percent: num === "" ? 0 : num,
                     },
-                  }))
-                }
+                  }));
+                }}
+                onBlur={() => {
+                  setSettings(s => ({
+                    ...s,
+                    standardServiceCharge: {
+                      ...s.standardServiceCharge,
+                      percent: clampPercent(s.standardServiceCharge.percent),
+                    },
+                  }));
+                }}
+                style={{ width: 70, textAlign: "left" }}
+              />
+
+              <span style={{ fontSize: 12, opacity: 0.7 }}>Min ₹</span>
+
+              {/* Minimum */}
+              <Input
+                type="number"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                min={0}
+                readOnly={!settings.standardServiceCharge.enabled}
+                className={!settings.standardServiceCharge.enabled ? "input-locked" : ""}
+                value={settings.standardServiceCharge.minimum}
+                onChange={(v) => {
+                  if (!settings.standardServiceCharge.enabled) return;
+
+                  setSettings(s => ({
+                    ...s,
+                    standardServiceCharge: {
+                      ...s.standardServiceCharge,
+                      minimum: v,
+                    },
+                  }));
+                }}
                 style={{ width: 80 }}
               />
             </div>
@@ -593,12 +724,29 @@ function Toggle({ checked, onChange }: any) {
   );
 }
 
-function Input({ value, onChange, ...rest }: any) {
+function Input({ value, onChange, type, ...rest }: any) {
   return (
     <input
       {...rest}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
+      type={type}
+      value={value ?? ""}
+      onChange={(e) => {
+        const v = e.target.value;
+
+        if (type === "number") {
+          // allow empty while typing
+          if (v === "") {
+            onChange("");
+            return;
+          }
+
+          const num = Number(v);
+          if (!Number.isNaN(num)) onChange(num);
+          return;
+        }
+
+        onChange(v);
+      }}
       className="settings-input"
     />
   );
