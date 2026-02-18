@@ -78,7 +78,7 @@ export default function KitchenPage() {
                 {/* HEADER */}
                 <div>
                   <div className="menu-name">
-                    Order #{t.orderId.slice(-5)}
+                    Order {t.orderId ? `#${t.orderId.slice(0, 6)}` : "-"}
                   </div>
                     <div style={{ fontSize: 12 }}>
                       {t.order.orderType === "DINE_IN"

@@ -51,7 +51,7 @@ function getValue(obj: any, path: string) {
 }
 
 const shortId = (id?: string, len = 6) =>
-  id ? id.slice(-len) : "—";
+  id ? `#${id.slice(0, len)}` : "-";
 
 /* =========================
    COMPONENT

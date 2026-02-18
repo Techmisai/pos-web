@@ -10,13 +10,13 @@ import { notifyCaptainApi } from "@/api/kitchen.api";
 const TABLE_COLORS: Record<string, string> = {
   FREE: "#2e7d32",
   OCCUPIED: "#c62828",
-  BILLING: "#f9a825",
+  BILLING: "#e99817",
   MAINTENANCE: "#424242",
 };
 
 const ORDER_COLORS: Record<string, string> = {
   CREATED: "#546e7a",
-  BILLING: "#f9a825",
+  BILLING: "#e99817",
   READY: "#259af9",
   COMPLETED: "#2e7d32",
   CANCELLED: "#424242",
@@ -348,9 +348,11 @@ export function TableGrid() {
                             <div style={{ fontWeight: 600, fontSize: 12 }}>
                               {t.name}
                             </div>
-
                             <small style={{ fontSize: 10 }}>
                               {t.status}
+                            </small>
+                            <small style={{ fontSize: 10, opacity: 0.8 }}>
+                              {order ? `#${order.id.slice(0, 6)}` : "#"}
                             </small>
                           </div>
                         );

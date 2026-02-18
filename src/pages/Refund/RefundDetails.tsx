@@ -73,9 +73,10 @@ export function RefundDetails({ order }: { order: any }) {
           border: "1px solid #2a2a2a",
         }}
       >
-        <div style={{ fontWeight: 700 }}>
-          Refund – Order #{order.id.slice(0, 6)}
-        </div>
+        
+      <div style={{ fontWeight: 700 }}>
+        Refund – Order {order?.id ? `#${order.id.slice(0, 6)}` : "-"}
+      </div>
 
         <div
           style={{

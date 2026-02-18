@@ -41,7 +41,8 @@ export function BillingPanel() {
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
   const pendingAddons = useBillingStore((s) => s.pendingAddons);
   const setAddonCache = useBillingStore(s => s.setAddonCache);
-  const initializedRef = useRef<string | null>(null);
+  const editingRef = useRef(false);
+  const [hasScroll, setHasScroll] = useState(false);
 
   const gst = useSettingsStore((s: any) => s.gst);
   const loadGst = useSettingsStore((s: any) => s.loadGst);
@@ -93,12 +94,8 @@ export function BillingPanel() {
 
   /* ───── HELPERS ───── */
 
-  const updatePayment = (
-    index: number,
-    key: keyof SplitPayment,
-    value: any
-  ) => {
-    setPayments((prev) =>
+  const updatePayment = (index: number, key: keyof SplitPayment, value: any) => {
+    setPayments(prev =>
       prev.map((p, i) =>
         i === index ? { ...p, [key]: value } : p
       )
@@ -176,6 +173,22 @@ export function BillingPanel() {
   }, []);
 
   useEffect(() => {
+    const el = bodyScrollRef.current;
+    if (!el) return;
+
+    const checkScroll = () => {
+      const scrollExists = el.scrollHeight > el.clientHeight;
+      setHasScroll(scrollExists);
+    };
+
+    checkScroll();
+    const resizeObserver = new ResizeObserver(checkScroll);
+    resizeObserver.observe(el);
+
+    return () => resizeObserver.disconnect();
+  }, [bill, items, billingAddons, showPayments]);
+
+  useEffect(() => {
     if (!order) return;
     refreshBill(order.id);
   }, [order?.id]);
@@ -194,24 +207,39 @@ export function BillingPanel() {
     loadGst();
   }, [loadGst]);
 
+  // useEffect(() => {
+  //   if (!bill) return;
+
+  //   if (initializedRef.current === bill.id) return;
+  //   initializedRef.current = bill.id;
+
+  //   setPayments([
+  //     {
+  //       mode: "CASH",
+  //       amount: bill.total,
+  //     },
+  //   ]);
+  // }, [bill?.id]);
+
   useEffect(() => {
     if (!bill) return;
 
-    if (initializedRef.current === bill.id) return;
-    initializedRef.current = bill.id;
-
-    setPayments([
-      {
-        mode: "CASH",
-        amount: bill.total,
-      },
-    ]);
+    setPayments(prev => {
+      if (prev.length > 1) return prev;
+      return [{ mode: "CASH", amount: bill.total }];
+    });
   }, [bill?.id]);
 
   const liveTotal = items.reduce(
     (sum, i) => sum + i.price * i.qty,
     0
   );
+
+  useEffect(() => {
+    if (!bill) return;
+
+    rebalancePayments(bill.total, true);
+  }, [bill?.total]);
 
   const addonQtyMap = useBillingStore(s => s.addonQtyMap);
 
@@ -228,6 +256,7 @@ export function BillingPanel() {
     if (!ok) return;
 
     const newBill = await createBill(order.id);
+    if (newBill) rebalancePayments(newBill.total, true);
     if (!newBill) return;
   };
 
@@ -239,7 +268,6 @@ export function BillingPanel() {
     if (!ok) return;
 
     await useOrderStore.getState().sendToKitchen();
-    // alert("Order sent to kitchen 🍳");
   };
 
   usePOSShortcuts({
@@ -271,10 +299,76 @@ export function BillingPanel() {
     0
   );
 
+  const rebalancePayments = (nextTotal: number, force = false) => {
+    setPayments(prev => {
+      if (!force && !showPayments) return prev;
+
+      const cashIndex = prev.findIndex(p => p.mode === "CASH");
+      if (cashIndex === -1) return prev;
+
+      const othersTotal = prev.reduce(
+        (s, p, i) => i === cashIndex ? s : s + Number(p.amount ?? 0),
+        0
+      );
+
+      const cashAmount = Math.max(0, nextTotal - othersTotal);
+
+      return prev.map((p, i) =>
+        i === cashIndex ? { ...p, amount: cashAmount } : p
+      );
+    });
+  };
+
   return (
     <div ref={panelRef} className="billing-panel billing-advanced billing-compact"
       >
         {/* ================= TOP ACTION BAR ================= */}
+        {bill && (
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "6px 12px",
+            borderRadius: 4,
+            border: "1px solid #3f3f46",
+            background: "linear-gradient(180deg,#1f2937,#111827)",
+            boxShadow: "0 0 0 1px rgba(255,255,255,0.04) inset",
+            fontSize: 13,
+            fontWeight: 700,
+            color: "#e5e7eb",
+            letterSpacing: 0.3,
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span style={{ color: "#9ca3af", fontWeight: 600 }}>
+            Order
+          </span>
+
+          <span
+            style={{
+              color: "#facc15",
+              fontWeight: 800,
+            }}
+          >
+            #{order?.id ? order.id.slice(0, 6) : "-"}
+          </span>
+
+          <span
+            style={{
+              height: 14,
+              width: 1,
+              background: "#374151",
+              display: "inline-block",
+            }}
+          />
+
+          <span style={{ color: "#93c5fd", fontWeight: 700 }}>
+            {order.qoType || order.orderType}
+          </span>
+        </span>
+        )}
+
         <div
           style={{
             display: "flex",
@@ -339,8 +433,12 @@ export function BillingPanel() {
           style={{
             flex: 1,
             overflowY: "auto",
+            paddingRight: hasScroll ? 10 : 0,
+            // paddingRight: 10,
+            paddingBottom: 0
           }}
         >
+        {/* <div ref={bodyScrollRef} className="billing-body-scroll"> */}
           {!bill && (
             <button
               className="billing-primary-btn"
@@ -354,6 +452,7 @@ export function BillingPanel() {
                 if (!ok) return;
 
                 const newBill = await createBill(order.id);
+                if (newBill) rebalancePayments(newBill.total, true);
                 if (!newBill) return;
               }}
               style={{
@@ -500,6 +599,8 @@ export function BillingPanel() {
                           type="number"
                           placeholder="₹ Amount"
                           value={p.amount === 0 ? "" : p.amount}
+                          onFocus={() => (editingRef.current = true)}
+                          onBlur={() => (editingRef.current = false)}
                           onChange={(e) =>
                             updatePayment(
                               i,
@@ -538,6 +639,7 @@ export function BillingPanel() {
                   onClick={() => {
                     setShowPayments(true);
                     addPaymentRow();
+                    if (bill) rebalancePayments(bill.total, true);
                   }}
                   disabled={!canAddPayment}
                 >
@@ -559,7 +661,6 @@ export function BillingPanel() {
               {/* SUMMARY */}
               <div className="billing-footer">
                 <div className="billing-summary">
-
                   {/* SUBTOTAL */}
                   <div className="billing-row">
                     <span>Subtotal</span>
@@ -600,8 +701,9 @@ export function BillingPanel() {
                   )}
 
                   {/* TOTAL */}
-                  <div className="billing-row billing-total">
-                    <span>Total</span>
+                  <div className="billing-total-sticky">
+                    <div className="billing-row billing-total">
+                      <span>Total</span>
                       <span
                         style={{
                           fontWeight: 800,
@@ -612,6 +714,7 @@ export function BillingPanel() {
                       >
                         ₹{bill.total}
                       </span>
+                    </div>
                   </div>
                 </div>
               </div>

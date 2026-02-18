@@ -75,11 +75,11 @@ export function OrderPanel() {
           <div className="order-panel-header">
             <div>
               <h3 className="order-panel-title">
-                Current Order (#{order.id.slice(-5)})
+                Current Order ({order?.id ? `#${order.id.slice(0, 6)}` : "-"})
               </h3>
 
               <div className="order-panel-sub">
-                Items: {orderItems.length}
+                {order.qoType ? order.qoType : order.orderType} - Items: {orderItems.length}
                 {sentToKitchen && (
                   <span className="order-badge-success">
                     Sent to Kitchen
@@ -117,7 +117,7 @@ export function OrderPanel() {
                   }`}
                 >
                   <div className="order-item-name">
-                    {menuItem?.name ?? "Item"}
+                    #{menuItem?.serialNo ?? "00"} - {menuItem?.name ?? "Item"}
                   </div>
 
                   <div className="order-item-controls">

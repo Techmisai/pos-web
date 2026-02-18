@@ -12,7 +12,7 @@ import { useSettingsStore } from "@/store/settings.store";
 
 const ORDER_COLORS: Record<string, string> = {
   CREATED: "#546e7a",
-  BILLING: "#f9a825",
+  BILLING: "#e99817",
   READY: "#0604ac",
   COMPLETED: "#2e7d32",
   CANCELLED: "#424242",
@@ -287,11 +287,12 @@ export function QOEntryPanel({
               {mode === "QO" && (
                 <button
                   onClick={onCreate}
+                  className="create-order-btn"
                   style={{
                     width: CARD_WIDTH,
                     minHeight: 85,
                     padding: 12,
-                    border: "2px dashed #555",
+                    paddingBottom: 22,
                     background: "#2a2a2a",
                     color: "#bbb",
                     cursor: "pointer",
@@ -325,6 +326,28 @@ export function QOEntryPanel({
                       position: "relative",
                     }}
                   >
+                    {o.qoType === "PARCEL" && (
+                      <Package
+                        size={14}
+                        style={{
+                          position: "absolute",
+                          top: 8,
+                          left: 10,
+                        }}
+                      />
+                    )}
+
+                    {o.qoType === "SELF_SERVICE" && (
+                      <ShoppingBag
+                        size={14}
+                        style={{
+                          position: "absolute",
+                          top: 8,
+                          left: 10,
+                        }}
+                      />
+                    )}
+
                     {/* 🟠 PREPARING */}
                     {summary?.pendingItems > 0 && (
                       <CookingPot
@@ -374,19 +397,18 @@ export function QOEntryPanel({
                           ? `QO (${o.qoType})`
                           : mode} – {o.sequence}
                       </strong> */}
+
                       <strong>
-                        {mode === "QO"
-                          ? `QO`
-                          : mode} – {o.sequence}
+                        {mode === "QO" ? "QO" : mode} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
                       </strong>
 
-                      {o.qoType === "PARCEL" && (
+                      {/* {o.qoType === "PARCEL" && (
                         <Package size={14} style={{ marginLeft: 5, paddingTop: 2 }} />
                       )}
 
                       {o.qoType === "SELF_SERVICE" && (
                         <ShoppingBag size={12} style={{ marginLeft: 4 }} />
-                      )}
+                      )} */}
 
                     <div
                       style={{

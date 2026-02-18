@@ -62,7 +62,7 @@ export default function RefundsPage() {
           Refund Orders (Last {DAYS} days)
         </h3>
 
-        <div style={{ flex: 1, overflowY: "auto" }}>
+        <div style={{ flex: 1, overflowY: "auto", paddingRight: 6, scrollbarGutter: "stable" }}>
           {loading && (
             <div style={{ opacity: 0.6 }}>
               Loading orders…
@@ -104,7 +104,7 @@ export default function RefundsPage() {
                   fontWeight: 700,
                 }}
               >
-                Order #{o.id.slice(0, 6)}
+                Order {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
               </div>
 
               {/* Type + Table */}
