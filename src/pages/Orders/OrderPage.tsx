@@ -7,6 +7,7 @@ import { CancelledOrderView } from "./CancelledOrderView";
 import { CompletedOrderView } from "./CompletedOrderView";
 import { CurrentOrderDialog } from "./CurrentOrderDialog";
 import { OrderTypeSelector } from "./OrderTypeSelector";
+import { MergedOrderView } from "./MergedOrderView";
 
 import { useTableStore } from "@/store/table.store";
 import { useOrderStore } from "@/store";
@@ -29,14 +30,11 @@ export default function OrderPage() {
 
   const isCompleted = order?.status === "COMPLETED";
   const isCancelled = order?.status === "CANCELLED";
+  const isMerged = order?.status === "MERGED";
 
   useEffect(() => {
     if (location.state?.orderMode) {
-      window.history.replaceState(
-        {},
-        document.title,
-        location.pathname
-      );
+      window.history.replaceState({}, document.title, location.pathname);
     }
   }, [location.state, location.pathname]);
 
@@ -56,62 +54,40 @@ export default function OrderPage() {
       <div className="order-page-root">
         <div className="order-page-content">
 
-          {/* ───────── DINE-IN ───────── */}
-          {mode === "DINE_IN" &&
-            !selectedTable &&
-            !order && <TableGrid />}
+          {mode === "DINE_IN" && !selectedTable && !order && <TableGrid />}
 
-          {/* ───────── QO / DELIVERY ENTRY ───────── */}
-          {mode !== "DINE_IN" &&
-            !order && (
-              <QOEntryPanel mode={mode} />
-            )}
+          {mode !== "DINE_IN" && !order && (
+            <QOEntryPanel mode={mode} />
+          )}
 
-          {/* ───────── ACTIVE ORDER ───────── */}
-          {order &&
-            !bill &&
-            !isCompleted &&
-            !isCancelled && (
-              <div
-                style={{
-                  display: "flex",
-                  height: "100%",
-                  width: "100%",
-                }}
-              >
-                {/* Menu takes remaining space */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <MenuPanel />
-                </div>
-
-                {/* Order takes only required width */}
-                <div style={{ flex: "0 0 auto" }}>
-                  <OrderPanel />
-                </div>
+          {/* ACTIVE ORDER */}
+          {order && !bill && !isCompleted && !isCancelled && !isMerged && (
+            <div style={{ display: "flex", height: "100%", width: "100%" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <MenuPanel />
               </div>
-            )}
-
-          {/* ───────── BILL GENERATED ───────── */}
-          {order &&
-            bill &&
-            !isCompleted &&
-            !isCancelled && (
-              <OrderPanel />
-            )}
-
-          {/* ───────── COMPLETED ───────── */}
-          {order && isCompleted && (
-            <CompletedOrderView />
+              <div style={{ flex: "0 0 auto" }}>
+                <OrderPanel />
+              </div>
+            </div>
           )}
 
-          {/* ───────── CANCELLED ───────── */}
-          {order && isCancelled && (
-            <CancelledOrderView />
+          {/* BILLING */}
+          {order && bill && !isCompleted && !isCancelled && !isMerged && (
+            <OrderPanel />
           )}
+
+          {/* COMPLETED */}
+          {order && isCompleted && <CompletedOrderView />}
+
+          {/* CANCELLED */}
+          {order && isCancelled && <CancelledOrderView />}
+
+          {/* MERGED */}
+          {order && isMerged && <MergedOrderView />}
 
         </div>
 
-        {/* ───────── ORDER TYPE SELECTOR ───────── */}
         {!order && (
           <div
             style={{
@@ -125,18 +101,13 @@ export default function OrderPage() {
               justifyContent: "center",
             }}
           >
-            <OrderTypeSelector
-              value={mode}
-              onChange={setMode}
-            />
+            <OrderTypeSelector value={mode} onChange={setMode} />
           </div>
         )}
       </div>
 
       {showOrderDialog && (
-        <CurrentOrderDialog
-          onClose={closeOrderDialog}
-        />
+        <CurrentOrderDialog onClose={closeOrderDialog} />
       )}
     </>
   );

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useOrderStore, useMenuStore } from "@/store";
 
 interface Props {
@@ -15,17 +15,44 @@ export function CurrentOrderDialog({ onClose }: Props) {
     };
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, []);
+  }, [onClose]);
 
-  const rows = items.map((i) => {
-    const menu = menuItems.find((m) => m.id === i.menuItemId);
-    const name = menu?.name ?? "Item";
-    const total = i.price * i.qty;
+  const groupedRows = useMemo(() => {
+    const map = new Map<string, typeof items>();
 
-    return { ...i, name, total };
-  });
+    for (const item of items) {
+      const key = [
+        item.menuItemId,
+        item.price,
+        item.isParcelOrigin ? 1 : 0
+      ].join("|");
 
-  const grandTotal = rows.reduce((s, r) => s + r.total, 0);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(item);
+    }
+
+    return Array.from(map.values()).map(rows => {
+      const representative = rows[0];
+      const qty = rows.reduce((s, r) => s + r.qty, 0);
+      const menu = menuItems.find(m => m.id === representative.menuItemId);
+      const name = menu?.name ?? "Item";
+      const total = qty * representative.price;
+
+      return {
+        key: [
+          representative.menuItemId,
+          representative.price,
+          representative.isParcelOrigin ? 1 : 0
+        ].join("|"),
+        name,
+        price: representative.price,
+        qty,
+        total,
+      };
+    });
+  }, [items, menuItems]);
+
+  const grandTotal = groupedRows.reduce((s, r) => s + r.total, 0);
 
   return (
     <div
@@ -55,7 +82,6 @@ export function CurrentOrderDialog({ onClose }: Props) {
           boxShadow: "0 20px 60px rgba(0,0,0,.6)",
         }}
       >
-        {/* HEADER */}
         <div
           style={{
             padding: "14px 16px",
@@ -68,7 +94,6 @@ export function CurrentOrderDialog({ onClose }: Props) {
           Current Order
         </div>
 
-        {/* ITEMS */}
         <div
           style={{
             overflowY: "auto",
@@ -76,15 +101,15 @@ export function CurrentOrderDialog({ onClose }: Props) {
             flex: 1,
           }}
         >
-          {rows.length === 0 && (
+          {groupedRows.length === 0 && (
             <div style={{ opacity: 0.6, textAlign: "center", padding: 20 }}>
               No items added
             </div>
           )}
 
-          {rows.map((r) => (
+          {groupedRows.map((r) => (
             <div
-              key={r.id}
+              key={r.key}
               style={{
                 padding: "10px 6px",
                 borderBottom: "1px solid #1f2937",
@@ -119,7 +144,6 @@ export function CurrentOrderDialog({ onClose }: Props) {
           ))}
         </div>
 
-        {/* FOOTER */}
         <div
           style={{
             borderTop: "1px solid #1f2937",

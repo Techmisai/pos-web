@@ -9,6 +9,7 @@ export type OrderStatus =
   | "SENT_TO_KITCHEN"
   | "PREPARING"
   | "READY"
+  | "MERGED"
   | "COMPLETED"
   | "CANCELLED";
 
@@ -29,4 +30,6 @@ export interface Order {
   items?: OrderItem[];
   sequence?: number;
   createdAt: string;
+
+  mergedInto?: string | null;
 }

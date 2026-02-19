@@ -64,6 +64,7 @@ export default function KitchenPage() {
       ) : (
         <div className="menu-grid pos-scroll">
           {tickets.map((t) => {
+            const isClosed = t.status === "COMPLETED" || t.status === "CANCELLED";
             const canComplete = t.items.every(
               (i) =>
                 i.status === "DONE" ||
@@ -78,12 +79,12 @@ export default function KitchenPage() {
                 {/* HEADER */}
                 <div>
                   <div className="menu-name">
-                    Order {t.orderId ? `#${t.orderId.slice(0, 6)}` : "-"}
+                    Order {t.orderId?.slice?.(0,6) ?? "-"}
                   </div>
                     <div style={{ fontSize: 12 }}>
-                      {t.order.orderType === "DINE_IN"
-                        ? `Table: ${t.order.tableNo ?? "-"}`
-                        : `QO: ${t.order.qoType}`}
+                      {t.order?.orderType === "DINE_IN"
+                        ? `Table: ${t.order?.tableNo ?? "-"}`
+                        : `QO: ${t.order?.qoType ?? "-"}`}
                     </div>
                 </div>
 
@@ -110,11 +111,12 @@ export default function KitchenPage() {
                           fontWeight: 600,
                         }}
                       >
-                        {i.orderItem.menuItem.name} × {i.qty}
+                        {i.orderItem?.menuItem?.name ?? "Item"} × {i.qty}
                       </span>
                       <div style={{ display: "flex", gap: 4 }}>
                         {i.status === "PENDING" && (
                           <button
+                            disabled={isClosed || !canComplete}
                             onClick={() => updateItemStatus(i.id, "PREPARING")}
                             style={{
                               marginLeft: "6px",

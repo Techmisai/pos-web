@@ -21,11 +21,7 @@ export function OrderPanel() {
 
   const { items: menuItems } = useMenuStore();
   const { bill, reset: resetBilling } = useBillingStore();
-  const {
-    selectedTable,
-    loadTables,
-    reset: resetTable,
-  } = useTableStore();
+  const { selectedTable, loadTables, reset: resetTable } = useTableStore();
 
   const isLocked =
     order?.status === "COMPLETED" ||
@@ -39,6 +35,31 @@ export function OrderPanel() {
 
   if (!order) return null;
 
+  const groupedItems = React.useMemo(() => {
+    const map = new Map<string, typeof orderItems>();
+
+    for (const item of orderItems) {
+      const key = [
+        item.menuItemId,
+        item.price,
+        item.priceSource
+      ].join("|");
+
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(item);
+    }
+
+    return Array.from(map.entries()).map(([key, rows]) => {
+      const totalQty = rows.reduce((s, r) => s + r.qty, 0);
+      return {
+        key,
+        rows,
+        qty: totalQty,
+        representative: rows[0],
+      };
+    });
+  }, [orderItems]);
+
   return (
     <div
       className="order-panel-advanced"
@@ -50,9 +71,6 @@ export function OrderPanel() {
         minHeight: 0,
       }}
     >
-      {/* ===============================
-          BILL MODE
-         =============================== */}
       {bill && (
         <div
           style={{
@@ -66,12 +84,8 @@ export function OrderPanel() {
         </div>
       )}
 
-      {/* ===============================
-          NORMAL ORDER FLOW
-         =============================== */}
       {!bill && (
         <>
-          {/* ===== HEADER ===== */}
           <div className="order-panel-header">
             <div>
               <h3 className="order-panel-title">
@@ -79,7 +93,7 @@ export function OrderPanel() {
               </h3>
 
               <div className="order-panel-sub">
-                {order.qoType ? order.qoType : order.orderType} - Items: {orderItems.length}
+                {order.qoType ? order.qoType : order.orderType} - Items: {groupedItems.length}
                 {sentToKitchen && (
                   <span className="order-badge-success">
                     Sent to Kitchen
@@ -89,7 +103,6 @@ export function OrderPanel() {
             </div>
           </div>
 
-          {/* ===== SCROLLABLE ITEMS ===== */}
           <div
             className="order-panel-items"
             style={{
@@ -98,67 +111,80 @@ export function OrderPanel() {
               minHeight: 0,
             }}
           >
-            {orderItems.length === 0 && (
+            {groupedItems.length === 0 && (
               <div className="order-empty">
                 No items added yet
               </div>
             )}
 
-            {orderItems.map((i) => {
-              const menuItem = menuItems.find(
-                (m) => m.id === i.menuItemId
-              );
+            {groupedItems.map((g) => {
+              const i = g.representative;
+              const menuItem = menuItems.find((m) => m.id === i.menuItemId);
 
               return (
                 <div
-                  key={i.id}
-                  className={`order-item-advanced ${
-                    isLocked ? "locked" : ""
-                  }`}
+                  key={g.key}
+                  className={`order-item-advanced ${isLocked ? "locked" : ""}`}
                 >
                   <div className="order-item-name">
                     #{menuItem?.serialNo ?? "00"} - {menuItem?.name ?? "Item"}
+                    {i.priceSource === "PARCEL" && (
+                      <span style={{
+                        marginLeft: 6,
+                        padding: "1px 6px",
+                        borderRadius: 6,
+                        fontSize: 11,
+                        background: "#92400e",
+                        color: "#fff"
+                      }}>
+                        P
+                      </span>
+                    )}
+
+                    {i.priceSource === "PREMIUM" && (
+                      <span style={{
+                        marginLeft: 6,
+                        padding: "1px 6px",
+                        borderRadius: 6,
+                        fontSize: 11,
+                        background: "#1d4ed8",
+                        color: "#fff"
+                      }}>
+                        ★
+                      </span>
+                    )}
                   </div>
 
                   <div className="order-item-controls">
-                    {/* REMOVE */}
                     <button
                       className="remove-btn"
                       disabled={isLocked || sentToKitchen}
                       onClick={async () => {
-                        // const ok = window.confirm(
-                        //   "Remove this item?"
-                        // );
-                        // if (!ok) return;
-                        await removeItem(i.id);
+                        await Promise.all(g.rows.map(r => removeItem(r.id)));
                       }}
                     >
                       ✕
                     </button>
 
-                    {/* QTY */}
                     <div className="order-qty">
-                      × {i.qty}
+                      × {g.qty}
                     </div>
 
-                    {/* DECREASE */}
                     <button
                       className="qty-btn"
                       disabled={isLocked || sentToKitchen}
-                      onClick={() =>
-                        updateItemQty(i.id, -1)
-                      }
+                      onClick={() => {
+                        const last = g.rows[g.rows.length - 1];
+                        updateItemQty(last.id, -1);
+                      }}
                     >
                       −
                     </button>
 
-                    {/* INCREASE */}
                     <button
                       className="qty-btn"
                       disabled={isLocked || sentToKitchen}
-                      onClick={() =>
-                        updateItemQty(i.id, +1)
-                      }
+                      onClick={() => updateItemQty(i.id, +1)}
                     >
                       +
                     </button>
@@ -168,7 +194,6 @@ export function OrderPanel() {
             })}
           </div>
 
-          {/* ===== ACTION BAR ===== */}
           <div
             className="order-panel-actions"
             style={{
@@ -177,17 +202,10 @@ export function OrderPanel() {
               padding: 12,
             }}
           >
-            {/* SEND */}
             <button
-              disabled={
-                sentToKitchen ||
-                orderItems.length === 0 ||
-                isLocked
-              }
+              disabled={sentToKitchen || groupedItems.length === 0 || isLocked}
               onClick={async () => {
-                const ok = window.confirm(
-                  "Send this order to kitchen?"
-                );
+                const ok = window.confirm("Send this order to kitchen?");
                 if (!ok) return;
                 await sendToKitchen();
               }}
@@ -206,29 +224,17 @@ export function OrderPanel() {
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
-                opacity:
-                  sentToKitchen ||
-                  orderItems.length === 0 ||
-                  isLocked
-                    ? 0.5
-                    : 1,
+                opacity: sentToKitchen || groupedItems.length === 0 || isLocked ? 0.5 : 1,
               }}
             >
               <ChefHat size={18} />
               {sentToKitchen ? "Sent" : "Send"}
             </button>
 
-            {/* CLEAR */}
             <button
-              disabled={
-                orderItems.length === 0 ||
-                isLocked ||
-                sentToKitchen
-              }
+              disabled={groupedItems.length === 0 || isLocked || sentToKitchen}
               onClick={async () => {
-                const ok = window.confirm(
-                  "Clear all items from this order?"
-                );
+                const ok = window.confirm("Clear all items from this order?");
                 if (!ok) return;
                 await clearOrderItems();
               }}
@@ -241,29 +247,20 @@ export function OrderPanel() {
                 padding: "10px 12px",
                 borderRadius: 10,
                 border: "none",
-                background:
-                  "linear-gradient(145deg,#78350f,#92400e)",
+                background: "linear-gradient(145deg,#78350f,#92400e)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
-                opacity:
-                  orderItems.length === 0 ||
-                  isLocked ||
-                  sentToKitchen
-                    ? 0.5
-                    : 1,
+                opacity: groupedItems.length === 0 || isLocked || sentToKitchen ? 0.5 : 1,
               }}
             >
               <Trash2 size={18} />
               Clear
             </button>
 
-            {/* CANCEL */}
             <button
               onClick={async () => {
-                const reason = window.prompt(
-                  "Cancel order reason?"
-                );
+                const reason = window.prompt("Cancel order reason?");
                 if (!reason) return;
 
                 await cancelOrder(reason);
@@ -281,8 +278,7 @@ export function OrderPanel() {
                 padding: "10px 12px",
                 borderRadius: 10,
                 border: "none",
-                background:
-                  "linear-gradient(145deg,#7f1d1d,#991b1b)",
+                background: "linear-gradient(145deg,#7f1d1d,#991b1b)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -293,7 +289,6 @@ export function OrderPanel() {
             </button>
           </div>
 
-          {/* ===== BILLING PREVIEW ===== */}
           <div className="order-panel-billing">
             <BillingPanel />
           </div>

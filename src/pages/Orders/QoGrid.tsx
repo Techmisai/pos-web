@@ -16,6 +16,7 @@ const ORDER_COLORS: Record<string, string> = {
   READY: "#0604ac",
   COMPLETED: "#2e7d32",
   CANCELLED: "#424242",
+  MERGED: "#f4f800",
 };
 
 /* ───────── GRID CONSTANTS ───────── */
@@ -74,7 +75,7 @@ export function QOEntryPanel({
       .filter(
         o =>
           o.orderType === mode &&
-          !["COMPLETED", "CANCELLED"].includes(o.status)
+          !["COMPLETED", "CANCELLED", "MERGED"].includes(o.status)
       )
       .map(o => o.id);
 
@@ -88,11 +89,11 @@ export function QOEntryPanel({
   );
 
   const active = orders.filter(
-    (o) => !["COMPLETED", "CANCELLED"].includes(o.status)
+    (o) => !["COMPLETED", "CANCELLED", "MERGED"].includes(o.status)
   );
 
   const history = orders
-    .filter((o) => ["COMPLETED", "CANCELLED"].includes(o.status))
+    .filter((o) => ["COMPLETED", "CANCELLED", "MERGED"].includes(o.status))
     .sort(
       (a, b) =>
         new Date(b.createdAt).getTime() -
@@ -223,7 +224,7 @@ export function QOEntryPanel({
         .filter(
           o =>
             o.orderType === mode &&
-            !["COMPLETED", "CANCELLED"].includes(o.status)
+            !["COMPLETED", "CANCELLED", "MERGED"].includes(o.status)
         )
         .map(o => o.id);
 
@@ -510,7 +511,7 @@ export function QOEntryPanel({
                 }}
               >
                 <strong>
-                  {mode} – {o.sequence}
+                  {mode} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
                 </strong>
 
                 <div

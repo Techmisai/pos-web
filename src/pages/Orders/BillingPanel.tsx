@@ -5,6 +5,7 @@ import { useTableStore } from "@/store/table.store";
 import { usePOSShortcuts } from "./hooks/usePOSShortcuts";
 import { useSettingsStore } from "@/store/settings.store";
 import { useAddonStore } from "@/store/addonType.store";
+import MergeOrderDialog from "./ActiveOrdersList";
 
 type SplitPayment = {
   mode: "CASH" | "UPI" | "CARD";
@@ -26,8 +27,14 @@ export function BillingPanel() {
   const resetBilling = useBillingStore(s => s.reset);
   const hydrated = useBillingStore(s => s.hydrated);
   const refreshBill = useBillingStore(s => s.refreshBill);
-
+  const [showMerge, setShowMerge] = useState(false);
+  const openMergeDialog = () => setShowMerge(true);
+  const closeMergeDialog = () => setShowMerge(false);
   const [showPayments, setShowPayments] = useState(false);
+
+  const activeOrders = useOrderStore(s => s.activeOrders);
+  const loadActiveOrders = useOrderStore(s => s.loadActiveOrders);
+  const mergeOrders = useOrderStore(s => s.mergeOrders);
 
   const {
     loadTables,
@@ -64,6 +71,10 @@ export function BillingPanel() {
         return Math.round(value);
     }
   };
+
+  const canMerge =
+    bill &&
+    !["COMPLETED","CANCELLED","MERGED"].includes(order.status);
 
   const PAYMENT_MODES: SplitPayment["mode"][] = [
     "CASH",
@@ -152,6 +163,10 @@ export function BillingPanel() {
   };
 
   useEffect(() => {
+    if (showMerge) loadActiveOrders();
+  }, [showMerge]);
+
+  useEffect(() => {
     const el = addonScrollRef.current;
     if (!el) return;
 
@@ -190,6 +205,7 @@ export function BillingPanel() {
 
   useEffect(() => {
     if (!order) return;
+    if (order.status === "MERGED") return;
     refreshBill(order.id);
   }, [order?.id]);
 
@@ -318,6 +334,8 @@ export function BillingPanel() {
       );
     });
   };
+
+  const foodSubtotal = (bill?.subtotal ?? 0) - addonTotal;
 
   return (
     <div ref={panelRef} className="billing-panel billing-advanced billing-compact"
@@ -645,6 +663,14 @@ export function BillingPanel() {
                 >
                   + Add Payment
                 </button>
+                {canMerge && (
+                  <button
+                    className="billing-secondary-btn"
+                    onClick={openMergeDialog}
+                  >
+                    🔗 Merge Order
+                  </button>
+                )}
               </div>
 
               {/* CONFIRM */}
@@ -664,7 +690,7 @@ export function BillingPanel() {
                   {/* SUBTOTAL */}
                   <div className="billing-row">
                     <span>Subtotal</span>
-                    <span>₹{bill.subtotal}</span>
+                    <span>₹{foodSubtotal}</span>
                   </div>
 
                   {/* PARCEL (ONLY IF APPLICABLE) */}
@@ -721,6 +747,21 @@ export function BillingPanel() {
             </>
           )}
         </div>
+        <MergeOrderDialog
+          open={showMerge}
+          currentOrderId={order.id}
+          currentOrderType={order.orderType}
+          orders={activeOrders}
+          onClose={closeMergeDialog}
+          onMerge={async (sourceId, targetId) => {
+            if (!window.confirm(`Merge order #${sourceId.slice(0,6)} into this order?`)) return;
+
+            await mergeOrders(sourceId, targetId);
+            await useOrderStore.getState().loadOrderWithBill(targetId);
+            await refreshBill(targetId);
+            setShowMerge(false);
+          }}
+        />
       </div>
   );
 }

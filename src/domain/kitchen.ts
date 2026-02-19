@@ -15,7 +15,7 @@ export interface KitchenItem {
 export interface KitchenTicket {
   id: string;
   orderId: string;
-  status: "OPEN" | "COMPLETED";
+  status: "OPEN" | "COMPLETED" | "CANCELLED";
   order: {
     id: string;
     tableNo?: string;

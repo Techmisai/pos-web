@@ -67,3 +67,9 @@ export const clearOrderItemsApi = (
     `/orders/${orderId}/items`,
     { silent: true }
   );
+
+export const mergeOrdersApi = (
+  sourceOrderId: string,
+  targetOrderId: string
+) =>
+  api.post("/orders/merge", { sourceOrderId, targetOrderId });

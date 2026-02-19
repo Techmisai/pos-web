@@ -20,6 +20,7 @@ const ORDER_COLORS: Record<string, string> = {
   READY: "#259af9",
   COMPLETED: "#2e7d32",
   CANCELLED: "#424242",
+  MERGED: "#f4f800",
 };
 
 const TABLES_PER_PAGE = 12;
@@ -79,7 +80,7 @@ export function TableGrid() {
       o =>
         o.orderType === "DINE_IN" &&
         o.tableNo &&
-        ["COMPLETED", "CANCELLED"].includes(o.status)
+        ["COMPLETED", "CANCELLED", "MERGED"].includes(o.status)
     )
     .sort(
       (a, b) =>
@@ -110,7 +111,7 @@ export function TableGrid() {
     if (
       res.data &&
       res.data.id &&
-      !["COMPLETED", "CANCELLED"].includes(res.data.status)
+      !["COMPLETED", "CANCELLED", "MERGED"].includes(res.data.status)
     ) {
       loadOrder(res.data, res.data.items ?? []);
 
@@ -140,7 +141,7 @@ export function TableGrid() {
       o =>
         o.orderType === "DINE_IN" &&
         o.tableNo === tableName &&
-        !["COMPLETED", "CANCELLED"].includes(o.status)
+        !["COMPLETED", "CANCELLED", "MERGED"].includes(o.status)
     );
 
   useEffect(() => {
@@ -442,7 +443,7 @@ export function TableGrid() {
                 }}
               >
                 <strong>
-                  Table {o.tableNo} – {o.sequence}
+                  Table {o.tableNo} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
                 </strong>
 
                 <div

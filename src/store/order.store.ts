@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { Order, OrderItem, OrderType, QOType } from "@/domain";
 import {
   createOrder,
+  mergeOrdersApi,
   addItemToOrder,
   getTodayActiveOrders,
   updateOrderItemQty,
@@ -25,6 +26,7 @@ interface OrderState {
   showOrderDialog: boolean;
 
   createNewOrder: (type: OrderType, tableNo?: string, qoType?: QOType) => Promise<Order>;
+  mergeOrders: (sourceOrderId: string, targetOrderId: string) => Promise<void>;
   addItem: (menuItemId: string, qty: number) => Promise<void>;
   updateItemQty: (orderItemId: string, delta: 1 | -1) => Promise<void>;
   removeItem: (orderItemId: string) => Promise<void>;
@@ -59,6 +61,21 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       sentToKitchen: false,
     });
     return res.data;
+  },
+
+  mergeOrders: async (sourceOrderId, targetOrderId) => {
+    await mergeOrdersApi(sourceOrderId, targetOrderId);
+
+    const { activeOrders, order } = get();
+    const updatedActive = activeOrders.filter(
+      (o) => o.id !== sourceOrderId
+    );
+
+    set({ activeOrders: updatedActive });
+    
+    if (order?.id === sourceOrderId) {
+      await get().loadOrderWithBill(targetOrderId);
+    }
   },
 
   addItem: async (menuItemId, qty) => {
@@ -230,7 +247,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     const res = await getOrderWithBill(orderId);
 
     set({
-      order: res.data.order,
+      order: res.data.order as Order,
       items: res.data.items,
       sentToKitchen: false,
     });
@@ -246,7 +263,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
     set({ order: { ...order, status } });
 
-    if (["COMPLETED", "CANCELLED"].includes(status)) {
+    if (["COMPLETED", "CANCELLED", "MERGED"].includes(status)) {
       const kitchenStore = require("./kitchen.store");
       kitchenStore.useKitchenStore.setState(state => {
         const { [order.id]: _, ...rest } = state.summaries;
