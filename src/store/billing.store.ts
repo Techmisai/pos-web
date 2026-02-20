@@ -54,17 +54,41 @@ function recalcBillTotals(bill: ComputedBill, get?: any): ComputedBill {
 
   bill = freezeBillBase(bill, get);
 
-  const addonsTotal = (bill.addons ?? []).reduce(
-    (s: number, a: any) =>
-      s + (a.type?.amount ?? a.amount ?? 0) * a.quantity,
-    0
-  );
+  let taxableAddonTotal = 0;
+  let nonTaxableAddonTotal = 0;
 
-  const subtotal = (bill._baseSubtotal ?? bill.subtotal) + addonsTotal;
+  for (const a of bill.addons ?? []) {
+    const price = a.type?.amount ?? a.amount ?? 0;
+    const total = price * a.quantity;
+
+    if (a.type?.isGstApplicable)
+      taxableAddonTotal += total;
+    else
+      nonTaxableAddonTotal += total;
+  }
+
+  const subtotal =
+    (bill._baseSubtotal ?? bill.subtotal) +
+    taxableAddonTotal +
+    nonTaxableAddonTotal;
+
   const serviceCharge = Math.round(subtotal * (bill._servicePercent ?? 0));
-  const taxable = subtotal + serviceCharge + bill.parcelCharge;
-  const gstAmount = Math.round((taxable * bill.gstRate) / 100);
-  const total = subtotal + serviceCharge + gstAmount + bill.parcelCharge;
+
+  const taxableBase =
+    (bill._baseSubtotal ?? bill.subtotal) +
+    taxableAddonTotal +
+    serviceCharge +
+    bill.parcelCharge;
+
+  const gstAmount = Math.round((taxableBase * bill.gstRate) / 100);
+
+  const total =
+    (bill._baseSubtotal ?? bill.subtotal) +
+    taxableAddonTotal +
+    serviceCharge +
+    gstAmount +
+    bill.parcelCharge +
+    nonTaxableAddonTotal;
 
   return {
     ...bill,

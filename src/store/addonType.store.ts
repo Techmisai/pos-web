@@ -21,7 +21,7 @@ type AddonState = {
   reorderLocal: (list: AddonType[]) => void;
 
   addAddon: (name: string, amount: number) => Promise<void>;
-  editAddon: (id: string, data: { name?: string; amount?: number }) => Promise<void>;
+  editAddon: (id: string, data: { name?: string; amount?: number; isGstApplicable?: boolean }) => Promise<void>;
   toggleAddon: (id: string, isActive: boolean) => Promise<void>;
   removeAddon: (id: string) => Promise<void>;
 };

@@ -24,9 +24,17 @@ export default function RefundsPage() {
           LIMIT
         );
 
-        setOrders(res.data.data);
+        const list = res.data.data;
+
+        setOrders(list);
         setTotalPages(res.data.pagination.totalPages);
-        setSelectedOrder(null);
+
+        if (list.length > 0) {
+          setSelectedOrder(list[0]);
+        }
+        else {
+          setSelectedOrder(null);
+        }
       }
       finally {
         setLoading(false);

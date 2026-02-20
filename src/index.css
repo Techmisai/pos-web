@@ -1055,7 +1055,7 @@ button:focus-visible {
 ========================= */
 
 .addon-row {
-  grid-template-columns: 40px 1fr 120px 120px 120px !important;
+  grid-template-columns: 40px 1fr 120px 120px 120px 120px !important;
   height: 48px;
   align-items: center;
 }
@@ -1063,7 +1063,7 @@ button:focus-visible {
 .menu-table-row.addon-row,
 .menu-table-header.addon-row {
   display: grid;
-  grid-template-columns: 40px 1fr 120px 120px 120px;
+  grid-template-columns: 40px 1fr 120px 120px 120px 120px;
   padding: 0;
   margin: 0;
   box-sizing: border-box;

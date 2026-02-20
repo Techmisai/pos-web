@@ -65,11 +65,11 @@ export default function KitchenPage() {
         <div className="menu-grid pos-scroll">
           {tickets.map((t) => {
             const isClosed = t.status === "COMPLETED" || t.status === "CANCELLED";
-            const canComplete = t.items.every(
-              (i) =>
-                i.status === "DONE" ||
-                i.status === "CANCELLED"
-            );
+            // const canComplete = t.items.every(
+            //   (i) =>
+            //     i.status === "DONE" ||
+            //     i.status === "CANCELLED"
+            // );
 
             return (
               <div
@@ -116,7 +116,8 @@ export default function KitchenPage() {
                       <div style={{ display: "flex", gap: 4 }}>
                         {i.status === "PENDING" && (
                           <button
-                            disabled={isClosed || !canComplete}
+                            // disabled={isClosed || !canComplete}
+                            disabled={isClosed}
                             onClick={() => updateItemStatus(i.id, "PREPARING")}
                             style={{
                               marginLeft: "6px",
@@ -183,7 +184,7 @@ export default function KitchenPage() {
                   {/* COMPLETE */}
                   <button
                     onClick={() => completeTicket(t.id)}
-                    disabled={!canComplete}
+                    // disabled={!canComplete}
                     style={{
                       flex: 1,
                       padding: "10px 12px",
@@ -191,9 +192,11 @@ export default function KitchenPage() {
                       fontWeight: 700,
                       borderRadius: "8px",
                       border: "none",
-                      backgroundColor: canComplete ? "#2563eb" : "#94a3b8",
+                      // backgroundColor: canComplete ? "#2563eb" : "#94a3b8",
+                      backgroundColor: "#2563eb",
                       color: "#fff",
-                      cursor: canComplete ? "pointer" : "not-allowed",
+                      // cursor: canComplete ? "pointer" : "not-allowed",
+                      cursor: "pointer",
                     }}
                   >
                     Complete

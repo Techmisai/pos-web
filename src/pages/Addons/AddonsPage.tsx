@@ -99,6 +99,7 @@ export default function AddonsPage() {
         <div className="addon-cell drag" />
         <div className="addon-cell name"><div className="cell-content">Name</div></div>
         <div className="addon-cell amount"><div className="cell-content">Amount</div></div>
+        <div className="addon-cell gst"><div className="cell-content">GST</div></div>
         <div className="addon-cell active"><div className="cell-content">Active</div></div>
         <div className="addon-cell actions"><div className="cell-content">Actions</div></div>
       </div>
@@ -141,6 +142,19 @@ export default function AddonsPage() {
                       ) : (
                         `₹${a.amount}`
                       )}
+                    </div>
+                  </div>
+
+                  <div className="addon-cell gst">
+                    <div className="cell-content">
+                      <label className="pos-toggle">
+                        <input
+                          type="checkbox"
+                          checked={a.isGstApplicable}
+                          onChange={(e) => editAddon(a.id, { isGstApplicable: e.target.checked })}
+                        />
+                        <span className="slider" />
+                      </label>
                     </div>
                   </div>
 

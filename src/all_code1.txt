@@ -1,0 +1,2809 @@
+import { AddonType } from "@/domain/addonType";
+import { api } from "./http";
+
+export async function fetchAddonTypes(): Promise<AddonType[]> {
+  const res = await api.get("/addon-types");
+  return res.data;
+}
+
+export async function fetchAllAddonTypes(): Promise<AddonType[]> {
+  const res = await api.get("/addon-types/all", { silent: true });
+  return res.data;
+}
+
+export async function createAddonType(data: {
+  name: string;
+  amount: number;
+}) {
+  const res = await api.post("/addon-types", data);
+  return res.data;
+}
+
+export async function updateAddonType(
+  id: string,
+  data: Partial<Pick<AddonType, "name" | "amount">>
+) {
+  const res = await api.patch(`/addon-types/${id}`, data, { silent: true });
+  return res.data;
+}
+
+export async function setAddonAvailability(id: string, isActive: boolean) {
+  const res = await api.patch(`/addon-types/${id}`, { isActive }, { silent: true });
+  return res.data;
+}
+
+export async function deleteAddonType(id: string) {
+  const res = await api.delete(`/addon-types/${id}`);
+  return res.data;
+}
+
+export async function reorderAddonTypes(
+  list: { id: string; sortOrder: number }[]
+) {
+  const res = await api.patch("/addon-types/reorder", list, { silent: true });
+  return res.data;
+}
+import { api } from "./http";
+
+export async function loginApi(
+  name: string,
+  password: string
+) {
+  const res = await api.post("/users/login", {
+    name,
+    password,
+  });
+
+  return res.data;
+}
+import { api } from "./http";
+
+export async function addBillAddon(billId: string, typeId: string) {
+  const res = await api.post(`/bills/${billId}/addons`, { typeId }, { silent: true });
+  return res.data;
+}
+
+export async function updateBillAddon(billId: string, typeId: string, delta: number) {
+  const res = await api.patch(`/bills/${billId}/addons`, { typeId, delta }, { silent: true });
+  return res.data;
+}
+import { api } from "./http";
+import { Bill } from "@/domain";
+
+export const generateBill = (orderId: string) =>
+  api.post<Bill>(`/orders/${orderId}/bill`);
+
+export const addPayment = (
+  billId: string,
+  amount: number,
+  mode: "CASH" | "UPI" | "CARD"
+) =>
+  api.post(`/bills/${billId}/payments`, { amount, mode });
+
+export const cancelBillApi = (billId: string, reason: string) =>
+  api.post(`/bills/${billId}/cancel`, { reason });
+
+export const getBillByOrder = (orderId: string) =>
+  api.get(`/orders/${orderId}/bill`);
+import { api } from "./http";
+
+export interface Category {
+  id: string;
+  name: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export const getCategories = () =>
+  api.get<Category[]>("/categories");
+
+export const createCategory = (name: string) =>
+  api.post<Category>("/categories", { name });
+
+export const updateCategory = (
+  id: string,
+  data: {
+    name?: string;
+    isActive?: boolean;
+  }
+) =>
+  api.put<Category>(`/categories/${id}`, data);
+
+export const deleteCategory = (id: string) =>
+  api.delete(`/categories/${id}`);
+import { DashboardSummary } from "@/domain/dashboard";
+import { api } from "./http";
+
+export const getDashboardSummary = () =>
+  api.get<DashboardSummary>("/dashboard/summary");
+
+export const closeDayApi = () =>
+  api.post("/day-close");
+import { api } from "./http";
+
+export type ExternalMenuMapRow = {
+  menuItemId: string;
+  platform: "SWIGGY" | "ZOMATO";
+  externalItemId: string;
+};
+
+export const getExternalMenuMap = () =>
+  api.get<ExternalMenuMapRow[]>("/external/menu-map");
+
+export const saveExternalMenuMap = (
+  menuItemId: string,
+  platform: "SWIGGY" | "ZOMATO",
+  externalItemIds: string[]
+) =>
+  api.post("/external/menu-map", {
+    menuItemId,
+    platform,
+    externalItemIds,
+  });
+import axios from "axios";
+import { useAuthStore } from "@/store/auth.store";
+import { useUIStore } from "@/store/ui.store";
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE,
+  timeout: 10000,
+});
+
+api.interceptors.request.use(
+  (config) => {
+    const user = useAuthStore.getState().user;
+    const ui = useUIStore.getState();
+
+    if (!config.silent) {
+      ui.showLoading();
+    }
+
+    if (user) {
+      config.headers["x-user-id"] = user.id;
+    }
+
+    return config;
+  },
+  (error) => {
+    useUIStore.getState().hideLoading();
+    return Promise.reject(error);
+  }
+);
+
+api.interceptors.response.use(
+  (response) => {
+    const ui = useUIStore.getState();
+
+    if (!response.config.silent) {
+      ui.hideLoading();
+    }
+
+    if (
+      response.config.method &&
+      ["post", "patch", "delete"].includes(
+        response.config.method
+      )
+    ) {
+      if (response.data?.message) {
+        ui.notifySuccess(response.data.message);
+      }
+    }
+
+    return response;
+  },
+  (error) => {
+    const ui = useUIStore.getState();
+
+    if (!error.config?.silent) {
+      ui.hideLoading();
+    }
+
+    if (!error.response) {
+      ui.notifyError(
+        "Service error, Check the running service."
+      );
+      return Promise.reject(error);
+    }
+
+    const { status, data } = error.response;
+
+    if (status === 401) {
+      ui.notifyError(
+        "Session expired. Please login again."
+      );
+      useAuthStore.getState().clearUser?.();
+    }
+    else if (status === 403) {
+      ui.notifyError(
+        "You don’t have permission for this action."
+      );
+    }
+    else {
+      ui.notifyError(
+        data?.message || "Something went wrong"
+      );
+    }
+
+    return Promise.reject(error);
+  }
+);
+export * from "./menu.api";
+export * from "./orders.api";
+export * from "./billing.api";
+export * from "./tables.api";
+export * from "./kitchen.api";
+export * from "./tables.api";
+export * from "./externalMenu.api";
+export * from "./settings.api";
+export * from "./session.api";
+export * from "./reports.api";
+export * from "./dashboard.api";
+export * from "./auth.api"
+export * from "./refund.api";
+export * from "./category.api";
+import { KitchenItem, KitchenOrderSummary, KitchenTicket } from "@/domain/kitchen";
+import { api } from "./http";
+
+export const getKitchenOrders = () =>
+  api.get<KitchenTicket[]>("/kitchen/orders", { silent: true });
+
+export const updateKitchenItemStatus = (
+  itemId: string,
+  status: KitchenItem["status"]
+) =>
+  api.patch(`/kitchen/items/${itemId}/status`, { status }, { silent: true });
+
+export const completeKitchenTicket = (ticketId: string) =>
+  api.post(`/kitchen/ticket/${ticketId}/complete`, { silent: true });
+
+export const sendToKitchenApi = (orderId: string) =>
+  api.post(`/kitchen/send/${orderId}`);
+
+export const getKitchenOrderSummary = (orderId: string) =>
+  api.get<KitchenOrderSummary>(`/kitchen/order/${orderId}/summary`, { silent: true });
+
+export const notifyCaptainApi = (orderId: string) =>
+  api.post(`/kitchen/order/${orderId}/notify-captain`, { silent: true });
+
+export const completeAllKitchenTickets = () =>
+  api.post("/kitchen/complete-all");
+
+export const cancelKitchenTicket = (
+  ticketId: string,
+  reason: string
+) =>
+  api.post(
+    `/kitchen/ticket/${ticketId}/cancel`,
+    { reason },
+    { silent: true }
+  );
+import { api } from "./http";
+import { MenuItem } from "@/domain";
+
+export const getMenuItems = () =>
+  api.get<MenuItem[]>("/menu/items");
+
+export const getAllMenuItems = () =>
+  api.get<MenuItem[]>("/menu/items/all");
+
+export const createMenuItem = (
+  name: string,
+  price: number,
+  session: string,
+  parcelPrice: number | undefined,
+  premiumPrice: number | undefined,
+  categoryId: string
+) =>
+  api.post<MenuItem>("/menu/items", {
+    name,
+    price,
+    session,
+    parcelPrice,
+    premiumPrice,
+    categoryId,
+  });
+
+export const updateMenuItem = (
+  id: string,
+  data: {
+    name?: string;
+    price?: number;
+    parcelPrice?: number;
+    premiumPrice?: number;
+    session?: string;
+    categoryId?: string;
+  }
+) =>
+  api.patch<MenuItem>(`/menu/items/${id}`, data);
+
+export const toggleMenuItem = (
+  id: string,
+  isEnabled: boolean
+) =>
+  api.patch<MenuItem>(
+    `/menu/items/${id}/enable`,
+    { isEnabled },
+    { silent: true }
+  );
+
+export const toggleSessionOverride = (
+  id: string,
+  sessionOverride: boolean
+) =>
+  api.patch<MenuItem>(
+    `/menu/items/${id}/sessionOverride`,
+    { sessionOverride },
+    { silent: true }
+  );
+
+export const deleteMenuItem = (id: string) =>
+  api.delete(`/menu/items/${id}`);
+import { api } from "./http";
+import { Bill, Order, OrderItem, OrderType, QOType } from "@/domain";
+
+export const createOrder = (
+  orderType: OrderType,
+  tableNo?: string,
+  qoType?: QOType
+) =>
+  api.post<Order>("/orders", { orderType, tableNo, qoType });
+
+export const addItemToOrder = (
+  orderId: string,
+  menuItemId: string,
+  qty: number,
+  notes?: string
+) =>
+  api.post<OrderItem>(`/orders/${orderId}/items`, 
+    { menuItemId, qty, notes }, { silent: true });
+
+export const updateOrderItemQty = (
+  orderItemId: string,
+  delta: 1 | -1
+) =>
+  api.patch(`/orders/items/${orderItemId}/qty`,
+    { delta }, { silent: true });
+
+export const getOrderWithBill = (orderId: string) =>
+  api.get<{
+    order: Order;
+    items: OrderItem[];
+    bill: Bill | null;
+  }>(`/orders/${orderId}/with-bill`);
+
+export const updateOrderStatus = (
+  orderId: string,
+  status: string
+) =>
+  api.patch(`/orders/${orderId}/status`, { status });
+
+export const getActiveOrders = () =>
+  api.get<Order[]>("/orders?active=true", { silent: true });
+
+export const cancelOrderApi = (orderId: string, reason: string) =>
+  api.post(`/orders/${orderId}/cancel`, { reason });
+
+export const getOrderByTable = (tableNo: string) =>
+  api.get(`/orders/by-table/${tableNo}`);
+
+export const getTodayActiveOrders = () =>
+  api.get("/orders/today", { silent: true });
+
+export const completeDeliveryOrderApi = (orderId: string) =>
+  api.patch(`/orders/${orderId}/delivery-complete`);
+
+export const deleteOrderItem = (
+  orderItemId: string
+) =>
+  api.delete(
+    `/orders/items/${orderItemId}`,
+    { silent: true }
+  );
+
+export const clearOrderItemsApi = (
+  orderId: string
+) =>
+  api.delete(
+    `/orders/${orderId}/items`,
+    { silent: true }
+  );
+
+export const mergeOrdersApi = (
+  sourceOrderId: string,
+  targetOrderId: string
+) =>
+  api.post("/orders/merge", { sourceOrderId, targetOrderId });
+import { Refund } from "@/domain";
+import { api } from "./http";
+
+export type RefundOrderInput = {
+  billId?: string;
+  amount: number;
+  mode: "CASH" | "UPI" | "CARD" | "AGGREGATOR";
+  reason: string;
+};
+
+export const getRefundHistoryOrdersApi = (
+  days = 30,
+  page = 1,
+  limit = 20
+) =>
+  api.get(
+    `/refunds/history?days=${days}&page=${page}&limit=${limit}`,
+    { silent: true }
+  );
+
+export const getOrderRefundsApi = (orderId: string) =>
+  api.get<Refund[]>(`/orders/${orderId}/refunds`, { silent: true });
+
+export const refundOrderApi = (
+  orderId: string,
+  data: RefundOrderInput
+) =>
+  api.post<Refund>(`/orders/${orderId}/refund`, data);
+import { api } from "./http";
+
+export const getOrdersReport = (params: any) =>
+  api.get("/reports/orders", { params });
+
+export const getOrderItemsReport = (params: any) =>
+  api.get("/reports/order-items", { params });
+
+export const getBillsReport = (params: any) =>
+  api.get("/reports/bills", { params });
+
+export const getPaymentsReport = (params: any) =>
+  api.get("/reports/payments", { params });
+
+export const getRefundsReport = (params: any) =>
+  api.get("/reports/refunds", { params });
+import { Session } from "@/domain/session";
+import { api } from "./http";
+
+export const getSessions = () =>
+  api.get<Session[]>("/sessions");
+
+export const getAllSessions = () =>
+  api.get<Session[]>("/sessions/all");
+
+export const createSession = (name: string) =>
+  api.post<Session>("/sessions", { name });
+
+export const updateSession = (id: string, name: string) =>
+  api.patch<Session>(`/sessions/${id}`, { name });
+
+export const switchSession = (name: string) =>
+  api.post<Session>("/sessions/switch", { name });
+
+export const deleteSession = (id: string) =>
+  api.delete(`/sessions/${id}`);
+
+export const updateSessionTiming = (
+  id: string,
+  startTime: string,
+  endTime: string
+) =>
+  api.patch<Session>(`/sessions/${id}`, {
+    startTime,
+    endTime,
+  });
+
+export const deactivateAllSessions = () =>
+  api.post<{
+    message: string;
+    deactivatedCount: number;
+  }>("/sessions/deactivate-all");
+import { Setting } from "@/domain/settings";
+import { api } from "./http";
+
+export const getAllSettings = () =>
+  api.get<Setting[]>("/settings");
+
+export const getSetting = async <T = any>(key: string): Promise<T> => {
+  const res = await api.get<T>(`/settings/${key}`);
+  return res.data;
+};
+
+export const updateSetting = (key: string, value: any) =>
+  api.patch(`/settings/${key}`, { value });
+import { api } from "./http";
+import { Table } from "@/domain/table";
+
+/* ───────────────────────── TABLES ───────────────────────── */
+
+export const getTables = () =>
+  api.get<Table[]>("/tables", { silent: true });
+
+export const getAllTables = () =>
+  api.get<Table[]>("/tables/all");
+
+export const createTable = (
+  name: string,
+  capacity?: number,
+  isPremium?: boolean,
+  categoryId?: string | null
+) =>
+  api.post<Table>("/tables", {
+    name,
+    capacity,
+    isPremium,
+    categoryId,
+  });
+
+export const updateTable = (
+  tableId: string,
+  data: {
+    name?: string;
+    capacity?: number;
+    isPremium?: boolean;
+    categoryId?: string | null;
+  }
+) =>
+  api.patch<Table>(`/tables/${tableId}`, data);
+
+export const updateTableStatus = (
+  tableId: string,
+  status: "FREE" | "OCCUPIED" | "BILLING" | "MAINTENANCE"
+) =>
+  api.patch<Table>(`/tables/${tableId}/status`, { status });
+
+export const setTableActive = (
+  tableId: string,
+  isActive: boolean
+) =>
+  api.patch<Table>(`/tables/${tableId}/enable`, {
+    isActive,
+  });
+
+export const disableTable = (tableId: string) =>
+  api.delete(`/tables/${tableId}`);
+
+
+/* ───────────────────── TABLE CATEGORIES ───────────────────── */
+
+export interface TableCategory {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+export const getTableCategories = () =>
+  api.get<TableCategory[]>("/table-categories");
+
+export const createTableCategory = (name: string) =>
+  api.post<TableCategory>("/table-categories", { name });
+
+export const updateTableCategory = (
+  id: string,
+  data: { name?: string; isActive?: boolean }
+) =>
+  api.patch<TableCategory>(`/table-categories/${id}`, data);
+
+export const disableTableCategory = (id: string) =>
+  api.delete(`/table-categories/${id}`);
+import { api } from "@/api/http";
+import { User } from "@/domain/user";
+
+export async function getUsers(): Promise<User[]> {
+  const res = await api.get("/users");
+  return res.data;
+}
+
+export async function createUser(data: {
+  name: string;
+  password: string;
+  role: string;
+}) {
+  return api.post("/users", data);
+}
+
+export async function updateUser(
+  id: string,
+  data: { name?: string; password?: string; role?: string }
+) {
+  return api.patch(`/users/${id}`, data);
+}
+
+export async function setUserActive(id: string, isActive: boolean) {
+  return api.patch(`/users/${id}/active`, { isActive });
+}
+
+export async function deleteUser(id: string) {
+  return api.delete(`/users/${id}`);
+}
+export type AddonType = {
+  id: string;
+  name: string;
+  amount: number;
+  isActive: boolean;
+  isDeleted: boolean;
+  isGstApplicable: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export interface BillAddon {
+  id: string;
+  typeId: string;
+  quantity: number;
+  amount: number;
+  type: {
+    id: string;
+    name: string;
+    amount: number;
+    isGstApplicable: boolean;
+  };
+}
+import { BillAddon } from "./addonType";
+
+export interface Bill {
+  id: string;
+  orderId: string;
+  billNo: string;
+  total: number;
+  subtotal: number;
+  parcelCharge: number;
+  serviceCharge: number;
+  gstRate: number;
+  gstAmount: number;
+  addons: BillAddon[];
+  createdAt: string;
+}
+export type SalesSummary = {
+  gross: number;
+  refund: number;
+  net: number;
+  cash: number;
+  upi: number;
+  card: number;
+};
+
+export type DayClose = {
+  date: string;
+  totalSales: number;
+  cashTotal: number;
+  upiTotal: number;
+  cardTotal: number;
+  refundTotal: number;
+};
+
+export type AuditLog = {
+  id: string;
+  action: string;
+  reason?: string;
+  createdAt: string;
+};
+
+export type DashboardSummary = {
+  sales: SalesSummary;
+  lastDayClose: DayClose | null;
+  audits: AuditLog[];
+};
+export * from "./order";
+export * from "./orderItem";
+export * from "./menu";
+export * from "./bill";
+export * from "./table";
+export * from "./kitchen";
+export * from "./session";
+export * from "./dashboard";
+export * from "./settings";
+export * from "./refund";
+import { OrderType, QOType } from "./order";
+
+export interface KitchenItem {
+  id: string;
+  qty: number;
+  status: "PENDING" | "PREPARING" | "DONE" | "CANCELLED";
+  orderItem: {
+    id: string;
+    menuItem: {
+      name: string;
+    };
+  };
+}
+
+export interface KitchenTicket {
+  id: string;
+  orderId: string;
+  status: "OPEN" | "COMPLETED" | "CANCELLED";
+  order: {
+    id: string;
+    tableNo?: string;
+    orderType: OrderType;
+    qoType?: QOType;
+  };
+  items: KitchenItem[];
+}
+
+export type KitchenOrderSummary = {
+  orderId: string;
+  totalItems: number;
+  doneItems: number;
+  pendingItems: number;
+  isReady: boolean;
+  isCapNotified: boolean;
+};
+export interface MenuItem {
+  id: string;
+  serialNo: number;
+  name: string;
+  price: number;
+  parcelPrice: number;
+  premiumPrice: number;
+  session: string;
+  isEnabled: boolean;
+  isActive: boolean;
+  sessionOverride: boolean;
+  categoryId: string;
+  category: {
+    id: string;
+    name: string;
+  };
+}
+import { OrderItem } from "./orderItem";
+
+export type OrderType = "DINE_IN" | "QO" | "DELIVERY";
+
+export type QOType = "PARCEL" | "SELF_SERVICE";
+
+export type OrderStatus =
+  | "CREATED"
+  | "SENT_TO_KITCHEN"
+  | "PREPARING"
+  | "READY"
+  | "MERGED"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type OrderSource = "POS" | "SWIGGY" | "ZOMATO";
+
+export interface Order {
+  id: string;
+  orderType: OrderType;
+  qoType?: QOType;
+  
+  status: OrderStatus;
+  tableNo?: string;
+
+  source: OrderSource;
+  externalOrderId?: string;
+
+  totalAmount: number;
+  items?: OrderItem[];
+  sequence?: number;
+  createdAt: string;
+
+  mergedInto?: string | null;
+}
+export type PriceSource = "NORMAL" | "PARCEL" | "PREMIUM";
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  menuItemId: string;
+  qty: number;
+  price: number;
+  isParcelOrigin: boolean;
+  priceSource: PriceSource;
+
+  menuItem?: {
+    id: string;
+    name: string;
+    serialNo?: number;
+    price: number;
+    parcelPrice?: number | null;
+    premiumPrice?: number | null;
+    isEnabled: boolean;
+    isActive: boolean;
+    session?: string;
+    createdAt: string;
+  };
+}
+export type Refund = {
+  id: string;
+  orderId: string;
+  billId?: string;
+  amount: number;
+  mode: "CASH" | "UPI" | "CARD" | "AGGREGATOR";
+  reason: string;
+  createdAt: string;
+};
+export interface Session {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  isDeleted: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+export type Setting = {
+  key: string;
+  value: any;
+};
+
+export interface GstSetting {
+  enabled: boolean;
+  rate: number;
+  rounding?: "NEAREST" | "UP" | "DOWN";
+  priceIncludesTax?: boolean;
+}
+
+export const QO_TYPE_OPTIONS = [
+  { label: "None", value: 0 },
+  { label: "PARCEL", value: 1 },
+  { label: "SELF SERVICE", value: 2 },
+];
+export type TableStatus =
+  | "FREE"
+  | "OCCUPIED"
+  | "BILLING"
+  | "MAINTENANCE";
+
+export interface TableCategory {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+export interface Table {
+  id: string;
+  name: string;
+  capacity?: number;
+  isPremium: boolean;
+  categoryId?: string | null;
+  category?: TableCategory;
+  isActive: boolean;
+  status: TableStatus;
+}
+export type User = {
+  id: string;
+  name: string;
+  role: string;
+  isActive: boolean;
+  password?: string;
+};
+import { useMenuStore } from "@/store/menu.store";
+
+let menuLoadTriggered = false;
+
+export function getMenuNameById(
+  menuItemId: string,
+  fallback = "Item"
+) {
+  const items = useMenuStore.getState().items;
+  return items.find((m) => m.id === menuItemId)?.name ?? fallback;
+}
+import { useEffect } from "react";
+
+type Props = {
+  bill: any;
+  remaining: number;
+  payments: any[];
+  PAYMENT_MODES: string[];
+  setShowPayments: (v: boolean) => void;
+  sendToKitchen: () => void;
+  generateBill: () => void;
+  addPaymentRow: () => void;
+  confirmPayment: () => void;
+  goBackToOrders: () => void;
+  updatePayment: (
+    index: number,
+    key: string,
+    value: any
+  ) => void;
+};
+
+export function usePOSShortcuts({
+  bill,
+  remaining,
+  payments,
+  PAYMENT_MODES,
+  setShowPayments,
+  sendToKitchen,
+  generateBill,
+  addPaymentRow,
+  confirmPayment,
+  goBackToOrders,
+  updatePayment,
+}: Props) {
+  useEffect(() => {
+    const playBeep = (
+      type: "success" | "error" | "normal" = "normal"
+    ) => {
+      const ctx = new (window.AudioContext ||
+        (window as any).webkitAudioContext)();
+
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.type = "sine";
+
+      if (type === "success") oscillator.frequency.value = 1000;
+      else if (type === "error") oscillator.frequency.value = 400;
+      else oscillator.frequency.value = 700;
+
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        ctx.currentTime + 0.1
+      );
+
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.1);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+
+      const isTyping =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT";
+
+      if (e.code === "NumpadDivide") {
+        e.preventDefault();
+        playBeep();
+        sendToKitchen();
+        return;
+      }
+
+      if (e.code === "NumpadMultiply") {
+        e.preventDefault();
+        if (!bill) {
+          playBeep();
+          generateBill();
+        } else {
+          playBeep("error");
+        }
+        return;
+      }
+
+      if (e.code === "NumpadAdd") {
+        e.preventDefault();
+        playBeep();
+        addPaymentRow();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        playBeep();
+        goBackToOrders();
+        return;
+      }
+
+      if (e.key === "Enter" || e.code === "NumpadEnter") {
+        if (!bill) return;
+
+        if (remaining !== 0) {
+          playBeep("error");
+          return;
+        }
+
+        if (!isTyping) {
+          e.preventDefault();
+          playBeep("success");
+          confirmPayment();
+        }
+
+        return;
+      }
+
+      if (!isTyping && bill && payments.length > 0) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          setShowPayments(true);
+
+          const index = 0;
+          const currentMode = payments[index].mode;
+          const currentIndex =
+            PAYMENT_MODES.indexOf(currentMode);
+
+          let newIndex = currentIndex;
+
+          if (e.key === "ArrowDown")
+            newIndex =
+              (currentIndex + 1) %
+              PAYMENT_MODES.length;
+
+          if (e.key === "ArrowUp")
+            newIndex =
+              (currentIndex - 1 +
+                PAYMENT_MODES.length) %
+              PAYMENT_MODES.length;
+
+          updatePayment(
+            index,
+            "mode",
+            PAYMENT_MODES[newIndex]
+          );
+
+          playBeep();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [
+    bill,
+    remaining,
+    payments,
+    PAYMENT_MODES,
+    sendToKitchen,
+    generateBill,
+    addPaymentRow,
+    confirmPayment,
+    goBackToOrders,
+    updatePayment,
+  ]);
+}
+export type ReportType =
+  | "orders"
+  | "order-items"
+  | "bills"
+  | "payments"
+  | "refunds";
+
+type Column = {
+  label: string;
+  key: string;
+  format?: (v: any, row?: any) => string;
+};
+
+const dateTime = (v?: string | Date) =>
+  v ? new Date(v).toLocaleString() : "—";
+
+const currency = (v?: number) =>
+  typeof v === "number" ? `₹${v.toFixed(2)}` : "—";
+
+const durationFromNow = (v?: string | Date) => {
+  if (!v) return "—";
+
+  const start = new Date(v).getTime();
+  const now = Date.now();
+
+  if (isNaN(start)) return "—";
+
+  const diffMs = now - start;
+  const mins = Math.floor(diffMs / 60000);
+  const hours = Math.floor(mins / 60);
+  const days = Math.floor(hours / 24);
+  const months = Math.floor(days / 30);
+
+  if (months > 0) return `${months} mo`;
+  if (days > 0) return `${days} d`;
+  if (hours > 0) return `${hours} h`;
+  return `${mins} min`;
+};
+
+export const REPORT_COLUMNS: Record<ReportType, Column[]> = {
+  orders: [
+    { label: "Order ID", key: "id" },
+    {
+      label: "Type",
+      key: "orderType",
+        format: (_: any, row?: any) =>
+          row?.orderType === "QO"
+            ? `QO (${row?.qoType ?? "—"})`
+            : row?.orderType ?? "—",
+
+    },
+    { label: "Status", key: "status" },
+    { label: "Amount", key: "totalAmount", format: currency },
+    { label: "Session", key: "session" },
+    { label: "Duration", key: "createdAt", format: durationFromNow },
+    { label: "Created At", key: "createdAt", format: dateTime },
+  ],
+
+  "order-items": [
+    { label: "Order ID", key: "order.id" },
+    { label: "Item", key: "menuItem.name" },
+    { label: "Qty", key: "qty" },
+    { label: "Price", key: "price", format: currency },
+    { label: "Order Type", key: "order.orderType" },
+    { label: "Status", key: "order.status" },
+    { label: "Table", key: "order.tableNo" },
+    { label: "Session", key: "order.session" },
+    { label: "Created At", key: "order.createdAt", format: dateTime },
+  ],
+
+  bills: [
+    { label: "Bill ID", key: "billId" },
+    { label: "Order ID", key: "order.id" },
+    { label: "Status", key: "billStatus" },
+    { label: "Total", key: "billTotal", format: currency },
+    { label: "Paid", key: "paidAmount", format: currency },
+    { label: "Balance", key: "balance", format: currency },
+    { label: "Order Type", key: "order.orderType" },
+    { label: "Table", key: "order.tableNo" },
+    { label: "Session", key: "order.session" },
+    { label: "Created At", key: "createdAt", format: dateTime },
+  ],
+
+  payments: [
+    { label: "Payment ID", key: "id" },
+    { label: "Bill ID", key: "billId" },
+    { label: "Amount", key: "amount", format: currency },
+    { label: "Mode", key: "mode" },
+    { label: "Order ID", key: "bill.order.id" },
+    { label: "Order Type", key: "bill.order.orderType" },
+    { label: "Session", key: "bill.order.session" },
+    { label: "Created At", key: "createdAt", format: dateTime },
+  ],
+
+  refunds: [
+    { label: "Refund ID", key: "refundId" },
+    { label: "Amount", key: "amount", format: currency },
+    { label: "Mode", key: "mode" },
+    { label: "Reason", key: "reason" },
+    { label: "Order ID", key: "order.id" },
+    { label: "Order Type", key: "order.orderType" },
+    { label: "Table", key: "order.tableNo" },
+    { label: "Session", key: "order.session" },
+    { label: "Bill ID", key: "bill.billId" },
+    { label: "Bill Total", key: "bill.billTotal", format: currency },
+    { label: "Bill Status", key: "bill.billStatus" },
+    { label: "Refunded At", key: "createdAt", format: dateTime },
+  ],
+};
+import { create } from "zustand";
+import {
+  fetchAllAddonTypes,
+  fetchAddonTypes,
+  createAddonType,
+  updateAddonType,
+  deleteAddonType,
+  setAddonAvailability,
+} from "../api/addonType.api";
+import { AddonType } from "@/domain/addonType";
+import { useBillingStore } from "./billing.store";
+
+type AddonState = {
+  billingAddons: AddonType[];
+  allAddons: AddonType[];
+  loading: boolean;
+
+  loadBillingAddons: () => Promise<void>;
+  loadAllAddons: () => Promise<void>;
+
+  reorderLocal: (list: AddonType[]) => void;
+
+  addAddon: (name: string, amount: number) => Promise<void>;
+  editAddon: (id: string, data: { name?: string; amount?: number; isGstApplicable?: boolean }) => Promise<void>;
+  toggleAddon: (id: string, isActive: boolean) => Promise<void>;
+  removeAddon: (id: string) => Promise<void>;
+};
+
+export const useAddonStore = create<AddonState>((set) => ({
+  billingAddons: [],
+  allAddons: [],
+  loading: false,
+
+  loadBillingAddons: async () => {
+    set({ loading: true });
+    try {
+      const data = await fetchAddonTypes();
+      set({ billingAddons: data });
+      useBillingStore.getState().setAddonCache(data);
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  loadAllAddons: async () => {
+    set({ loading: true });
+    try {
+      const data = await fetchAllAddonTypes();
+      set({ allAddons: data });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  reorderLocal: (list) => set({ allAddons: list }),
+
+  addAddon: async (name, amount) => {
+    await createAddonType({ name, amount });
+    const list = await fetchAllAddonTypes();
+    set({ allAddons: list });
+  },
+
+  editAddon: async (id, data) => {
+    await updateAddonType(id, data);
+    const list = await fetchAllAddonTypes();
+    set({ allAddons: list });
+  },
+
+  toggleAddon: async (id, isActive) => {
+    await setAddonAvailability(id, isActive);
+    const list = await fetchAllAddonTypes();
+    set({ allAddons: list });
+  },
+
+  removeAddon: async (id) => {
+    await deleteAddonType(id);
+    const list = await fetchAllAddonTypes();
+    set({ allAddons: list });
+  },
+}));
+import { create } from "zustand";
+
+export type AuthUser = {
+  id: string;
+  name: string;
+  role: string;
+};
+
+type AuthState = {
+  user: AuthUser | null;
+  hydrated: boolean;
+
+  setUser: (user: AuthUser) => void;
+  clearUser: () => void;
+  logout: () => void;
+  hydrate: () => void;
+};
+
+const STORAGE_KEY = "auth_user";
+
+export const useAuthStore = create<AuthState>((set) => ({
+  user: null,
+  hydrated: false,
+
+  setUser: (user) => {
+    set({ user });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+  },
+
+  clearUser: () => {
+    set({ user: null });
+    localStorage.removeItem(STORAGE_KEY);
+  },
+
+  logout: () => {
+    localStorage.removeItem(STORAGE_KEY);
+    set({ user: null });
+
+    if (window.location.pathname !== "/login") {
+      window.history.replaceState(null, "", "/login");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  },
+
+  hydrate: () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const user = JSON.parse(raw) as AuthUser;
+        set({ user, hydrated: true });
+        return;
+      }
+    }
+    catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    set({ user: null, hydrated: true });
+  },
+}));
+import { create } from "zustand";
+import { generateBill, addPayment, cancelBillApi, getBillByOrder } from "@/api/billing.api";
+import { Bill } from "@/domain";
+import { updateBillAddon } from "@/api/billAddon.api";
+
+type ComputedBill = Bill & {
+  __frozen?: boolean;
+  _baseSubtotal?: number;
+  _servicePercent?: number;
+};
+
+function computeAddonQtyMap(bill: ComputedBill | null) {
+  const map: Record<string, number> = {};
+  if (!bill?.addons) return map;
+  for (const a of bill.addons) {
+    const id = String(a.typeId ?? a.type?.id);
+    map[id] = a.quantity;
+  }
+  return map;
+}
+
+function freezeBillBase(bill: ComputedBill, get?: any): ComputedBill {
+  if (!bill) return bill;
+  if (bill.__frozen) return bill;
+
+  if (get) {
+    const cache = get().addonCache;
+    const hasUnknownAddon = (bill.addons ?? []).some(
+      (a: any) => !a.type?.amount && cache?.billingAddons?.length
+    );
+    if (hasUnknownAddon) return bill;
+  }
+
+  const addonsTotal = (bill.addons ?? []).reduce(
+    (s: number, a: any) =>
+      s + (a.type?.amount ?? a.amount ?? 0) * a.quantity,
+    0
+  );
+
+  const baseSubtotal = bill.subtotal - addonsTotal;
+  const base = bill.subtotal || 1;
+  const servicePercent = base ? bill.serviceCharge / base : 0;
+
+  return {
+    ...bill,
+    _baseSubtotal: baseSubtotal,
+    _servicePercent: servicePercent,
+    __frozen: true,
+  };
+}
+
+function recalcBillTotals(bill: ComputedBill, get?: any): ComputedBill {
+  if (!bill) return bill;
+
+  bill = freezeBillBase(bill, get);
+
+  let taxableAddonTotal = 0;
+  let nonTaxableAddonTotal = 0;
+
+  for (const a of bill.addons ?? []) {
+    const price = a.type?.amount ?? a.amount ?? 0;
+    const total = price * a.quantity;
+
+    if (a.type?.isGstApplicable)
+      taxableAddonTotal += total;
+    else
+      nonTaxableAddonTotal += total;
+  }
+
+  const subtotal =
+    (bill._baseSubtotal ?? bill.subtotal) +
+    taxableAddonTotal +
+    nonTaxableAddonTotal;
+
+  const serviceCharge = Math.round(subtotal * (bill._servicePercent ?? 0));
+
+  const taxableBase =
+    (bill._baseSubtotal ?? bill.subtotal) +
+    taxableAddonTotal +
+    serviceCharge +
+    bill.parcelCharge;
+
+  const gstAmount = Math.round((taxableBase * bill.gstRate) / 100);
+
+  const total =
+    (bill._baseSubtotal ?? bill.subtotal) +
+    taxableAddonTotal +
+    serviceCharge +
+    gstAmount +
+    bill.parcelCharge +
+    nonTaxableAddonTotal;
+
+  return {
+    ...bill,
+    subtotal,
+    serviceCharge,
+    gstAmount,
+    total,
+  };
+}
+
+function hydrateAddonTypes(bill: ComputedBill, get: any): ComputedBill {
+  const cache = get().addonCache;
+  if (!cache?.billingAddons?.length) return bill;
+
+  const hydrated: ComputedBill = {
+    ...bill,
+    addons: (bill.addons ?? []).map((a: any) => {
+      const typeId = a.typeId ?? a.type?.id;
+      const full = cache.billingAddons.find((t: any) => t.id === typeId);
+      return { ...a, type: full ?? a.type };
+    }),
+  };
+
+  return freezeBillBase(hydrated, get);
+}
+
+interface BillingState {
+  bill: ComputedBill | null;
+  loading: boolean;
+  hydrated: boolean;
+  pendingAddons: Record<string, boolean>;
+  addonCache?: { billingAddons: any[] };
+  addonQtyMap: Record<string, number>;
+
+  createBill: (orderId: string) => Promise<ComputedBill | null>;
+  pay: (amount: number, mode: "CASH" | "UPI" | "CARD") => Promise<void>;
+  cancelBill: (reason: string) => Promise<void>;
+  loadBill: (bill: Bill | null) => void;
+  changeAddonQty: (typeId: string, delta: number, amount: number) => Promise<void>;
+  setAddonCache: (addons: any[]) => void;
+  refreshBill: (orderId: string) => Promise<void>;
+  reset: () => void;
+}
+
+export const useBillingStore = create<BillingState>((set, get) => ({
+  bill: null,
+  loading: false,
+  hydrated: false,
+  pendingAddons: {},
+  addonCache: undefined,
+  addonQtyMap: {},
+
+  createBill: async (orderId) => {
+    set({ loading: true });
+    try {
+      const res = await generateBill(orderId);
+      const raw: ComputedBill = structuredClone(res.data);
+
+      set({ bill: raw, hydrated: false });
+
+      const cache = get().addonCache;
+      if (cache?.billingAddons?.length) {
+        const hydrated = hydrateAddonTypes(raw, get);
+        const finalBill = recalcBillTotals(hydrated, get);
+        set({
+          bill: finalBill,
+          addonQtyMap: computeAddonQtyMap(finalBill),
+          hydrated: true
+        });
+        return finalBill;
+      }
+
+      return raw;
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  loadBill: (bill) => {
+    if (!bill) return set({ bill: null, hydrated: false, addonQtyMap: {} });
+
+    const raw: ComputedBill = structuredClone(bill);
+    set({ bill: raw, hydrated: false });
+
+    const cache = get().addonCache;
+    if (cache?.billingAddons?.length) {
+      const hydrated = hydrateAddonTypes(raw, get);
+      const finalBill = recalcBillTotals(hydrated, get);
+      set({
+        bill: finalBill,
+        addonQtyMap: computeAddonQtyMap(finalBill),
+        hydrated: true
+      });
+    }
+  },
+
+  setAddonCache: (addons) => {
+    const current = get().bill;
+    set({ addonCache: { billingAddons: addons } });
+    if (!current) return;
+
+    const raw: ComputedBill = structuredClone(current);
+    delete raw.__frozen;
+    delete raw._baseSubtotal;
+    delete raw._servicePercent;
+
+    const hydrated = hydrateAddonTypes(raw, get);
+    const finalBill = recalcBillTotals(hydrated, get);
+
+    set({
+      bill: finalBill,
+      addonQtyMap: computeAddonQtyMap(finalBill),
+      hydrated: true
+    });
+  },
+
+  pay: async (amount, mode) => {
+    const { bill } = get();
+    if (!bill) return;
+    await addPayment(bill.id, amount, mode);
+  },
+
+  cancelBill: async (reason) => {
+    const { bill } = get();
+    if (!bill) return;
+    await cancelBillApi(bill.id, reason);
+    set({ bill: null, hydrated: false, addonQtyMap: {} });
+  },
+
+  changeAddonQty: async (typeId, delta, amount) => {
+    const currentBill = get().bill;
+    if (!currentBill) return;
+    if (get().pendingAddons[typeId]) return;
+
+    const previousBill = structuredClone(currentBill);
+    const cloned: ComputedBill = structuredClone(currentBill);
+    cloned.addons = Array.isArray(cloned.addons) ? cloned.addons : [];
+
+    let item = cloned.addons.find((a: any) => a.typeId === typeId);
+
+    if (!item && delta > 0) {
+      cloned.addons.push({
+        id: "temp-" + Date.now(),
+        typeId,
+        quantity: 1,
+        amount,
+        type: { id: typeId, name: "", amount }
+      } as any);
+    } else if (item) {
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cloned.addons = cloned.addons.filter((a: any) => a.typeId !== typeId);
+      }
+    }
+
+    const optimistic = recalcBillTotals(cloned, get);
+
+    set(state => ({
+      bill: optimistic,
+      addonQtyMap: computeAddonQtyMap(optimistic),
+      pendingAddons: { ...state.pendingAddons, [typeId]: true }
+    }));
+
+    try {
+      const updated = await updateBillAddon(currentBill.id, typeId, delta);
+      const hydrated = hydrateAddonTypes(structuredClone(updated), get);
+      const finalBill = recalcBillTotals(hydrated, get);
+
+      set({
+        bill: finalBill,
+        addonQtyMap: computeAddonQtyMap(finalBill),
+        hydrated: true
+      });
+    } catch {
+      set({
+        bill: previousBill,
+        addonQtyMap: computeAddonQtyMap(previousBill)
+      });
+    } finally {
+      set(state => {
+        const copy = { ...state.pendingAddons };
+        delete copy[typeId];
+        return { pendingAddons: copy };
+      });
+    }
+  },
+
+  refreshBill: async (orderId) => {
+    const res = await getBillByOrder(orderId);
+    const raw: ComputedBill = structuredClone(res.data);
+
+    const cache = get().addonCache;
+
+    if (cache?.billingAddons?.length) {
+      const hydrated = hydrateAddonTypes(raw, get);
+      const finalBill = recalcBillTotals(hydrated, get);
+
+      set({
+        bill: finalBill,
+        addonQtyMap: computeAddonQtyMap(finalBill),
+        hydrated: true
+      });
+    } else {
+      set({
+        bill: raw,
+        hydrated: false
+      });
+    }
+  },
+
+  reset: () =>
+    set({
+      bill: null,
+      pendingAddons: {},
+      hydrated: false,
+      addonQtyMap: {},
+    }),
+}));
+import { create } from "zustand";
+import {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  Category,
+} from "@/api/category.api";
+
+interface CategoryState {
+  categories: Category[];
+  loading: boolean;
+
+  loadCategories: () => Promise<void>;
+  create: (name: string) => Promise<void>;
+  update: (
+    id: string,
+    data: { name?: string; isActive?: boolean }
+  ) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+}
+
+export const useCategoryStore = create<CategoryState>((set) => ({
+  categories: [],
+  loading: false,
+
+  loadCategories: async () => {
+    set({ loading: true });
+    try {
+      const res = await getCategories();
+      set({ categories: res.data ?? [] });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  create: async (name) => {
+    const res = await createCategory(name);
+
+    set((state) => ({
+      categories: [...state.categories, res.data].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      ),
+    }));
+  },
+
+  update: async (id, data) => {
+    const res = await updateCategory(id, data);
+    const updated = res.data;
+
+    set((state) => ({
+      categories: state.categories.map((c) =>
+        c.id === id ? updated : c
+      ),
+    }));
+  },
+
+  remove: async (id) => {
+    await deleteCategory(id);
+
+    set((state) => ({
+      categories: state.categories.filter(
+        (c) => c.id !== id
+      ),
+    }));
+  },
+}));
+export * from "./menu.store";
+export * from "./order.store";
+export * from "./billing.store";
+export * from "./table.store";
+export * from "./kitchen.store";
+export * from "./session.store";
+export * from "./auth.store";
+export * from "./refund.store";
+export * from "./ui.store";
+export * from "./category.store";
+import { create } from "zustand";
+import { KitchenOrderSummary, KitchenTicket } from "@/domain/kitchen";
+import {
+  getKitchenOrders,
+  updateKitchenItemStatus,
+  completeKitchenTicket,
+  getKitchenOrderSummary,
+  completeAllKitchenTickets,
+  cancelKitchenTicket
+} from "@/api/kitchen.api";
+
+interface KitchenState {
+  tickets: KitchenTicket[];
+  summaries: Record<string, KitchenOrderSummary>;
+  loading: boolean;
+
+  load: () => Promise<void>;
+  startPolling: () => () => void;
+
+  loadSummary: (orderId: string, force?: boolean) => Promise<void>;
+  loadSummariesForOrders: (
+    orderIds: string[],
+    force?: boolean
+  ) => Promise<void>;
+
+  updateItemStatus: (
+    itemId: string,
+    status: KitchenTicket["items"][0]["status"]
+  ) => Promise<void>;
+
+  completeTicket: (ticketId: string) => Promise<void>;
+  completeAllTickets: () => Promise<void>;
+  cancelTicket: (ticketId: string, reason: string) => Promise<void>;
+  // markCapNotified: (orderId: string) => void;
+}
+
+export const useKitchenStore = create<KitchenState>((set, get) => ({
+  tickets: [],
+  summaries: {},
+  loading: false,
+
+  load: async () => {
+    set({ loading: true });
+    try {
+      const res = await getKitchenOrders();
+      set({ tickets: Array.isArray(res.data) ? res.data : [] });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  startPolling: () => {
+    get().load();
+    const id = setInterval(() => get().load(), 4000);
+    return () => clearInterval(id);
+  },
+
+  loadSummary: async (orderId, force = false) => {
+    if (!force && get().summaries[orderId]) return;
+
+    const res = await getKitchenOrderSummary(orderId);
+
+    set((state) => ({
+      summaries: {
+        ...state.summaries,
+        [orderId]: res.data,
+      },
+    }));
+  },
+
+  loadSummariesForOrders: async (orderIds, force = false) => {
+    await Promise.all(
+      orderIds.map(id => get().loadSummary(id, force))
+    );
+  },
+
+  updateItemStatus: async (itemId, status) => {
+    await updateKitchenItemStatus(itemId, status);
+
+    const ticket = get().tickets.find(t =>
+      t.items.some(i => i.id === itemId)
+    );
+
+    set((state) => ({
+      tickets: state.tickets.map((t) => ({
+        ...t,
+        items: t.items.map((i) =>
+          i.id === itemId ? { ...i, status } : i
+        ),
+      })),
+    }));
+
+    if (ticket) {
+      await get().loadSummary(ticket.orderId, true);
+    }
+  },
+
+  completeTicket: async (ticketId) => {
+    const ticket = get().tickets.find(t => t.id === ticketId);
+
+    await completeKitchenTicket(ticketId);
+
+    set((state) => ({
+      tickets: state.tickets.filter(t => t.id !== ticketId),
+    }));
+
+    if (ticket) {
+      await get().loadSummary(ticket.orderId, true);
+    }
+  },
+
+  completeAllTickets: async () => {
+    const tickets = get().tickets;
+
+    await completeAllKitchenTickets();
+
+    set({ tickets: [] });
+
+    const orderIds = Array.from(new Set(tickets.map(t => t.orderId)));
+    await get().loadSummariesForOrders(orderIds, true);
+  },
+
+  cancelTicket: async (ticketId, reason) => {
+    const ticket = get().tickets.find(t => t.id === ticketId);
+
+    await cancelKitchenTicket(ticketId, reason);
+
+    set((state) => ({
+      tickets: state.tickets.filter(t => t.id !== ticketId),
+    }));
+
+    if (ticket) {
+      await get().loadSummary(ticket.orderId, true);
+    }
+  },
+}));
+import { create } from "zustand";
+import { MenuItem } from "@/domain";
+import {
+  getMenuItems,
+  getAllMenuItems,
+  createMenuItem,
+  updateMenuItem,
+  toggleMenuItem,
+  deleteMenuItem,
+  toggleSessionOverride,
+} from "@/api/menu.api";
+
+interface MenuState {
+  items: MenuItem[];
+  allItems: MenuItem[];
+  loading: boolean;
+
+  loadMenus: () => Promise<void>;
+  loadAllMenus: () => Promise<void>;
+
+  create: (
+    name: string,
+    price: number,
+    session: string,
+    parcelPrice?: number,
+    premiumPrice?: number,
+    category?: string
+  ) => Promise<void>;
+
+  update: (id: string, data: Partial<MenuItem>) => Promise<void>;
+  toggle: (id: string, isEnabled: boolean) => Promise<void>;
+  toggleSessionOverride: (
+    id: string,
+    sessionOverride: boolean
+  ) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+}
+
+export const useMenuStore = create<MenuState>((set, get) => ({
+  items: [],
+  allItems: [],
+  loading: false,
+
+  /* ================= LOAD ACTIVE ================= */
+  loadMenus: async () => {
+    set({ loading: true });
+    try {
+      const res = await getMenuItems();
+      set({ items: res.data ?? [] });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  /* ================= LOAD ALL ================= */
+  loadAllMenus: async () => {
+    set({ loading: true });
+    try {
+      const res = await getAllMenuItems();
+      set({ allItems: res.data ?? [] });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  /* ================= CREATE ================= */
+  create: async (
+    name,
+    price,
+    session,
+    parcelPrice,
+    premiumPrice,
+    category
+  ) => {
+    const res = await createMenuItem(
+      name,
+      price,
+      session,
+      parcelPrice,
+      premiumPrice,
+      category
+    );
+
+    const item = res.data;
+
+    set((state) => {
+      const updatedAll = [...state.allItems, item].sort(
+        (a, b) => a.serialNo - b.serialNo
+      );
+
+      return {
+        allItems: updatedAll,
+        items:
+          item.isActive && item.isEnabled
+            ? [...state.items, item]
+            : state.items,
+      };
+    });
+  },
+
+  /* ================= UPDATE ================= */
+  update: async (id, data) => {
+    const res = await updateMenuItem(id, data);
+    const updated = res.data;
+
+    set((state) => ({
+      allItems: state.allItems.map((i) =>
+        i.id === id ? updated : i
+      ),
+      items: state.items.map((i) =>
+        i.id === id ? updated : i
+      ),
+    }));
+  },
+
+  /* ================= TOGGLE ENABLE ================= */
+  toggle: async (id, isEnabled) => {
+    const res = await toggleMenuItem(id, isEnabled);
+    const updated = res.data;
+
+    set((state) => {
+      const updatedAll = state.allItems.map((i) =>
+        i.id === id ? updated : i
+      );
+
+      const updatedItems = isEnabled
+        ? [...state.items.filter((i) => i.id !== id), updated]
+        : state.items.filter((i) => i.id !== id);
+
+      return {
+        allItems: updatedAll,
+        items: updatedItems,
+      };
+    });
+  },
+
+  /* ================= SESSION OVERRIDE ================= */
+  toggleSessionOverride: async (id, sessionOverride) => {
+    await toggleSessionOverride(id, sessionOverride);
+
+    set((state) => ({
+      allItems: state.allItems.map((i) =>
+        i.id === id ? { ...i, sessionOverride } : i
+      ),
+    }));
+
+    await get().loadMenus();
+  },
+
+  /* ================= REMOVE (SOFT DELETE) ================= */
+  remove: async (id) => {
+    await deleteMenuItem(id);
+
+    set((state) => ({
+      allItems: state.allItems.map((i) =>
+        i.id === id
+          ? { ...i, isActive: false, isEnabled: false }
+          : i
+      ),
+      items: state.items.filter((i) => i.id !== id),
+    }));
+  },
+}));
+import { create } from "zustand";
+import { Order, OrderItem, OrderType, QOType } from "@/domain";
+import {
+  createOrder,
+  mergeOrdersApi,
+  addItemToOrder,
+  getTodayActiveOrders,
+  updateOrderItemQty,
+  getOrderWithBill,
+  updateOrderStatus,
+  completeDeliveryOrderApi,
+  deleteOrderItem,
+  clearOrderItemsApi,
+} from "@/api";
+import { cancelOrderApi } from "@/api";
+import { sendToKitchenApi } from "@/api/kitchen.api";
+import { useTableStore } from "./table.store";
+import { useBillingStore } from "./billing.store";
+import { useKitchenStore } from "./kitchen.store";
+
+interface OrderState {
+  order: Order | null;
+  items: OrderItem[];
+  activeOrders: Order[];
+  sentToKitchen: boolean;
+  showOrderDialog: boolean;
+
+  createNewOrder: (type: OrderType, tableNo?: string, qoType?: QOType) => Promise<Order>;
+  mergeOrders: (sourceOrderId: string, targetOrderId: string) => Promise<void>;
+  addItem: (menuItemId: string, qty: number) => Promise<void>;
+  updateItemQty: (orderItemId: string, delta: 1 | -1) => Promise<void>;
+  removeItem: (orderItemId: string) => Promise<void>;
+  clearOrderItems: () => Promise<void>;
+  sendToKitchen: () => Promise<void>;
+  cancelOrder: (reason: string) => Promise<void>;
+  loadOrder: (order: Order, items: OrderItem[]) => Promise<void>;
+  loadActiveOrders: () => Promise<void>;
+  loadOrderWithBill: (orderId: string) => Promise<void>;
+  updateStatus: (status: Order["status"]) => Promise<void>;
+  openOrderDialog: () => void;
+  closeOrderDialog: () => void;
+  reset: () => void;
+}
+
+export const useOrderStore = create<OrderState>((set, get) => ({
+  order: null,
+  items: [],
+  activeOrders: [],
+  sentToKitchen: false,
+
+  createNewOrder: async (
+      type,
+      tableNo?,
+      qoType?
+    ) => {
+      
+    const res = await createOrder(type, tableNo, qoType);
+    set({
+      order: res.data,
+      items: [],
+      sentToKitchen: false,
+    });
+    return res.data;
+  },
+
+  mergeOrders: async (sourceOrderId, targetOrderId) => {
+    await mergeOrdersApi(sourceOrderId, targetOrderId);
+
+    const { activeOrders, order } = get();
+    const updatedActive = activeOrders.filter(
+      (o) => o.id !== sourceOrderId
+    );
+
+    set({ activeOrders: updatedActive });
+    
+    if (order?.id === sourceOrderId) {
+      await get().loadOrderWithBill(targetOrderId);
+    }
+  },
+
+  addItem: async (menuItemId, qty) => {
+    const { order, items } = get();
+    if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
+
+    const isFirstItem = items.length === 0;
+
+    const res = await addItemToOrder(order.id, menuItemId, qty);
+    const backendItem = res.data;
+
+    set((state) => {
+      const existing = state.items.find(
+        (i) => i.id === backendItem.id
+      );
+
+      if (existing) {
+        return {
+          items: state.items.map((i) =>
+            i.id === backendItem.id
+              ? { ...i, qty: backendItem.qty }
+              : i
+          ),
+          sentToKitchen: false,
+        };
+      }
+
+      return {
+        items: [...state.items, backendItem],
+        sentToKitchen: false,
+      };
+    });
+
+    if (isFirstItem && order.orderType === "DINE_IN") {
+      const { selectedTable, setStatus } =
+        useTableStore.getState();
+
+      if (selectedTable) {
+        await setStatus(selectedTable.id, "OCCUPIED");
+      }
+    }
+  },
+
+  updateItemQty: async (orderItemId, delta) => {
+    const { order } = get();
+    if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
+
+    await updateOrderItemQty(orderItemId, delta);
+
+    set((state) => {
+      const existing = state.items.find(
+        (i) => i.id === orderItemId
+      );
+      if (!existing) return state;
+
+      const newQty = existing.qty + delta;
+
+      if (newQty <= 0) {
+        return {
+          items: state.items.filter(
+            (i) => i.id !== orderItemId
+          ),
+          sentToKitchen: false,
+        };
+      }
+
+      return {
+        items: state.items.map((i) =>
+          i.id === orderItemId
+            ? { ...i, qty: newQty }
+            : i
+        ),
+        sentToKitchen: false,
+      };
+    });
+  },
+
+  removeItem: async (orderItemId) => {
+    const { order } = get();
+    if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
+
+    await deleteOrderItem(orderItemId);
+
+    set((state) => ({
+      items: state.items.filter(
+        (i) => i.id !== orderItemId
+      ),
+      sentToKitchen: false,
+    }));
+  },
+
+  clearOrderItems: async () => {
+    const { order } = get();
+    if (!order) return;
+
+    await clearOrderItemsApi(order.id);
+
+    set({
+      items: [],
+      sentToKitchen: false,
+    });
+  },
+
+  sendToKitchen: async () => {
+    const { order, sentToKitchen, items } = get();
+    if (!order || sentToKitchen || items.length === 0) return;
+    await sendToKitchenApi(order.id);
+    set({ sentToKitchen: true });
+  },
+
+  cancelOrder: async (reason) => {
+    const { order } = get();
+    if (!order) return;
+
+    await cancelOrderApi(order.id, reason);
+    set({
+      order: null,
+      items: [],
+      sentToKitchen: false,
+    });
+  },
+
+  loadOrder: async (order, items) => {
+    set({ order, items, sentToKitchen: false });
+  },
+
+  loadActiveOrders: async () => {
+    const res = await getTodayActiveOrders();
+    const activeOrders = res.data ?? [];
+
+    set({ activeOrders });
+
+    const activeOrderIds = new Set(activeOrders.map(o => o.id));
+
+    const { summaries } = useKitchenStore.getState();
+    const cleaned: typeof summaries = {};
+
+    for (const orderId of Object.keys(summaries)) {
+      if (activeOrderIds.has(orderId)) {
+        cleaned[orderId] = summaries[orderId];
+      }
+    }
+
+    useKitchenStore.setState({ summaries: cleaned });
+  },
+
+  loadOrderWithBill: async (orderId: string) => {
+    const res = await getOrderWithBill(orderId);
+
+    set({
+      order: res.data.order as Order,
+      items: res.data.items,
+      sentToKitchen: false,
+    });
+
+    useBillingStore.getState().loadBill(res.data.bill);
+  },
+
+  updateStatus: async (status) => {
+    const { order } = get();
+    if (!order) return;
+
+    await updateOrderStatus(order.id, status);
+
+    set({ order: { ...order, status } });
+
+    if (["COMPLETED", "CANCELLED", "MERGED"].includes(status)) {
+      const kitchenStore = require("./kitchen.store");
+      kitchenStore.useKitchenStore.setState(state => {
+        const { [order.id]: _, ...rest } = state.summaries;
+        return { summaries: rest };
+      });
+    }
+  },
+  
+  reset: () =>
+    set({
+      order: null,
+      items: [],
+      sentToKitchen: false,
+    }),
+
+  showOrderDialog: false,
+  openOrderDialog: () => set({ showOrderDialog: true }),
+  closeOrderDialog: () => set({ showOrderDialog: false }),
+}));
+import { create } from "zustand";
+import { refundOrderApi, getOrderRefundsApi } from "@/api/refund.api";
+import { Refund } from "@/domain";
+
+type RefundState = {
+  refunds: Refund[];
+  loading: boolean;
+
+  loadRefunds: (orderId: string) => Promise<void>;
+  refundOrder: (orderId: string, data: {
+    billId?: string;
+    amount: number;
+    mode: "CASH" | "UPI" | "CARD" | "AGGREGATOR";
+    reason: string;
+  }) => Promise<void>;
+
+  reset: () => void;
+};
+
+export const useRefundStore = create<RefundState>((set) => ({
+  refunds: [],
+  loading: false,
+
+  async loadRefunds(orderId) {
+    set({ loading: true, refunds: [] });
+    try {
+      const res = await getOrderRefundsApi(orderId);
+      set({ refunds: res.data });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async refundOrder(orderId, data) {
+    await refundOrderApi(orderId, data);
+    const res = await getOrderRefundsApi(orderId);
+    set({ refunds: res.data });
+  },
+
+  reset() {
+    set({ refunds: [], loading: false });
+  },
+}));
+import { create } from "zustand";
+import {
+  getSessions,
+  getAllSessions,
+  createSession,
+  updateSession,
+  switchSession,
+  deleteSession,
+  updateSessionTiming,
+  deactivateAllSessions,
+} from "@/api/session.api";
+import { Session } from "@/domain/session";
+
+interface SessionState {
+  sessions: Session[];
+  allSessions: Session[];
+  loading: boolean;
+
+  loadSessions: () => Promise<void>;
+  loadAllSessions: () => Promise<void>;
+  create: (name: string) => Promise<void>;
+  rename: (id: string, name: string) => Promise<void>;
+  activate: (name: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+  updateTiming: (
+    id: string,
+    startTime: string,
+    endTime: string
+  ) => Promise<void>;
+  deactivateAll: () => Promise<void>;
+}
+
+export const useSessionStore = create<SessionState>((set) => ({
+  sessions: [],
+  allSessions: [],
+  loading: false,
+
+  loadSessions: async () => {
+    set({ loading: true });
+    try {
+      const res = await getSessions();
+      set({ sessions: res.data });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  loadAllSessions: async () => {
+    set({ loading: true });
+    try {
+      const res = await getAllSessions();
+      set({ allSessions: res.data });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  create: async (name) => {
+    const res = await createSession(name);
+    set((state) => ({
+      sessions: [...state.sessions, res.data],
+      allSessions: [...state.allSessions, res.data],
+    }));
+  },
+
+  rename: async (id, name) => {
+    const res = await updateSession(id, name);
+    set((state) => ({
+      sessions: state.sessions.map((s) =>
+        s.id === id ? res.data : s
+      ),
+      allSessions: state.allSessions.map((s) =>
+        s.id === id ? res.data : s
+      ),
+    }));
+  },
+
+  activate: async (name) => {
+    const res = await switchSession(name);
+    set((state) => ({
+      sessions: state.sessions.map((s) => ({
+        ...s,
+        isActive: s.id === res.data.id,
+      })),
+      allSessions: state.allSessions.map((s) => ({
+        ...s,
+        isActive: s.id === res.data.id,
+      })),
+    }));
+  },
+
+  remove: async (id) => {
+    await deleteSession(id);
+    set((state) => ({
+      sessions: state.sessions.filter((s) => s.id !== id),
+      allSessions: state.allSessions.map((s) =>
+        s.id === id
+          ? { ...s, isDeleted: true }
+          : s
+      ),
+    }));
+  },
+
+  updateTiming: async (id, startTime, endTime) => {
+    const res = await updateSessionTiming(id, startTime, endTime);
+
+    set((state) => ({
+      sessions: state.sessions.map((s) =>
+        s.id === id ? res.data : s
+      ),
+      allSessions: state.allSessions.map((s) =>
+        s.id === id ? res.data : s
+      ),
+    }));
+  },
+
+  deactivateAll: async () => {
+    await deactivateAllSessions();
+
+    set((state) => ({
+      sessions: state.sessions.map((s) => ({
+        ...s,
+        isActive: false,
+      })),
+      allSessions: state.allSessions.map((s) => ({
+        ...s,
+        isActive: false,
+      })),
+    }));
+  },
+}));
+import { getSetting } from "@/api/settings.api";
+import { GstSetting } from "@/domain";
+import { create } from "zustand";
+
+interface SettingsState {
+  gst: GstSetting;
+  qoType: number;
+  parcelPriceInclusive: boolean;
+  premiumPriceInclusive: boolean;
+
+  loadGst: () => Promise<void>;
+  loadQoType: () => Promise<void>;
+  loadParcelPriceInclusive: () => Promise<void>;
+  loadPremiumPriceInclusive: () => Promise<void>;
+}
+
+export const useSettingsStore = create<SettingsState>((set) => ({
+  gst: {
+    enabled: false,
+    rate: 0,
+  },
+
+  qoType: 0,
+  parcelPriceInclusive: true,
+  premiumPriceInclusive: true,
+
+  loadGst: async () => {
+    const gst = await getSetting<GstSetting>("gst");
+    set({ gst });
+  },
+
+  loadQoType: async () => {
+    const value = await getSetting<number>("qoType");
+    set({ qoType: value ?? 0 });
+  },
+
+  loadParcelPriceInclusive: async () => {
+    const value = await getSetting<boolean>("parcelPriceInclusive");
+    set({ parcelPriceInclusive: value ?? true });
+  },
+
+  loadPremiumPriceInclusive: async () => {
+    const value = await getSetting<boolean>("premiumPriceInclusive");
+    set({ premiumPriceInclusive: value ?? true });
+  },
+}));
+import { create } from "zustand";
+import { Table, TableStatus } from "@/domain/table";
+import {
+  getTables,
+  getAllTables,
+  updateTableStatus,
+  createTable as createTableApi,
+  updateTable as updateTableApi,
+  disableTable as disableTableApi,
+  getTableCategories,
+  createTableCategory,
+  updateTableCategory,
+  disableTableCategory,
+  TableCategory,
+} from "@/api/tables.api";
+
+interface TableState {
+  tables: Table[];
+  allTables: Table[];
+  categories: TableCategory[];
+
+  selectedTable: Table | null;
+
+  /* ───────── TABLE ───────── */
+  loadTables: () => Promise<void>;
+  loadAllTables: () => Promise<void>;
+
+  createTable: (
+    name: string,
+    capacity?: number,
+    isPremium?: boolean,
+    categoryId?: string | null
+  ) => Promise<void>;
+
+  updateTable: (
+    id: string,
+    data: {
+      name?: string;
+      capacity?: number;
+      isPremium?: boolean;
+      categoryId?: string | null;
+    }
+  ) => Promise<void>;
+
+  setStatus: (
+    tableId: string,
+    status: TableStatus
+  ) => Promise<void>;
+
+  disableTable: (tableId: string) => Promise<void>;
+
+  /* ───────── CATEGORY ───────── */
+  loadCategories: () => Promise<void>;
+
+  createCategory: (name: string) => Promise<void>;
+
+  updateCategory: (
+    id: string,
+    data: { name?: string; isActive?: boolean }
+  ) => Promise<void>;
+
+  disableCategory: (id: string) => Promise<void>;
+
+  /* ───────── UI ───────── */
+  selectTable: (t: Table) => void;
+  reset: () => void;
+}
+
+export const useTableStore = create<TableState>((set) => ({
+
+  /* ───────── STATE ───────── */
+
+  tables: [],
+  allTables: [],
+  categories: [],
+  selectedTable: null,
+
+  /* ───────── TABLE LOADERS ───────── */
+
+  loadTables: async () => {
+    try {
+      const res = await getTables();
+      set({
+        tables: Array.isArray(res.data) ? res.data : [],
+      });
+    } catch {
+      set({ tables: [] });
+    }
+  },
+
+  loadAllTables: async () => {
+    try {
+      const res = await getAllTables();
+      set({
+        allTables: Array.isArray(res.data)
+          ? res.data
+          : [],
+      });
+    } catch {
+      set({ allTables: [] });
+    }
+  },
+
+  /* ───────── TABLE MUTATIONS ───────── */
+
+  createTable: async (
+    name,
+    capacity,
+    isPremium,
+    categoryId
+  ) => {
+    const res = await createTableApi(
+      name,
+      capacity,
+      isPremium,
+      categoryId
+    );
+
+    const table = res.data;
+
+    set((state) => ({
+      tables: table.isActive
+        ? [...state.tables, table]
+        : state.tables,
+      allTables: [...state.allTables, table],
+    }));
+  },
+
+  updateTable: async (id, data) => {
+    const res = await updateTableApi(id, data);
+    const updated = res.data;
+
+    set((state) => ({
+      tables: state.tables.map((t) =>
+        t.id === id ? updated : t
+      ),
+      allTables: state.allTables.map((t) =>
+        t.id === id ? updated : t
+      ),
+    }));
+  },
+
+  setStatus: async (tableId, status) => {
+    await updateTableStatus(tableId, status);
+
+    set((state) => ({
+      tables: state.tables.map((t) =>
+        t.id === tableId
+          ? { ...t, status }
+          : t
+      ),
+      allTables: state.allTables.map((t) =>
+        t.id === tableId
+          ? { ...t, status }
+          : t
+      ),
+    }));
+  },
+
+  disableTable: async (tableId) => {
+    await disableTableApi(tableId);
+
+    set((state) => ({
+      tables: state.tables.filter(
+        (t) => t.id !== tableId
+      ),
+      allTables: state.allTables.map((t) =>
+        t.id === tableId
+          ? {
+              ...t,
+              isActive: false,
+              status: "MAINTENANCE",
+            }
+          : t
+      ),
+    }));
+  },
+
+  /* ───────── CATEGORY LOADERS ───────── */
+
+  loadCategories: async () => {
+    try {
+      const res = await getTableCategories();
+      set({
+        categories: Array.isArray(res.data)
+          ? res.data
+          : [],
+      });
+    } catch {
+      set({ categories: [] });
+    }
+  },
+
+  /* ───────── CATEGORY MUTATIONS ───────── */
+
+  createCategory: async (name) => {
+    const res = await createTableCategory(name);
+    const category = res.data;
+
+    set((state) => ({
+      categories: [...state.categories, category],
+    }));
+  },
+
+  updateCategory: async (id, data) => {
+    const res = await updateTableCategory(id, data);
+    const updated = res.data;
+
+    set((state) => ({
+      categories: state.categories.map((c) =>
+        c.id === id ? updated : c
+      ),
+    }));
+  },
+
+  disableCategory: async (id) => {
+    await disableTableCategory(id);
+
+    set((state) => ({
+      categories: state.categories.map((c) =>
+        c.id === id
+          ? { ...c, isActive: false }
+          : c
+      ),
+    }));
+  },
+
+  /* ───────── UI HELPERS ───────── */
+
+  selectTable: (t) =>
+    set({ selectedTable: t }),
+
+  reset: () =>
+    set({ selectedTable: null }),
+
+}));
+import { create } from "zustand";
+
+export type NotificationType = "success" | "error" | "info";
+
+type Notification = {
+  id: number;
+  type: NotificationType;
+  message: string;
+};
+
+type UIState = {
+  loadingCount: number;
+  notifications: Notification[];
+
+  showLoading: () => void;
+  hideLoading: () => void;
+
+  notifySuccess: (msg: string) => void;
+  notifyError: (msg: string) => void;
+  notifyInfo: (msg: string) => void;
+
+  removeNotification: (id: number) => void;
+};
+
+export const useUIStore = create<UIState>((set) => ({
+  loadingCount: 0,
+  notifications: [],
+
+  showLoading: () =>
+    set((s) => ({ loadingCount: s.loadingCount + 1 })),
+
+  hideLoading: () =>
+    set((s) => ({
+      loadingCount: Math.max(0, s.loadingCount - 1),
+    })),
+
+  notifySuccess: (message) =>
+    set((s) => ({
+      notifications: [
+        ...s.notifications,
+        {
+          id: Date.now(),
+          type: "success",
+          message,
+        },
+      ],
+    })),
+
+  notifyError: (message) =>
+    set((s) => ({
+      notifications: [
+        ...s.notifications,
+        {
+          id: Date.now(),
+          type: "error",
+          message,
+        },
+      ],
+    })),
+
+  notifyInfo: (message) =>
+    set((s) => ({
+      notifications: [
+        ...s.notifications,
+        {
+          id: Date.now(),
+          type: "info",
+          message,
+        },
+      ],
+    })),
+
+  removeNotification: (id) =>
+    set((s) => ({
+      notifications: s.notifications.filter((n) => n.id !== id),
+    })),
+}));
+import "axios";
+
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    silent?: boolean;
+  }
+}
+/// <reference types="vite/client" />
