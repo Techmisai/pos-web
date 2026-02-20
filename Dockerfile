@@ -4,7 +4,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # allow build-time API base injection
-ARG VITE_API_BASE
+ARG VITE_API_BASE=/api
 ENV VITE_API_BASE=$VITE_API_BASE
 
 # install deps
