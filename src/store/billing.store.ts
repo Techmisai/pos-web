@@ -158,11 +158,14 @@ export const useBillingStore = create<BillingState>((set, get) => ({
           addonQtyMap: computeAddonQtyMap(finalBill),
           hydrated: true
         });
+        await get().refreshBill(orderId);
         return finalBill;
       }
 
+      await get().refreshBill(orderId);
       return raw;
-    } finally {
+    }
+    finally {
       set({ loading: false });
     }
   },
@@ -209,13 +212,15 @@ export const useBillingStore = create<BillingState>((set, get) => ({
     const { bill } = get();
     if (!bill) return;
     await addPayment(bill.id, amount, mode);
+    await get().refreshBill(bill.orderId);
   },
 
   cancelBill: async (reason) => {
-    const { bill } = get();
+    const { bill, reset } = get();
     if (!bill) return;
     await cancelBillApi(bill.id, reason);
     set({ bill: null, hydrated: false, addonQtyMap: {} });
+    reset();
   },
 
   changeAddonQty: async (typeId, delta, amount) => {

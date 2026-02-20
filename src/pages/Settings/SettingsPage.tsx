@@ -12,12 +12,12 @@ const DEFAULT_SETTINGS = {
   },
   system: {
     kitchenEnabled: true,
-    syncEnabled: true,
+    syncEnabled: false,
     posLocked: false,
     lockReason: null as string | null,
   },
   autoCancel: {
-    afterHours: 48,
+    afterHours: 10,
   },
   autoSession: {
     enabled: false,

@@ -13,11 +13,10 @@ export function AppLayout({
   children: React.ReactNode;
 }) {
   const loading = useUIStore((s) => s.loadingCount > 0);
+  const serverDown = useUIStore((s) => s.serverDown);
 
   return (
     <>
-      {/* ===== GLOBAL OVERLAYS ===== */}
-      {loading && <GlobalLoader />}
       <NotificationBar />
 
       <div
@@ -29,7 +28,6 @@ export function AppLayout({
           overflow: "hidden",
         }}
       >
-        {/* ───── SIDEBAR ───── */}
         <aside
           style={{
             width: 230,
@@ -43,7 +41,6 @@ export function AppLayout({
           {sidebar}
         </aside>
 
-        {/* ───── MAIN AREA ───── */}
         <div
           style={{
             flex: 1,
@@ -52,7 +49,6 @@ export function AppLayout({
             minWidth: 0,
           }}
         >
-          {/* ───── HEADER ───── */}
           <header
             style={{
               position: "sticky",
@@ -70,15 +66,17 @@ export function AppLayout({
             {header}
           </header>
 
-          {/* ───── CONTENT ───── */}
           <main
             style={{
               flex: 1,
               padding: 6,
               minWidth: 0,
               minHeight: 0,
+              position: "relative",
             }}
           >
+            {(loading || serverDown) && <GlobalLoader />}
+
             <div
               style={{
                 height: "100%",
@@ -86,12 +84,9 @@ export function AppLayout({
                 borderRadius: 8,
                 overflowY: "auto",
                 overflowX: "hidden",
-                minWidth: 0,
-                minHeight: 0,
                 padding: 8,
               }}
             >
-
               {children}
             </div>
           </main>

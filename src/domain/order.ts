@@ -8,6 +8,7 @@ export type OrderStatus =
   | "CREATED"
   | "SENT_TO_KITCHEN"
   | "PREPARING"
+  | "BILLING"
   | "READY"
   | "MERGED"
   | "COMPLETED"

@@ -72,9 +72,8 @@ export function BillingPanel() {
     }
   };
 
-  const canMerge =
-    bill &&
-    !["COMPLETED","CANCELLED","MERGED"].includes(order.status);
+  const isBillingStage = !!bill && order?.status === "BILLING";
+  const canMerge = bill && !["COMPLETED","CANCELLED","MERGED"].includes(order.status);
 
   const PAYMENT_MODES: SplitPayment["mode"][] = [
     "CASH",
@@ -167,6 +166,12 @@ export function BillingPanel() {
   }, [showMerge]);
 
   useEffect(() => {
+    if (order?.status !== "BILLING") {
+      setShowPayments(false);
+    }
+  }, [order?.status]);
+
+  useEffect(() => {
     const el = addonScrollRef.current;
     if (!el) return;
 
@@ -186,6 +191,11 @@ export function BillingPanel() {
 
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
+
+  useEffect(() => {
+    if (!bill) return;
+    if (order?.status !== "BILLING") return;
+  }, [bill, order?.status]);
 
   useEffect(() => {
     const el = bodyScrollRef.current;

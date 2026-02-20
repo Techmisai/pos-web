@@ -1,17 +1,23 @@
 import React, { useState } from "react";
 import { loginApi } from "@/api/auth.api";
 import { useAuthStore } from "@/store/auth.store";
+import { useUIStore } from "@/store/ui.store";
 import { useNavigate } from "react-router-dom";
 import { User, Lock, LogIn } from "lucide-react";
+import { GlobalLoader } from "@/pages/common/GlobalLoader";
 
 export default function LoginPage() {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
 
+  const loading = useUIStore((s) => s.loadingCount > 0);
+  const serverDown = useUIStore((s) => s.serverDown);
+  const showLoading = useUIStore((s) => s.showLoading);
+  const hideLoading = useUIStore((s) => s.hideLoading);
+
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
     if (!name || !password) {
@@ -20,7 +26,7 @@ export default function LoginPage() {
     }
 
     setError("");
-    setLoading(true);
+    showLoading();
 
     try {
       const user = await loginApi(name, password);
@@ -29,12 +35,13 @@ export default function LoginPage() {
     } catch (e: any) {
       setError(e.response?.data?.error || "Login failed");
     } finally {
-      setLoading(false);
+      hideLoading();
     }
   }
 
   return (
     <div
+      className="login-page"
       style={{
         height: "100vh",
         width: "100vw",
@@ -43,23 +50,23 @@ export default function LoginPage() {
         justifyContent: "center",
         background:
           "radial-gradient(circle at top, #1a1a1a, #0b0b0b)",
+        position: "relative",
       }}
     >
-      {/* ───── LOGIN CARD ───── */}
+      {(loading || serverDown) && <GlobalLoader />}
+
       <div
         style={{
           width: 380,
           padding: 28,
           background: "#161616",
           borderRadius: 12,
-          boxShadow:
-            "0 20px 40px rgba(0,0,0,0.5)",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
           display: "flex",
           flexDirection: "column",
           gap: 18,
         }}
       >
-        {/* ───── TITLE ───── */}
         <div style={{ textAlign: "center" }}>
           <h2
             style={{
@@ -82,7 +89,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* ───── USERNAME ───── */}
         <InputField
           icon={<User size={16} />}
           placeholder="Username"
@@ -91,7 +97,6 @@ export default function LoginPage() {
           onEnter={handleLogin}
         />
 
-        {/* ───── PASSWORD ───── */}
         <InputField
           icon={<Lock size={16} />}
           type="password"
@@ -101,7 +106,6 @@ export default function LoginPage() {
           onEnter={handleLogin}
         />
 
-        {/* ───── ERROR ───── */}
         {error && (
           <div
             style={{
@@ -116,7 +120,6 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* ───── LOGIN BUTTON ───── */}
         <button
           onClick={handleLogin}
           disabled={loading}
@@ -124,9 +127,7 @@ export default function LoginPage() {
             marginTop: 4,
             height: 44,
             borderRadius: 10,
-            background: loading
-              ? "#1f2937"
-              : "#2563eb",
+            background: loading ? "#1f2937" : "#2563eb",
             color: "#fff",
             fontWeight: 600,
             fontSize: 14,
@@ -145,8 +146,6 @@ export default function LoginPage() {
     </div>
   );
 }
-
-/* ───── INPUT COMPONENT ───── */
 
 function InputField({
   icon,

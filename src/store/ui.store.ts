@@ -10,10 +10,12 @@ type Notification = {
 
 type UIState = {
   loadingCount: number;
+  serverDown: boolean;
   notifications: Notification[];
 
   showLoading: () => void;
   hideLoading: () => void;
+  setServerDown: (v: boolean) => void;
 
   notifySuccess: (msg: string) => void;
   notifyError: (msg: string) => void;
@@ -24,6 +26,7 @@ type UIState = {
 
 export const useUIStore = create<UIState>((set) => ({
   loadingCount: 0,
+  serverDown: false,
   notifications: [],
 
   showLoading: () =>
@@ -34,15 +37,13 @@ export const useUIStore = create<UIState>((set) => ({
       loadingCount: Math.max(0, s.loadingCount - 1),
     })),
 
+  setServerDown: (v) => set({ serverDown: v }),
+
   notifySuccess: (message) =>
     set((s) => ({
       notifications: [
         ...s.notifications,
-        {
-          id: Date.now(),
-          type: "success",
-          message,
-        },
+        { id: Date.now(), type: "success", message },
       ],
     })),
 
@@ -50,11 +51,7 @@ export const useUIStore = create<UIState>((set) => ({
     set((s) => ({
       notifications: [
         ...s.notifications,
-        {
-          id: Date.now(),
-          type: "error",
-          message,
-        },
+        { id: Date.now(), type: "error", message },
       ],
     })),
 
@@ -62,11 +59,7 @@ export const useUIStore = create<UIState>((set) => ({
     set((s) => ({
       notifications: [
         ...s.notifications,
-        {
-          id: Date.now(),
-          type: "info",
-          message,
-        },
+        { id: Date.now(), type: "info", message },
       ],
     })),
 

@@ -32,6 +32,8 @@ api.interceptors.response.use(
   (response) => {
     const ui = useUIStore.getState();
 
+    ui.setServerDown(false);
+
     if (!response.config.silent) {
       ui.hideLoading();
     }
@@ -57,29 +59,22 @@ api.interceptors.response.use(
     }
 
     if (!error.response) {
-      ui.notifyError(
-        "Service error, Check the running service."
-      );
+      ui.setServerDown(true);
       return Promise.reject(error);
     }
 
     const { status, data } = error.response;
 
     if (status === 401) {
-      ui.notifyError(
-        "Session expired. Please login again."
-      );
+      // ui.notifyError("Session expired. Please login again.");
+      ui.notifyError("SE");
       useAuthStore.getState().clearUser?.();
     }
     else if (status === 403) {
-      ui.notifyError(
-        "You don’t have permission for this action."
-      );
+      ui.notifyError("You don’t have permission for this action.");
     }
     else {
-      ui.notifyError(
-        data?.message || "Something went wrong"
-      );
+      ui.notifyError(data?.message || "Something went wrong");
     }
 
     return Promise.reject(error);

@@ -49,9 +49,27 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     }
   },
 
+  // startPolling: () => {
+  //   get().load();
+  //   const id = setInterval(() => get().load(), 4000);
+  //   return () => clearInterval(id);
+  // },
+
   startPolling: () => {
-    get().load();
-    const id = setInterval(() => get().load(), 4000);
+    const tick = async () => {
+      await get().load();
+
+      const orderStore = require("./order.store").useOrderStore.getState();
+      const activeIds = orderStore.activeOrders.map(o => o.id);
+
+      if (activeIds.length) {
+        await get().loadSummariesForOrders(activeIds, true);
+      }
+    };
+
+    tick();
+    const id = setInterval(tick, 4000);
+
     return () => clearInterval(id);
   },
 
