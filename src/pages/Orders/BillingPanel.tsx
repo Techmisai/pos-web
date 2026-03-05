@@ -6,6 +6,8 @@ import { usePOSShortcuts } from "./hooks/usePOSShortcuts";
 import { useSettingsStore } from "@/store/settings.store";
 import { useAddonStore } from "@/store/addonType.store";
 import MergeOrderDialog from "./ActiveOrdersList";
+import { createOrder } from "@/api/orders.api";
+import { loadOrCreateQOOrder } from "@/helper/qoOrderManager";
 
 type SplitPayment = {
   mode: "CASH" | "UPI" | "CARD";
@@ -73,7 +75,7 @@ export function BillingPanel() {
   };
 
   const isBillingStage = !!bill && order?.status === "BILLING";
-  const canMerge = bill && !["COMPLETED","CANCELLED","MERGED"].includes(order.status);
+  const canMerge = bill && order && !["COMPLETED","CANCELLED","MERGED"].includes(order.status);
 
   const PAYMENT_MODES: SplitPayment["mode"][] = [
     "CASH",
@@ -104,7 +106,7 @@ export function BillingPanel() {
 
   /* ───── HELPERS ───── */
 
-  const updatePayment = (index: number, key: keyof SplitPayment, value: any) => {
+  const updatePayment = (index: number, key: string, value: any) => {
     setPayments(prev =>
       prev.map((p, i) =>
         i === index ? { ...p, [key]: value } : p
@@ -157,8 +159,20 @@ export function BillingPanel() {
       "_blank"
     );
 
-    resetBilling();
-    resetOrder();
+    const latestOrder = useOrderStore.getState().order;
+
+    useBillingStore.getState().reset();
+    setShowPayments(false);
+
+    if (latestOrder?.orderType === "QO") {
+
+      await loadOrCreateQOOrder(latestOrder.qoType!);
+
+    } else {
+
+      resetOrder();
+
+    }
   };
 
   useEffect(() => {
@@ -215,9 +229,9 @@ export function BillingPanel() {
 
   useEffect(() => {
     if (!order) return;
-    if (order.status === "MERGED") return;
+    if (order.status !== "BILLING") return;
     refreshBill(order.id);
-  }, [order?.id]);
+  }, [order?.id, order?.status]);
 
   useEffect(() => {
     loadBillingAddons();
@@ -296,6 +310,24 @@ export function BillingPanel() {
     await useOrderStore.getState().sendToKitchen();
   };
 
+  const toggleQoType = async () => {
+
+    if (!order) return;
+    if (order.orderType !== "QO") return;
+
+    const nextType =
+      order.qoType === "PARCEL"
+        ? "SELF_SERVICE"
+        : "PARCEL";
+
+    /* clear billing UI only */
+    useBillingStore.getState().reset();
+
+    setShowPayments(false);
+
+    await loadOrCreateQOOrder(nextType);
+  };
+
   usePOSShortcuts({
     bill,
     remaining,
@@ -308,6 +340,8 @@ export function BillingPanel() {
     confirmPayment,
     goBackToOrders,
     updatePayment,
+    toggleQoType,
+    orderType: order?.orderType,
   });
 
   const billAddons = React.useMemo(() => {

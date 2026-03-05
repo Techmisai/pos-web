@@ -27,19 +27,39 @@ export default function MergeOrderDialog({
 }: Props) {
   const [search, setSearch] = useState("");
 
+  const getOrderCategory = (o: MergeOrder) => {
+    if (o.orderType === "DINE_IN") return "TABLE";
+    if (o.orderType === "QO" && o.qoType === "PARCEL") return "PARCEL";
+    return "OTHER";
+  };
+
+  const currentCategory = useMemo(() => {
+    if (currentOrderType === "DINE_IN") return "TABLE";
+    return "PARCEL";
+  }, [currentOrderType]);
+
   const candidates = useMemo(() => {
-    return orders.filter(
-      (o) =>
-        o.id !== currentOrderId &&
-        currentOrderType === "DINE_IN" &&
-        o.orderType !== "DELIVERY" &&
-        !["COMPLETED", "CANCELLED", "MERGED"].includes(o.status) &&
-        (
-          o.id.toLowerCase().includes(search.toLowerCase()) ||
-          (o.tableNo ?? "").toLowerCase().includes(search.toLowerCase())
-        )
-    );
-  }, [orders, currentOrderId, currentOrderType, search]);
+    return orders.filter((o) => {
+      if (o.id === currentOrderId) return false;
+      if (["COMPLETED", "CANCELLED", "MERGED"].includes(o.status)) return false;
+      
+      const category = getOrderCategory(o);
+
+      const searchMatch =
+        o.id.toLowerCase().includes(search.toLowerCase()) ||
+        (o.tableNo ?? "").toLowerCase().includes(search.toLowerCase());
+
+      if (!searchMatch) return false;
+
+      if (currentCategory === "TABLE") {
+        return category === "TABLE" || category === "PARCEL";
+      }
+      if (currentCategory === "PARCEL") {
+        return category === "TABLE";
+      }
+      return false;
+    });
+  }, [orders, currentOrderId, currentCategory, search]);
 
   if (!open) return null;
 
@@ -145,7 +165,20 @@ export default function MergeOrderDialog({
             return (
               <button
                 key={o.id}
-                onClick={() => onMerge(o.id, currentOrderId)}
+                onClick={() => {
+                  const category = getOrderCategory(o);
+                  let sourceId: string;
+                  let targetId: string;
+                  if (currentCategory === "TABLE") {
+                    sourceId = o.id;
+                    targetId = currentOrderId;
+                  }
+                  else {
+                    sourceId = currentOrderId;
+                    targetId = o.id;
+                  }
+                  onMerge(sourceId, targetId);
+                }}
                 style={{
                   width: "100%",
                   padding: "12px 16px",

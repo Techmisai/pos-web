@@ -105,6 +105,11 @@ export default function KitchenPage() {
                             : 1,
                       }}
                     >
+                      {i.orderItem?.isParcelOrigin && (
+                        <span style={{ marginRight: 0 }}>
+                          📦
+                        </span>
+                      )}
                       <span
                         style={{
                           fontSize: "12px",

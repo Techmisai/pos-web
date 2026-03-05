@@ -13,15 +13,25 @@ import { useTableStore } from "@/store/table.store";
 import { useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
 
+import { createOrder } from "@/api/orders.api";
+
 import { useLocation } from "react-router-dom";
 import { OrderType } from "@/domain";
 
 export default function OrderPage() {
-  const { order, showOrderDialog, closeOrderDialog, reset } =
-    useOrderStore();
+
+  const {
+    order,
+    showOrderDialog,
+    closeOrderDialog,
+    reset,
+    loadOrder,
+    activeOrders,
+  } = useOrderStore();
 
   const { selectedTable } = useTableStore();
   const { bill } = useBillingStore();
+
   const location = useLocation();
 
   const [mode, setMode] = useState<OrderType>(
@@ -32,11 +42,19 @@ export default function OrderPage() {
   const isCancelled = order?.status === "CANCELLED";
   const isMerged = order?.status === "MERGED";
 
+  /* ───────────────────────────────────────────── */
+  /* CLEAR NAVIGATION STATE */
+  /* ───────────────────────────────────────────── */
+
   useEffect(() => {
     if (location.state?.orderMode) {
       window.history.replaceState({}, document.title, location.pathname);
     }
   }, [location.state, location.pathname]);
+
+  /* ───────────────────────────────────────────── */
+  /* DELIVERY MODE AUTO SWITCH */
+  /* ───────────────────────────────────────────── */
 
   useEffect(() => {
     if (
@@ -49,44 +67,129 @@ export default function OrderPage() {
     }
   }, [order, reset]);
 
+  /* ───────────────────────────────────────────── */
+  /* AUTO START NEXT QO ORDER */
+  /* ───────────────────────────────────────────── */
+
+  useEffect(() => {
+
+    if (!order) return;
+
+    if (order.orderType !== "QO") return;
+
+    if (order.status !== "COMPLETED") return;
+
+    const startNextOrder = async () => {
+
+      const qoType = order.qoType;
+
+      /* try reuse CREATED order */
+
+      const emptyOrder = activeOrders.find(
+        (o) =>
+          o.orderType === "QO" &&
+          o.qoType === qoType &&
+          o.status === "CREATED"
+      );
+
+      if (emptyOrder) {
+        loadOrder(emptyOrder, []);
+        return;
+      }
+
+      /* create new order */
+
+      const res = await createOrder(
+        "QO",
+        undefined,
+        qoType
+      );
+
+      loadOrder(res.data, []);
+    };
+
+    startNextOrder();
+
+  }, [order?.status]);
+
+  /* ───────────────────────────────────────────── */
+  /* UI */
+  /* ───────────────────────────────────────────── */
+
   return (
     <>
       <div className="order-page-root">
         <div className="order-page-content">
 
-          {mode === "DINE_IN" && !selectedTable && !order && <TableGrid />}
+          {/* TABLE GRID (DINE-IN) */}
+
+          {mode === "DINE_IN" && !selectedTable && !order && (
+            <TableGrid />
+          )}
+
+          {/* QO ENTRY GRID */}
 
           {mode !== "DINE_IN" && !order && (
             <QOEntryPanel mode={mode} />
           )}
 
-          {/* ACTIVE ORDER */}
-          {order && !bill && !isCompleted && !isCancelled && !isMerged && (
-            <div style={{ display: "flex", height: "100%", width: "100%" }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <MenuPanel />
-              </div>
-              <div style={{ flex: "0 0 auto" }}>
-                <OrderPanel />
-              </div>
-            </div>
-          )}
+          {/* ACTIVE ORDER SCREEN */}
 
-          {/* BILLING */}
-          {order && bill && !isCompleted && !isCancelled && !isMerged && (
-            <OrderPanel />
-          )}
+          {order &&
+            !bill &&
+            !isCompleted &&
+            !isCancelled &&
+            !isMerged && (
+              <div
+                style={{
+                  display: "flex",
+                  height: "100%",
+                  width: "100%",
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <MenuPanel />
+                </div>
 
-          {/* COMPLETED */}
-          {order && isCompleted && <CompletedOrderView />}
+                <div style={{ flex: "0 0 auto" }}>
+                  <OrderPanel />
+                </div>
+              </div>
+            )}
+
+          {/* BILLING SCREEN */}
+
+          {order &&
+            bill &&
+            !isCompleted &&
+            !isCancelled &&
+            !isMerged && (
+              <OrderPanel />
+            )}
+
+          {/* COMPLETED SCREEN (ONLY NON-QO) */}
+
+          {order &&
+            isCompleted &&
+            order.orderType !== "QO" && (
+              <CompletedOrderView />
+            )}
 
           {/* CANCELLED */}
-          {order && isCancelled && <CancelledOrderView />}
+
+          {order && isCancelled && (
+            <CancelledOrderView />
+          )}
 
           {/* MERGED */}
-          {order && isMerged && <MergedOrderView />}
+
+          {order && isMerged && (
+            <MergedOrderView />
+          )}
 
         </div>
+
+        {/* ORDER TYPE SELECTOR */}
 
         {!order && (
           <div
@@ -101,13 +204,20 @@ export default function OrderPage() {
               justifyContent: "center",
             }}
           >
-            <OrderTypeSelector value={mode} onChange={setMode} />
+            <OrderTypeSelector
+              value={mode}
+              onChange={setMode}
+            />
           </div>
         )}
       </div>
 
+      {/* CURRENT ORDER DIALOG */}
+
       {showOrderDialog && (
-        <CurrentOrderDialog onClose={closeOrderDialog} />
+        <CurrentOrderDialog
+          onClose={closeOrderDialog}
+        />
       )}
     </>
   );

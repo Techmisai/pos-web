@@ -229,7 +229,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
     set({ activeOrders });
 
-    const activeOrderIds = new Set(activeOrders.map(o => o.id));
+    const activeOrderIds = new Set(activeOrders.map((o: { id: any; }) => o.id));
 
     const { summaries } = useKitchenStore.getState();
     const cleaned: typeof summaries = {};
@@ -265,7 +265,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
     if (["COMPLETED", "CANCELLED", "MERGED"].includes(status)) {
       const kitchenStore = require("./kitchen.store");
-      kitchenStore.useKitchenStore.setState(state => {
+      kitchenStore.useKitchenStore.setState((state: { summaries: { [x: string]: any; }; }) => {
         const { [order.id]: _, ...rest } = state.summaries;
         return { summaries: rest };
       });

@@ -6,6 +6,7 @@ export interface KitchenItem {
   status: "PENDING" | "PREPARING" | "DONE" | "CANCELLED";
   orderItem: {
     id: string;
+    isParcelOrigin: boolean;
     menuItem: {
       name: string;
     };

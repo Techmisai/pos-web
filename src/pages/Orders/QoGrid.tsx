@@ -183,9 +183,11 @@ export function QOEntryPanel({
       setPage(Math.floor(index / ORDERS_PER_PAGE));
     }
   };
-
+  
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+
+    const handleKeyDown = async (e: KeyboardEvent) => {
+
       if (showDialog) return;
 
       const target = e.target as HTMLElement;
@@ -199,9 +201,55 @@ export function QOEntryPanel({
         return;
       }
 
+      /* ENTER → create order */
+
       if (e.key === "Enter") {
         e.preventDefault();
         onCreate();
+        return;
+      }
+
+      /* . → toggle QO type */
+
+      if (e.key === "." && mode === "QO") {
+
+        e.preventDefault();
+
+        const currentOrder = useOrderStore.getState().order;
+
+        if (!currentOrder) return;
+        if (currentOrder.orderType !== "QO") return;
+
+        const nextType =
+          currentOrder.qoType === "PARCEL"
+            ? "SELF_SERVICE"
+            : "PARCEL";
+
+        const { loadOrderWithBill, createNewOrder } = useOrderStore.getState();
+
+        /* try existing */
+
+        const existing = activeOrders.find(
+          (o) =>
+            o.orderType === "QO" &&
+            o.qoType === nextType &&
+            o.status === "CREATED"
+        );
+
+        if (existing) {
+          await loadOrderWithBill(existing.id);
+          return;
+        }
+
+        /* create new */
+
+        const order = await createNewOrder(
+          "QO",
+          undefined,
+          nextType
+        );
+
+        await loadOrderWithBill(order.id);
       }
     };
 
@@ -210,7 +258,8 @@ export function QOEntryPanel({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [mode, qoTypeSetting, showDialog]);
+
+  }, [mode, qoTypeSetting, showDialog, activeOrders]);
 
   useEffect(() => {
     loadActiveOrders();

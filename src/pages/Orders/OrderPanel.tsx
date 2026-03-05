@@ -158,7 +158,7 @@ export function OrderPanel() {
                   <div className="order-item-controls">
                     <button
                       className="remove-btn"
-                      disabled={isLocked || sentToKitchen}
+                      disabled={isLocked}
                       onClick={async () => {
                         await Promise.all(g.rows.map(r => removeItem(r.id)));
                       }}
@@ -172,7 +172,7 @@ export function OrderPanel() {
 
                     <button
                       className="qty-btn"
-                      disabled={isLocked || sentToKitchen}
+                      disabled={isLocked}
                       onClick={() => {
                         const last = g.rows[g.rows.length - 1];
                         updateItemQty(last.id, -1);
@@ -183,7 +183,7 @@ export function OrderPanel() {
 
                     <button
                       className="qty-btn"
-                      disabled={isLocked || sentToKitchen}
+                      disabled={isLocked}
                       onClick={() => updateItemQty(i.id, +1)}
                     >
                       +
@@ -232,7 +232,7 @@ export function OrderPanel() {
             </button>
 
             <button
-              disabled={groupedItems.length === 0 || isLocked || sentToKitchen}
+              disabled={groupedItems.length === 0 || isLocked}
               onClick={async () => {
                 const ok = window.confirm("Clear all items from this order?");
                 if (!ok) return;
@@ -251,7 +251,7 @@ export function OrderPanel() {
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
-                opacity: groupedItems.length === 0 || isLocked || sentToKitchen ? 0.5 : 1,
+                opacity: groupedItems.length === 0 || isLocked ? 0.5 : 1,
               }}
             >
               <Trash2 size={18} />

@@ -60,7 +60,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       await get().load();
 
       const orderStore = require("./order.store").useOrderStore.getState();
-      const activeIds = orderStore.activeOrders.map(o => o.id);
+      const activeIds = orderStore.activeOrders.map((o: { id: any; }) => o.id);
 
       if (activeIds.length) {
         await get().loadSummariesForOrders(activeIds, true);

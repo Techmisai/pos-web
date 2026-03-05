@@ -16,6 +16,9 @@ type Props = {
     key: string,
     value: any
   ) => void;
+
+  toggleQoType: () => void;
+  orderType?: string;
 };
 
 export function usePOSShortcuts({
@@ -30,6 +33,8 @@ export function usePOSShortcuts({
   confirmPayment,
   goBackToOrders,
   updatePayment,
+  toggleQoType,
+  orderType,
 }: Props) {
   useEffect(() => {
     const playBeep = (
@@ -90,6 +95,13 @@ export function usePOSShortcuts({
         e.preventDefault();
         playBeep();
         addPaymentRow();
+        return;
+      }
+
+      if (e.key === ".") {
+        e.preventDefault();
+        playBeep();
+        toggleQoType();
         return;
       }
 
@@ -167,5 +179,7 @@ export function usePOSShortcuts({
     confirmPayment,
     goBackToOrders,
     updatePayment,
+    toggleQoType,
+    orderType,
   ]);
 }
