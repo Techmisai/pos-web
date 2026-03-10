@@ -61,278 +61,302 @@ export function OrderPanel() {
     });
   }, [orderItems]);
 
+  useEffect(() => {
+    if (!order) return;
+
+    if (
+      order.orderType === "DINE_IN" &&
+      selectedTable?.isPremium
+    ) {
+      setPremiumMode(true);
+    }
+  }, [order?.id, selectedTable]);
+
   return (
     <div
       className="order-panel-advanced"
       style={{
-        flex: bill ? 1 : "0 0 400px",
-        width: bill ? "auto" : 400,
+        flex: bill ? 1 : "0 0 340px",
+        width: bill ? "auto" : 340,
         display: "flex",
         flexDirection: "column",
         minHeight: 0,
-        borderLeft: "1px solid #1f2937",
-        background: "#020617"
       }}
     >
-      {/* HEADER */}
-
-      <div
-        style={{
-          padding: "14px 16px",
-          borderBottom: "1px solid #1f2937",
-          background: "#020617"
-        }}
-      >
-        <h3 style={{ margin: 0 }}>
-          Order #{order.id.slice(0, 6)}
-        </h3>
-
-        <div style={{ fontSize: 12, opacity: 0.7 }}>
-          {order.qoType ? order.qoType : order.orderType}
+      {bill && (
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <BillingPanel />
         </div>
-      </div>
+      )}
 
-      {/* ITEMS */}
+      {!bill && (
+        <>
+          <div className="order-panel-header">
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <h3 className="order-panel-title" style={{ margin: 0 }}>
+                  Current Order ({order?.id ? `#${order.id.slice(0, 6)}` : "-"})
+                </h3>
 
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "12px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 10
-        }}
-      >
-        {groupedItems.length === 0 && (
-          <div
-            style={{
-              textAlign: "center",
-              opacity: 0.6,
-              paddingTop: 30
-            }}
-          >
-            No items yet
-          </div>
-        )}
+                {!(order?.orderType === "QO" && order?.qoType === "PARCEL") && (
+                  <>
+                    {premiumMode && (
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: 6,
+                          background: "#1d4ed8",
+                          color: "#fff",
+                          fontSize: 11,
+                          fontWeight: 700
+                        }}
+                      >
+                        PREMIUM
+                      </span>
+                    )}
 
-        {groupedItems.map((g) => {
-          const i = g.representative;
-          const menuItem = menuItems.find(
-            (m) => m.id === i.menuItemId
-          );
-
-          return (
-            <div
-              key={g.key}
-              style={{
-                padding: 12,
-                borderRadius: 10,
-                background: "#111827",
-                border: "1px solid #1f2937",
-                display: "flex",
-                flexDirection: "column",
-                gap: 6
-              }}
-            >
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: 14
-                }}
-              >
-                #{menuItem?.serialNo ?? "00"} - {menuItem?.name}
+                    {selfServiceMode && (
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: 6,
+                          background: "#065f46",
+                          color: "#fff",
+                          fontSize: 11,
+                          fontWeight: 700
+                        }}
+                      >
+                        SELF
+                      </span>
+                    )}
+                  </>
+                )}
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center"
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 13,
-                    color: "#22c55e"
-                  }}
-                >
-                  ₹{i.price}
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6
-                  }}
-                >
-                  <button
-                    disabled={isLocked}
-                    onClick={() => {
-                      const last = g.rows[g.rows.length - 1];
-                      updateItemQty(last.id, -1);
-                    }}
-                    style={qtyBtn}
-                  >
-                    −
-                  </button>
-
-                  <div
-                    style={{
-                      width: 32,
-                      textAlign: "center",
-                      fontWeight: 700
-                    }}
-                  >
-                    {g.qty}
-                  </div>
-
-                  <button
-                    disabled={isLocked}
-                    onClick={() =>
-                      updateItemQty(i.id, +1)
-                    }
-                    style={qtyBtn}
-                  >
-                    +
-                  </button>
-
-                  <button
-                    disabled={isLocked}
-                    onClick={async () => {
-                      await Promise.all(
-                        g.rows.map((r) => removeItem(r.id))
-                      );
-                    }}
-                    style={removeBtn}
-                  >
-                    ✕
-                  </button>
-                </div>
+              <div className="order-panel-sub">
+                {order.qoType ? order.qoType : order.orderType} - Items: {groupedItems.length}
+                {sentToKitchen && (
+                  <span className="order-badge-success">
+                    Sent to Kitchen
+                  </span>
+                )}
               </div>
             </div>
-          );
-        })}
-      </div>
+          </div>
 
-      {/* ACTIONS */}
+          <div
+            className="order-panel-items"
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              minHeight: 0,
+            }}
+          >
+            {groupedItems.length === 0 && (
+              <div className="order-empty">
+                No items added yet
+              </div>
+            )}
 
-      <div
-        style={{
-          padding: 12,
-          borderTop: "1px solid #1f2937",
-          display: "flex",
-          gap: 8
-        }}
-      >
-        <button
-          disabled={sentToKitchen || groupedItems.length === 0}
-          onClick={async () => {
-            const ok = window.confirm(
-              "Send to kitchen?"
-            );
-            if (!ok) return;
-            await sendToKitchen();
-          }}
-          style={sendBtn}
-        >
-          Send
-        </button>
+            {groupedItems.map((g) => {
+              const i = g.representative;
+              const menuItem = menuItems.find((m) => m.id === i.menuItemId);
 
-        <button
-          disabled={groupedItems.length === 0}
-          onClick={async () => {
-            const ok = window.confirm(
-              "Clear order?"
-            );
-            if (!ok) return;
-            await clearOrderItems();
-          }}
-          style={clearBtn}
-        >
-          Clear
-        </button>
+              return (
+                <div
+                  key={g.key}
+                  className={`order-item-advanced ${isLocked ? "locked" : ""}`}
+                >
+                  <div className="order-item-name">
+                    #{menuItem?.serialNo ?? "00"} - {menuItem?.name ?? "Item"}
+                    {i.priceSource === "PARCEL" && (
+                      <span style={{
+                        marginLeft: 6,
+                        padding: "1px 6px",
+                        borderRadius: 6,
+                        fontSize: 11,
+                        background: "#92400e",
+                        color: "#fff"
+                      }}>
+                        P
+                      </span>
+                    )}
 
-        <button
-          onClick={async () => {
-            const reason = window.prompt(
-              "Cancel reason?"
-            );
-            if (!reason) return;
+                    {i.priceSource === "PREMIUM" && (
+                      <span style={{
+                        marginLeft: 6,
+                        padding: "1px 6px",
+                        borderRadius: 6,
+                        fontSize: 11,
+                        background: "#1d4ed8",
+                        color: "#fff"
+                      }}>
+                        ★
+                      </span>
+                    )}
 
-            await cancelOrder(reason);
+                    {i.priceSource === "SELF_SERVICE" && (
+                      <span
+                        style={{
+                          marginLeft: 6,
+                          padding: "1px 6px",
+                          borderRadius: 6,
+                          fontSize: 11,
+                          background: "#065f46",
+                          color: "#fff"
+                        }}
+                      >
+                        S
+                      </span>
+                    )}
+                  </div>
 
-            resetOrder();
-            resetBilling();
-            resetTable();
-            await loadTables();
-          }}
-          style={cancelBtn}
-        >
-          Cancel
-        </button>
-      </div>
+                  <div className="order-item-controls">
+                    <button
+                      className="remove-btn"
+                      disabled={isLocked}
+                      onClick={async () => {
+                        await Promise.all(g.rows.map(r => removeItem(r.id)));
+                      }}
+                    >
+                      ✕
+                    </button>
 
-      {/* BILLING */}
+                    <div className="order-qty">
+                      × {g.qty}
+                    </div>
 
-      <div
-        style={{
-          borderTop: "1px solid #1f2937"
-        }}
-      >
-        <BillingPanel />
-      </div>
+                    <button
+                      className="qty-btn"
+                      disabled={isLocked}
+                      onClick={() => {
+                        const last = g.rows[g.rows.length - 1];
+                        updateItemQty(last.id, -1);
+                      }}
+                    >
+                      −
+                    </button>
+
+                    <button
+                      className="qty-btn"
+                      disabled={isLocked}
+                      onClick={() => updateItemQty(i.id, +1)}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div
+            className="order-panel-actions"
+            style={{
+              display: "flex",
+              gap: 10,
+              padding: 12,
+            }}
+          >
+            <button
+              disabled={sentToKitchen || groupedItems.length === 0 || isLocked}
+              onClick={async () => {
+                const ok = window.confirm("Send this order to kitchen?");
+                if (!ok) return;
+                await sendToKitchen();
+              }}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "none",
+                background: sentToKitchen
+                  ? "linear-gradient(145deg,#064e3b,#065f46)"
+                  : "linear-gradient(145deg,#166534,#15803d)",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+                opacity: sentToKitchen || groupedItems.length === 0 || isLocked ? 0.5 : 1,
+              }}
+            >
+              <ChefHat size={18} />
+              {sentToKitchen ? "Sent" : "Send"}
+            </button>
+
+            <button
+              disabled={groupedItems.length === 0 || isLocked}
+              onClick={async () => {
+                const ok = window.confirm("Clear all items from this order?");
+                if (!ok) return;
+                await clearOrderItems();
+              }}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "none",
+                background: "linear-gradient(145deg,#78350f,#92400e)",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+                opacity: groupedItems.length === 0 || isLocked ? 0.5 : 1,
+              }}
+            >
+              <Trash2 size={18} />
+              Clear
+            </button>
+
+            <button
+              onClick={async () => {
+                const reason = window.prompt("Cancel order reason?");
+                if (!reason) return;
+
+                await cancelOrder(reason);
+                resetOrder();
+                resetBilling();
+                resetTable();
+                await loadTables();
+              }}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "none",
+                background: "linear-gradient(145deg,#7f1d1d,#991b1b)",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              <XCircle size={18} />
+              Cancel
+            </button>
+          </div>
+
+          <div className="order-panel-billing">
+            <BillingPanel />
+          </div>
+        </>
+      )}
     </div>
   );
 }
-
-const qtyBtn: React.CSSProperties = {
-  width: 34,
-  height: 34,
-  borderRadius: 8,
-  border: "1px solid #334155",
-  background: "#020617",
-  color: "#e5e7eb",
-  fontSize: 16
-};
-
-const removeBtn: React.CSSProperties = {
-  width: 34,
-  height: 34,
-  borderRadius: 8,
-  border: "1px solid #7f1d1d",
-  background: "#450a0a",
-  color: "#fecaca",
-  fontSize: 14
-};
-
-const sendBtn: React.CSSProperties = {
-  flex: 1,
-  padding: "10px",
-  borderRadius: 10,
-  border: "none",
-  background: "#15803d",
-  color: "#fff",
-  fontWeight: 700
-};
-
-const clearBtn: React.CSSProperties = {
-  flex: 1,
-  padding: "10px",
-  borderRadius: 10,
-  border: "none",
-  background: "#92400e",
-  color: "#fff",
-  fontWeight: 700
-};
-
-const cancelBtn: React.CSSProperties = {
-  flex: 1,
-  padding: "10px",
-  borderRadius: 10,
-  border: "none",
-  background: "#991b1b",
-  color: "#fff",
-  fontWeight: 700
-};
