@@ -32,8 +32,10 @@ const RECENT_PER_PAGE = 5;
 
 export function QOEntryPanel({
   mode,
+  setViewingHistory
 }: {
   mode: "QO" | "DELIVERY";
+  setViewingHistory: (v: boolean) => void;
 }) {
   const {
     createNewOrder,
@@ -141,7 +143,7 @@ export function QOEntryPanel({
         const order = await createNewOrder(
           "QO",
           undefined,
-          "SELF_SERVICE"
+          "REGULAR"
         );
         loadOrder(order, []);
         return;
@@ -156,6 +158,10 @@ export function QOEntryPanel({
 
   const onSelectOrder = async (o: any) => {
     const isReadOnly = o.status === "COMPLETED" || o.status === "CANCELLED";
+
+    if (isReadOnly) {
+      setViewingHistory(true);
+    }
 
     /* ───── DELIVERY ───── */
     if (mode === "DELIVERY") {
@@ -222,7 +228,7 @@ export function QOEntryPanel({
 
         const nextType =
           currentOrder.qoType === "PARCEL"
-            ? "SELF_SERVICE"
+            ? "REGULAR"
             : "PARCEL";
 
         const { loadOrderWithBill, createNewOrder } = useOrderStore.getState();
@@ -387,7 +393,7 @@ export function QOEntryPanel({
                       />
                     )}
 
-                    {o.qoType === "SELF_SERVICE" && (
+                    {o.qoType === "REGULAR" && (
                       <ShoppingBag
                         size={14}
                         style={{
@@ -456,7 +462,7 @@ export function QOEntryPanel({
                         <Package size={14} style={{ marginLeft: 5, paddingTop: 2 }} />
                       )}
 
-                      {o.qoType === "SELF_SERVICE" && (
+                      {o.qoType === "REGULAR" && (
                         <ShoppingBag size={12} style={{ marginLeft: 4 }} />
                       )} */}
 

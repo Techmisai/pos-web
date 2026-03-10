@@ -11,9 +11,10 @@ export const createMenuItem = (
   name: string,
   price: number,
   session: string,
+  categoryId: string,
   parcelPrice: number | undefined,
   premiumPrice: number | undefined,
-  categoryId: string
+  selfServicePrice: number | undefined,
 ) =>
   api.post<MenuItem>("/menu/items", {
     name,
@@ -21,6 +22,7 @@ export const createMenuItem = (
     session,
     parcelPrice,
     premiumPrice,
+    selfServicePrice,
     categoryId,
   });
 
@@ -31,6 +33,7 @@ export const updateMenuItem = (
     price?: number;
     parcelPrice?: number;
     premiumPrice?: number;
+    selfServicePrice?: number;
     session?: string;
     categoryId?: string;
   }

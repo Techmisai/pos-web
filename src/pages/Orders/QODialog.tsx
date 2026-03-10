@@ -25,7 +25,7 @@ export function QODialog({
       }
 
       if (e.key === "2") {
-        onSelect("SELF_SERVICE");
+        onSelect("REGULAR");
       }
 
       if (e.key === "Escape") {
@@ -78,10 +78,10 @@ export function QODialog({
         </button>
 
         <button
-          onClick={() => onSelect("SELF_SERVICE")}
+          onClick={() => onSelect("REGULAR")}
           style={buttonStyle}
         >
-          2️⃣ 🧾 Self Service
+          2️⃣ 🧾 REGULAR
         </button>
 
         <button

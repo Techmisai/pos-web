@@ -29,9 +29,10 @@ const DEFAULT_SETTINGS = {
     footer: "Thank you!",
     showGstBreakup: true,
   },
-  qoType: 1,
+  qoType: 2,
   parcelPriceInclusive: true,
   premiumPriceInclusive: true,
+  selfServicePriceInclusive: true,
   standardParcel: {
     enabled: false,
     percent: 5,
@@ -79,13 +80,16 @@ export default function SettingsPage() {
             merged.receipt = { ...merged.receipt, ...s.value };
             break;
           case "qoType":
-            merged.qoType = Number(s.value) || 0;
+            merged.qoType = Number(s.value) || 2;
             break;
           case "parcelPriceInclusive":
             merged.parcelPriceInclusive = !!s.value;
             break;
           case "premiumPriceInclusive":
             merged.premiumPriceInclusive = !!s.value;
+            break;
+          case "selfServicePriceInclusive":
+            merged.selfServicePriceInclusive = !!s.value;
             break;
           case "standardParcel":
             merged.standardParcel = {
@@ -179,6 +183,8 @@ export default function SettingsPage() {
 
         updateSetting("premiumPriceInclusive", settings.premiumPriceInclusive),
 
+        updateSetting("selfServicePriceInclusive", settings.selfServicePriceInclusive),
+
         updateSetting("standardParcel", {
           ...settings.standardParcel,
           enabled: standardParcelEnabled,
@@ -239,7 +245,7 @@ export default function SettingsPage() {
           <SettingsRow label="Enable GST">
             <Toggle
               checked={settings.gst.enabled}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   gst: { ...s.gst, enabled: v },
@@ -253,7 +259,7 @@ export default function SettingsPage() {
               type="number"
               disabled={!settings.gst.enabled}
               value={settings.gst.rate}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   gst: {
@@ -268,7 +274,7 @@ export default function SettingsPage() {
           <SettingsRow label="Price Includes Tax">
             <Toggle
               checked={settings.gst.priceIncludesTax}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   gst: { ...s.gst, priceIncludesTax: v },
@@ -288,7 +294,7 @@ export default function SettingsPage() {
           <SettingsRow label="Kitchen Enabled">
             <Toggle
               checked={settings.system.kitchenEnabled}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   system: { ...s.system, kitchenEnabled: v },
@@ -300,7 +306,7 @@ export default function SettingsPage() {
           <SettingsRow label="Cloud Sync">
             <Toggle
               checked={settings.system.syncEnabled}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   system: { ...s.system, syncEnabled: v },
@@ -312,7 +318,7 @@ export default function SettingsPage() {
           <SettingsRow label="POS Locked" danger>
             <Toggle
               checked={settings.system.posLocked}
-              onChange={(v) => {
+              onChange={(v: any) => {
                 if (v && !confirm("Lock POS completely?")) return;
                 setSettings(s => ({
                   ...s,
@@ -334,7 +340,7 @@ export default function SettingsPage() {
             <Input
               type="number"
               value={settings.autoCancel.afterHours}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   autoCancel: { afterHours: v },
@@ -357,7 +363,7 @@ export default function SettingsPage() {
           <SettingsRow label="Enabled">
             <Toggle
               checked={settings.autoSession.enabled}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   autoSession: { enabled: v },
@@ -404,7 +410,7 @@ export default function SettingsPage() {
             <div style={{ paddingTop: 8 }}>
               <Toggle
                 checked={settings.parcelPriceInclusive}
-                onChange={(v) =>
+                onChange={(v: any) =>
                   setSettings(s => ({
                     ...s,
                     parcelPriceInclusive: v,
@@ -422,10 +428,24 @@ export default function SettingsPage() {
             <div style={{ paddingTop: 8 }}>
               <Toggle
                 checked={settings.premiumPriceInclusive}
-                onChange={(v) =>
+                onChange={(v: any) =>
                   setSettings(s => ({
                     ...s,
                     premiumPriceInclusive: v,
+                  }))
+                }
+              />
+            </div>
+          </SettingsRow>
+
+          <SettingsRow label="Self Service Price Inclusive">
+            <div style={{ paddingTop: 8 }}>
+              <Toggle
+                checked={settings.selfServicePriceInclusive}
+                onChange={(v: any) =>
+                  setSettings(s => ({
+                    ...s,
+                    selfServicePriceInclusive: v,
                   }))
                 }
               />
@@ -436,7 +456,7 @@ export default function SettingsPage() {
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <Toggle
                 checked={settings.standardParcel.enabled}
-                onChange={(v) =>
+                onChange={(v: any) =>
                   setSettings(s => ({
                     ...s,
                     standardParcel: {
@@ -461,7 +481,7 @@ export default function SettingsPage() {
                     ? ""
                     : clampPercent(settings.standardParcel.percent) + "%"
                 }
-                onChange={(v) => {
+                onChange={(v: string) => {
                   if (!settings.standardParcel.enabled) return;
 
                   const cleaned = v.replace(/\D/g, "").slice(0,3);
@@ -498,7 +518,7 @@ export default function SettingsPage() {
                 readOnly={!settings.standardParcel.enabled}
                 className={!settings.standardParcel.enabled ? "input-locked" : ""}
                 value={settings.standardParcel.minimum}
-                onChange={(v) => {
+                onChange={(v: any) => {
                   if (!settings.standardParcel.enabled) return;
 
                   setSettings(s => ({
@@ -518,7 +538,7 @@ export default function SettingsPage() {
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <Toggle
                 checked={settings.standardServiceCharge.enabled}
-                onChange={(v) =>
+                onChange={(v: any) =>
                   setSettings(s => ({
                     ...s,
                     standardServiceCharge: {
@@ -542,7 +562,7 @@ export default function SettingsPage() {
                     ? ""
                     : clampPercent(settings.standardServiceCharge.percent) + "%"
                 }
-                onChange={(v) => {
+                onChange={(v: string) => {
                   if (!settings.standardServiceCharge.enabled) return;
 
                   const cleaned = v.replace(/\D/g, "").slice(0,3);
@@ -579,7 +599,7 @@ export default function SettingsPage() {
                 readOnly={!settings.standardServiceCharge.enabled}
                 className={!settings.standardServiceCharge.enabled ? "input-locked" : ""}
                 value={settings.standardServiceCharge.minimum}
-                onChange={(v) => {
+                onChange={(v: any) => {
                   if (!settings.standardServiceCharge.enabled) return;
 
                   setSettings(s => ({
@@ -605,7 +625,7 @@ export default function SettingsPage() {
           <SettingsRow label="Restaurant Name">
             <Input
               value={settings.receipt.restaurantName}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   receipt: { ...s.receipt, restaurantName: v },
@@ -617,7 +637,7 @@ export default function SettingsPage() {
           <SettingsRow label="GSTIN">
             <Input
               value={settings.receipt.gstin}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   receipt: { ...s.receipt, gstin: v },
@@ -629,7 +649,7 @@ export default function SettingsPage() {
           <SettingsRow label="Header">
             <Input
               value={settings.receipt.header}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   receipt: { ...s.receipt, header: v },
@@ -641,7 +661,7 @@ export default function SettingsPage() {
           <SettingsRow label="Footer">
             <Input
               value={settings.receipt.footer}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   receipt: { ...s.receipt, footer: v },
@@ -653,7 +673,7 @@ export default function SettingsPage() {
           <SettingsRow label="Show GST Breakup">
             <Toggle
               checked={settings.receipt.showGstBreakup}
-              onChange={(v) =>
+              onChange={(v: any) =>
                 setSettings(s => ({
                   ...s,
                   receipt: {

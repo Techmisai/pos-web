@@ -3,8 +3,9 @@ export interface MenuItem {
   serialNo: number;
   name: string;
   price: number;
-  parcelPrice: number;
-  premiumPrice: number;
+  parcelPrice: number | null;
+  premiumPrice: number | null;
+  selfServicePrice: number | null;
   session: string;
   isEnabled: boolean;
   isActive: boolean;

@@ -1,4 +1,4 @@
-export type PriceSource = "NORMAL" | "PARCEL" | "PREMIUM";
+export type PriceSource = "NORMAL" | "PARCEL" | "PREMIUM" | "SELF_SERVICE";
 
 export interface OrderItem {
   id: string;
@@ -16,6 +16,7 @@ export interface OrderItem {
     price: number;
     parcelPrice?: number | null;
     premiumPrice?: number | null;
+    selfServicePrice?: number | null;
     isEnabled: boolean;
     isActive: boolean;
     session?: string;

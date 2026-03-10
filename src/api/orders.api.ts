@@ -12,10 +12,15 @@ export const addItemToOrder = (
   orderId: string,
   menuItemId: string,
   qty: number,
-  notes?: string
+  notes?: string,
+  isPremium?: boolean,
+  isSelfService?: boolean
 ) =>
-  api.post<OrderItem>(`/orders/${orderId}/items`, 
-    { menuItemId, qty, notes }, { silent: true });
+  api.post<OrderItem>(
+    `/orders/${orderId}/items`,
+    { menuItemId, qty, notes, isPremium, isSelfService },
+    { silent: true }
+  );
 
 export const updateOrderItemQty = (
   orderItemId: string,

@@ -9,7 +9,11 @@ import { useSettingsStore } from "@/store/settings.store";
 /* =========================
    COMPLETED ORDER VIEW
 ========================= */
-export function CompletedOrderView() {
+export function CompletedOrderView({
+    setViewingHistory
+  }: {
+    setViewingHistory: (v: boolean) => void;
+  }) {
   const { order, items, reset: resetOrder } = useOrderStore();
   const { bill, reset: resetBilling } = useBillingStore();
   const { reset: resetTable } = useTableStore();
@@ -51,6 +55,7 @@ export function CompletedOrderView() {
             resetOrder();
             resetBilling();
             resetTable();
+            setViewingHistory(false);
           }}
           style={{
             display: "flex",

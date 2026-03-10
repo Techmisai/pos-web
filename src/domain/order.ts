@@ -2,7 +2,7 @@ import { OrderItem } from "./orderItem";
 
 export type OrderType = "DINE_IN" | "QO" | "DELIVERY";
 
-export type QOType = "PARCEL" | "SELF_SERVICE";
+export type QOType = "PARCEL" | "REGULAR";
 
 export type OrderStatus =
   | "CREATED"

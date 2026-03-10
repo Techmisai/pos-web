@@ -7,11 +7,13 @@ interface SettingsState {
   qoType: number;
   parcelPriceInclusive: boolean;
   premiumPriceInclusive: boolean;
+  selfServicePriceInclusive: boolean;
 
   loadGst: () => Promise<void>;
   loadQoType: () => Promise<void>;
   loadParcelPriceInclusive: () => Promise<void>;
   loadPremiumPriceInclusive: () => Promise<void>;
+  loadSelfServicePriceInclusive: () => Promise<void>;
 }
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -23,6 +25,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   qoType: 0,
   parcelPriceInclusive: true,
   premiumPriceInclusive: true,
+  selfServicePriceInclusive: true,
 
   loadGst: async () => {
     const gst = await getSetting<GstSetting>("gst");
@@ -42,5 +45,10 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   loadPremiumPriceInclusive: async () => {
     const value = await getSetting<boolean>("premiumPriceInclusive");
     set({ premiumPriceInclusive: value ?? true });
+  },
+
+  loadSelfServicePriceInclusive: async () => {
+    const value = await getSetting<boolean>("selfServicePriceInclusive");
+    set({ selfServicePriceInclusive: value ?? true });
   },
 }));

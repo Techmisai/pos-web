@@ -24,6 +24,8 @@ interface OrderState {
   activeOrders: Order[];
   sentToKitchen: boolean;
   showOrderDialog: boolean;
+  premiumMode: boolean;
+  selfServiceMode: boolean;
 
   createNewOrder: (type: OrderType, tableNo?: string, qoType?: QOType) => Promise<Order>;
   mergeOrders: (sourceOrderId: string, targetOrderId: string) => Promise<void>;
@@ -38,6 +40,11 @@ interface OrderState {
   loadOrderWithBill: (orderId: string) => Promise<void>;
   updateStatus: (status: Order["status"]) => Promise<void>;
   openOrderDialog: () => void;
+  togglePremiumMode: () => void;
+  toggleSelfServiceMode: () => void;
+  setPremiumMode: (value: boolean) => void;
+  setSelfServiceMode: (value: boolean) => void;
+  cyclePriceMode: () => void;
   closeOrderDialog: () => void;
   reset: () => void;
 }
@@ -47,6 +54,8 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   items: [],
   activeOrders: [],
   sentToKitchen: false,
+  premiumMode: false,
+  selfServiceMode: false,
 
   createNewOrder: async (
       type,
@@ -78,8 +87,75 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     }
   },
 
+  togglePremiumMode: () => {
+    const { order } = get();
+    const { selectedTable } = useTableStore.getState();
+
+    if (order?.orderType === "QO" && order?.qoType === "PARCEL") {
+      return;
+    }
+
+    if (order?.orderType === "DINE_IN" && selectedTable?.isPremium) {
+      return;
+    }
+
+    set((state) => ({
+      premiumMode: !state.premiumMode
+    }));
+  },
+
+  setPremiumMode: (value) =>
+    set({
+      premiumMode: value
+    }),
+
+  toggleSelfServiceMode: () => {
+    const { order } = get();
+
+    if (order?.orderType === "QO" && order?.qoType === "PARCEL") {
+      return;
+    }
+
+    set((state) => ({
+      selfServiceMode: !state.selfServiceMode
+    }));
+  },
+
+  setSelfServiceMode: (value) =>
+    set({
+      selfServiceMode: value
+    }),
+
+  cyclePriceMode: () => {
+    const { premiumMode, selfServiceMode } = get();
+
+    if (!premiumMode && !selfServiceMode) {
+      set({
+        selfServiceMode: true,
+        premiumMode: false
+      });
+      return;
+    }
+
+    if (selfServiceMode) {
+      set({
+        premiumMode: true,
+        selfServiceMode: false
+      });
+      return;
+    }
+
+    if (premiumMode) {
+      set({
+        premiumMode: false,
+        selfServiceMode: false
+      });
+    }
+  },
+
   addItem: async (menuItemId, qty) => {
     const { order, items } = get();
+    const { premiumMode, selfServiceMode } = get();
     if (!order) return;
 
     if (
@@ -91,7 +167,14 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
     const isFirstItem = items.length === 0;
 
-    const res = await addItemToOrder(order.id, menuItemId, qty);
+    const res = await addItemToOrder(
+      order.id,
+      menuItemId,
+      qty,
+      undefined,
+      premiumMode,
+      selfServiceMode 
+    );
     const backendItem = res.data;
 
     set((state) => {
@@ -277,6 +360,8 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       order: null,
       items: [],
       sentToKitchen: false,
+      premiumMode: false,
+      selfServiceMode: false
     }),
 
   showOrderDialog: false,

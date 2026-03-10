@@ -3,30 +3,24 @@ import { useOrderStore } from "@/store";
 import { QOType } from "@/domain";
 
 export async function loadOrCreateQOOrder(qoType: QOType) {
-
   const store = useOrderStore.getState();
 
   await store.loadActiveOrders();
 
   const orders = useOrderStore.getState().activeOrders;
 
-  const existingOrder = orders.find(
+  const emptyOrder = orders.find(
     (o: any) =>
       o.orderType === "QO" &&
       o.qoType === qoType &&
-      o.status === "CREATED"
+      o.status === "CREATED" &&
+      (o.items?.length ?? 0) === 0
   );
 
-  /* reuse existing */
-
-  if (existingOrder) {
-
-    await store.loadOrderWithBill(existingOrder.id);
-
+  if (emptyOrder) {
+    await store.loadOrderWithBill(emptyOrder.id);
     return;
   }
-
-  /* create new */
 
   const res = await createOrder("QO", undefined, qoType);
 

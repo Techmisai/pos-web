@@ -31,6 +31,7 @@ export default function OrderPage() {
 
   const { selectedTable } = useTableStore();
   const { bill } = useBillingStore();
+  const [viewingHistory, setViewingHistory] = useState(false);
 
   const location = useLocation();
 
@@ -78,6 +79,8 @@ export default function OrderPage() {
     if (order.orderType !== "QO") return;
 
     if (order.status !== "COMPLETED") return;
+
+    if (viewingHistory) return;
 
     const startNextOrder = async () => {
 
@@ -130,7 +133,7 @@ export default function OrderPage() {
           {/* QO ENTRY GRID */}
 
           {mode !== "DINE_IN" && !order && (
-            <QOEntryPanel mode={mode} />
+            <QOEntryPanel mode={mode} setViewingHistory={setViewingHistory} />
           )}
 
           {/* ACTIVE ORDER SCREEN */}
@@ -167,13 +170,11 @@ export default function OrderPage() {
               <OrderPanel />
             )}
 
-          {/* COMPLETED SCREEN (ONLY NON-QO) */}
+          {/* COMPLETED SCREEN */}
 
-          {order &&
-            isCompleted &&
-            order.orderType !== "QO" && (
-              <CompletedOrderView />
-            )}
+        {order && isCompleted && (
+          <CompletedOrderView setViewingHistory={setViewingHistory} />
+        )}
 
           {/* CANCELLED */}
 

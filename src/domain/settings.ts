@@ -13,5 +13,5 @@ export interface GstSetting {
 export const QO_TYPE_OPTIONS = [
   { label: "None", value: 0 },
   { label: "PARCEL", value: 1 },
-  { label: "SELF SERVICE", value: 2 },
+  { label: "REGULAR", value: 2 },
 ];

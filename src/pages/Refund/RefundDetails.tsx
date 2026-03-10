@@ -118,6 +118,7 @@ export function RefundDetails({ order }: { order: any }) {
       <div
         style={{
           padding: 14,
+          paddingTop: 0,
           borderRadius: 12,
           background: "#0f172a",
           border: "1px solid #262626",
@@ -238,6 +239,7 @@ export function RefundDetails({ order }: { order: any }) {
       <div
         style={{
           padding: 14,
+          paddingTop: 0,
           borderRadius: 12,
           background: "#0b1220",
           border: "1px solid #262626",

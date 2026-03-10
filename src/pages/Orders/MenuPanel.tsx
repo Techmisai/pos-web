@@ -34,13 +34,15 @@ function playBeep() {
 
 export function MenuPanel() {
   const { items, loadMenus } = useMenuStore();
-  const { addItem, order } = useOrderStore();
+  const { addItem, order, togglePremiumMode, premiumMode, toggleSelfServiceMode, selfServiceMode } = useOrderStore();
 
   const {
     parcelPriceInclusive,
     premiumPriceInclusive,
+    selfServicePriceInclusive,
     loadParcelPriceInclusive,
-    loadPremiumPriceInclusive
+    loadPremiumPriceInclusive,
+    loadSelfServicePriceInclusive
   } = useSettingsStore();
 
   const { reset: resetBilling } = useBillingStore();
@@ -54,8 +56,15 @@ export function MenuPanel() {
   const serialRef = useRef<HTMLInputElement>(null);
   const qtyRef = useRef<HTMLInputElement>(null);
 
+  const searchTerm = serialInput.trim().toLowerCase();
+  const isNameSearch = searchTerm && isNaN(Number(searchTerm));
+
   const [selectedCategory, setSelectedCategory] =
     useState<string>("All");
+
+  const [showCategories, setShowCategories] = useState(false);
+
+  const isInvalidSerial = serialInput.length > 0 && !matchedItem;
 
   /* ───────── LOAD MENU ───────── */
 
@@ -70,6 +79,12 @@ export function MenuPanel() {
       console.warn("Premium price setting load failed");
     });
   }, [loadPremiumPriceInclusive]);
+
+  useEffect(() => {
+    loadSelfServicePriceInclusive().catch(() => {
+      console.warn("Self service price setting load failed");
+    });
+  }, [loadSelfServicePriceInclusive]);
 
   useEffect(() => {
     loadMenus().catch(() => {
@@ -87,12 +102,24 @@ export function MenuPanel() {
       return;
     }
 
-    const serial = Number(serialInput);
-    if (Number.isNaN(serial)) return;
+    const value = serialInput.trim().toLowerCase();
+    const normalizedValue = value.replace(/\s+/g, "");
 
-    const found = items.find(
-      (i) => i.serialNo === serial
-    );
+    let found: MenuItem | undefined;
+
+    const numeric = Number(value);
+
+    if (!Number.isNaN(numeric)) {
+      found = items.find((i) => i.serialNo === numeric);
+    }
+    else {
+      found = items.find((i) =>
+        i.name
+          .toLowerCase()
+          .replace(/\s+/g, "")
+          .includes(normalizedValue)
+      );
+    }
 
     setMatchedItem(found ?? null);
   }, [serialInput, items]);
@@ -160,12 +187,25 @@ export function MenuPanel() {
   }, [matchedItem, items]);
 
   const filteredItems = useMemo(() => {
+
+    if (isNameSearch) {
+      const normalizedSearch = searchTerm.replace(/\s+/g, "");
+
+      return items.filter((i) =>
+        i.name
+          .toLowerCase()
+          .replace(/\s+/g, "")
+          .includes(normalizedSearch)
+      );
+    }
+
     if (selectedCategory === "All") return orderedItems;
 
     return orderedItems.filter(
       (i) => i.category?.name === selectedCategory
     );
-  }, [selectedCategory, orderedItems]);
+
+  }, [selectedCategory, orderedItems, items, isNameSearch, searchTerm]);
 
   const groupedItems = useMemo(() => {
     const map = new Map<string, MenuItem[]>();
@@ -205,6 +245,8 @@ export function MenuPanel() {
         display: "flex",
         flexDirection: "column",
       }}
+      onMouseEnter={() => setShowCategories(true)}
+      onMouseLeave={() => setShowCategories(false)}
     >
       {/* HEADER */}
       <div
@@ -228,44 +270,46 @@ export function MenuPanel() {
       </div>
 
       {/* CATEGORY BAR */}
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          padding: "8px 12px",
-          overflowX: "auto",
-        }}
-      >
-        {categories.map((cat) => {
-          const isActive = selectedCategory === cat;
+      {showCategories && (
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            padding: "8px 12px",
+            overflowX: "auto",
+          }}
+        >
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat;
 
-          return (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              style={{
-                flex: "0 0 auto",
-                padding: "8px 20px",
-                borderRadius: 999,
-                border: isActive
-                  ? "2px solid #f43f5e"
-                  : "1px solid #1f2937",
-                background: isActive
-                  ? "linear-gradient(145deg,#881337,#4c0519)"
-                  : "#0f172a",
-                color: isActive
-                  ? "#ffe4e6"
-                  : "#cbd5e1",
-                fontSize: 14,
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              {cat}
-            </button>
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                style={{
+                  flex: "0 0 auto",
+                  padding: "8px 20px",
+                  borderRadius: 999,
+                  border: isActive
+                    ? "2px solid #f43f5e"
+                    : "1px solid #1f2937",
+                  background: isActive
+                    ? "linear-gradient(145deg,#881337,#4c0519)"
+                    : "#0f172a",
+                  color: isActive
+                    ? "#ffe4e6"
+                    : "#cbd5e1",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+        )}
 
       {/* MAIN GRID */}
       <div
@@ -319,18 +363,21 @@ export function MenuPanel() {
                     const isMatched =
                       matchedItem?.id === i.id;
 
-                    const isParcel =
-                      order?.orderType === "QO" &&
-                      order?.qoType === "PARCEL";
+                  const isParcel =
+                    order?.orderType === "QO" &&
+                    order?.qoType === "PARCEL";
 
                     let displayPrice = i.price;
 
                     if (isParcel && parcelPriceInclusive) {
                       displayPrice = i.parcelPrice ?? i.price;
                     }
+                    else if (selfServiceMode && selfServicePriceInclusive) {
+                      displayPrice = i.selfServicePrice ?? i.price;
+                    }
                     else if (
-                      selectedTable?.isPremium &&
-                      premiumPriceInclusive
+                      premiumPriceInclusive &&
+                      (premiumMode || selectedTable?.isPremium)
                     ) {
                       displayPrice = i.premiumPrice ?? i.price;
                     }
@@ -406,29 +453,52 @@ export function MenuPanel() {
               placeholder="Item No"
               value={serialInput}
               onChange={(e) =>
-                setSerialInput(
-                  e.target.value.replace(/\D/g, "")
-                )
+                setSerialInput(e.target.value)
               }
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleEnter();
+                if (e.key === "Enter") {
+                  e.preventDefault();
+
+                  if (!matchedItem) {
+                    playBeep();
+                    return;
+                  }
+
+                  qtyRef.current?.focus();
+                  return;
+                }
+
                 if (e.key === "Backspace") backspace();
               }}
-              style={inputStyle}
+              style={{
+                ...inputStyle,
+                border: isInvalidSerial
+                  ? "1px solid #f52323"
+                  : inputStyle.border,
+                background: isInvalidSerial
+                  ? "#5a1515"
+                  : inputStyle.background,
+              }}
             />
 
             <input
               ref={qtyRef}
               placeholder="Qty"
               value={qtyInput}
-              onChange={(e) =>
-                setQtyInput(
-                  e.target.value.replace(/\D/g, "") ||
-                    "1"
-                )
-              }
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, "");
+                setQtyInput(val);
+              }}
+              onBlur={() => {
+                if (!qtyInput) setQtyInput("1");
+              }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleEnter();
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleEnter();
+                  return;
+                }
+
                 if (e.key === "Backspace") backspace();
               }}
               style={{ ...inputStyle, width: 70 }}

@@ -22,9 +22,10 @@ interface MenuState {
     name: string,
     price: number,
     session: string,
+    category: string,
     parcelPrice?: number,
     premiumPrice?: number,
-    category?: string
+    selfServicePrice?: number,
   ) => Promise<void>;
 
   update: (id: string, data: Partial<MenuItem>) => Promise<void>;
@@ -41,7 +42,6 @@ export const useMenuStore = create<MenuState>((set, get) => ({
   allItems: [],
   loading: false,
 
-  /* ================= LOAD ACTIVE ================= */
   loadMenus: async () => {
     set({ loading: true });
     try {
@@ -52,7 +52,6 @@ export const useMenuStore = create<MenuState>((set, get) => ({
     }
   },
 
-  /* ================= LOAD ALL ================= */
   loadAllMenus: async () => {
     set({ loading: true });
     try {
@@ -63,22 +62,23 @@ export const useMenuStore = create<MenuState>((set, get) => ({
     }
   },
 
-  /* ================= CREATE ================= */
   create: async (
     name,
     price,
     session,
+    category,
     parcelPrice,
     premiumPrice,
-    category
+    selfServicePrice,
   ) => {
     const res = await createMenuItem(
       name,
       price,
       session,
+      category,
       parcelPrice,
       premiumPrice,
-      category
+      selfServicePrice,
     );
 
     const item = res.data;
@@ -92,15 +92,21 @@ export const useMenuStore = create<MenuState>((set, get) => ({
         allItems: updatedAll,
         items:
           item.isActive && item.isEnabled
-            ? [...state.items, item]
+            ? [...state.items, item].sort((a, b) => a.serialNo - b.serialNo)
             : state.items,
       };
     });
   },
 
-  /* ================= UPDATE ================= */
   update: async (id, data) => {
-    const res = await updateMenuItem(id, data);
+    const cleaned = {
+      ...data,
+      parcelPrice: data.parcelPrice ?? undefined,
+      premiumPrice: data.premiumPrice ?? undefined,
+      selfServicePrice: data.selfServicePrice ?? undefined,
+    };
+
+    const res = await updateMenuItem(id, cleaned);
     const updated = res.data;
 
     set((state) => ({
@@ -113,7 +119,6 @@ export const useMenuStore = create<MenuState>((set, get) => ({
     }));
   },
 
-  /* ================= TOGGLE ENABLE ================= */
   toggle: async (id, isEnabled) => {
     const res = await toggleMenuItem(id, isEnabled);
     const updated = res.data;
@@ -124,7 +129,9 @@ export const useMenuStore = create<MenuState>((set, get) => ({
       );
 
       const updatedItems = isEnabled
-        ? [...state.items.filter((i) => i.id !== id), updated]
+        ? [...state.items.filter((i) => i.id !== id), updated].sort(
+            (a, b) => a.serialNo - b.serialNo
+          )
         : state.items.filter((i) => i.id !== id);
 
       return {
@@ -134,7 +141,6 @@ export const useMenuStore = create<MenuState>((set, get) => ({
     });
   },
 
-  /* ================= SESSION OVERRIDE ================= */
   toggleSessionOverride: async (id, sessionOverride) => {
     await toggleSessionOverride(id, sessionOverride);
 
@@ -147,7 +153,6 @@ export const useMenuStore = create<MenuState>((set, get) => ({
     await get().loadMenus();
   },
 
-  /* ================= REMOVE (SOFT DELETE) ================= */
   remove: async (id) => {
     await deleteMenuItem(id);
 

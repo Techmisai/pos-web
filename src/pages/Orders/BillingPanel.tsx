@@ -52,6 +52,7 @@ export function BillingPanel() {
   const setAddonCache = useBillingStore(s => s.setAddonCache);
   const editingRef = useRef(false);
   const [hasScroll, setHasScroll] = useState(false);
+  const { cyclePriceMode, premiumMode } = useOrderStore();
 
   const gst = useSettingsStore((s: any) => s.gst);
   const loadGst = useSettingsStore((s: any) => s.loadGst);
@@ -120,6 +121,40 @@ export function BillingPanel() {
       ...p,
       { mode: remainingModes[0], amount: 0 },
     ]);
+  };
+
+  const quickFinishOrder = async () => {
+
+    if (!order) return;
+
+    let currentBill = bill;
+
+    if (!currentBill) {
+
+      const ok = window.confirm("Generate bill and complete order?");
+      if (!ok) return;
+
+      currentBill = await createBill(order.id);
+
+      if (!currentBill) return;
+    }
+
+    await pay(currentBill.total, "CASH");
+
+    const latestOrder = useOrderStore.getState().order;
+
+    useBillingStore.getState().reset();
+    setShowPayments(false);
+
+    if (latestOrder?.orderType === "QO") {
+
+      await loadOrCreateQOOrder(latestOrder.qoType!);
+
+    } else {
+
+      resetOrder();
+
+    }
   };
 
   const confirmPayment = async () => {
@@ -311,16 +346,13 @@ export function BillingPanel() {
   };
 
   const toggleQoType = async () => {
-
-    if (!order) return;
-    if (order.orderType !== "QO") return;
+    if (!order || order.orderType !== "QO") return;
 
     const nextType =
       order.qoType === "PARCEL"
-        ? "SELF_SERVICE"
+        ? "REGULAR"
         : "PARCEL";
 
-    /* clear billing UI only */
     useBillingStore.getState().reset();
 
     setShowPayments(false);
@@ -342,6 +374,9 @@ export function BillingPanel() {
     updatePayment,
     toggleQoType,
     orderType: order?.orderType,
+    quickFinishOrder,
+    cyclePriceMode,
+    premiumMode
   });
 
   const billAddons = React.useMemo(() => {

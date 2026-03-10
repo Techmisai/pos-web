@@ -39,8 +39,10 @@ export default function MenuManagementPage() {
   const {
     parcelPriceInclusive,
     premiumPriceInclusive,
+    selfServicePriceInclusive,
     loadParcelPriceInclusive,
     loadPremiumPriceInclusive,
+    loadSelfServicePriceInclusive
   } = useSettingsStore();
 
   const { sessions, loadSessions } = useSessionStore();
@@ -54,6 +56,8 @@ export default function MenuManagementPage() {
   const [newPrice, setNewPrice] = useState<number | "">("");
   const [newParcelPrice, setNewParcelPrice] = useState<number | "">("");
   const [newPremiumPrice, setNewPremiumPrice] = useState<number | "">("");
+  const [newSelfServicePrice, setNewSelfServicePrice] = useState<number | "">("");
+  const [editSelfServicePrice, setEditSelfServicePrice] = useState<number | "">("");
   const [newSession, setNewSession] = useState("");
   const [newCategoryId, setNewCategoryId] = useState("");
 
@@ -83,6 +87,7 @@ export default function MenuManagementPage() {
     0.8fr
     ${parcelPriceInclusive ? "0.8fr" : ""}
     ${premiumPriceInclusive ? "0.8fr" : ""}
+    ${selfServicePriceInclusive ? "0.8fr" : ""}
     1.3fr
     1.3fr
     ${showExternal ? "0.8fr 0.8fr" : ""}
@@ -125,6 +130,7 @@ export default function MenuManagementPage() {
     loadCategories();
     loadParcelPriceInclusive();
     loadPremiumPriceInclusive();
+    loadSelfServicePriceInclusive();
 
     getExternalMenuMap().then((res) => {
       const map: ExternalMapState = {};
@@ -237,7 +243,21 @@ export default function MenuManagementPage() {
                     e.target.value ? Number(e.target.value) : ""
                   )
                 }
-              /> */}
+              />
+              
+              {selfServicePriceInclusive && (
+                <input
+                  className="menu-input"
+                  type="number"
+                  placeholder="Self Service Price"
+                  value={newSelfServicePrice}
+                  onChange={(e) =>
+                    setNewSelfServicePrice(
+                      e.target.value ? Number(e.target.value) : ""
+                    )
+                  }
+                />
+              )} */}
 
               <select
                 className="menu-input"
@@ -283,17 +303,19 @@ export default function MenuManagementPage() {
                     newName,
                     Number(newPrice),
                     newSession,
+                    newCategoryId,
                     newParcelPrice === ""
                       ? undefined
                       : Number(newParcelPrice),
                     newPremiumPrice === "" ? undefined : Number(newPremiumPrice),
-                    newCategoryId
+                    newSelfServicePrice === "" ? undefined : Number(newSelfServicePrice),
                   );
 
                   setNewName("");
                   setNewPrice("");
                   setNewParcelPrice("");
                   setNewPremiumPrice("");
+                  setNewSelfServicePrice("");
                   setNewSession("");
                   setNewCategoryId("");
                 }}
@@ -322,6 +344,7 @@ export default function MenuManagementPage() {
             <span>Price</span>
             {parcelPriceInclusive && <span>Parcel</span>}
             {premiumPriceInclusive && <span>Premium</span>}
+            {selfServicePriceInclusive && <span>Self</span>}
             <span>Session</span>
             <span>Category</span>
             {showExternal && (
@@ -399,6 +422,22 @@ export default function MenuManagementPage() {
                       />
                     ) : (
                       <span>₹{item.premiumPrice ?? "-"}</span>
+                    )
+                  )}
+
+                  {selfServicePriceInclusive && (
+                    isEditing ? (
+                      <input
+                        type="number"
+                        value={editSelfServicePrice}
+                        onChange={(e) =>
+                          setEditSelfServicePrice(
+                            e.target.value ? Number(e.target.value) : ""
+                          )
+                        }
+                      />
+                    ) : (
+                      <span>₹{item.selfServicePrice ?? "-"}</span>
                     )
                   )}
 
@@ -530,6 +569,10 @@ export default function MenuManagementPage() {
                                 editPremiumPrice === ""
                                   ? undefined
                                   : Number(editPremiumPrice),
+                              selfServicePrice:
+                                editSelfServicePrice === ""
+                                  ? undefined
+                                  : Number(editSelfServicePrice),
                               session: editSession,
                               categoryId: editCategoryId,
                             });
@@ -555,8 +598,9 @@ export default function MenuManagementPage() {
                             setEditingId(item.id);
                             setEditName(item.name);
                             setEditPrice(item.price);
-                            setEditParcelPrice(item.parcelPrice);
-                            setEditPremiumPrice(item.premiumPrice);
+                            setEditParcelPrice(item.parcelPrice ?? "");
+                            setEditPremiumPrice(item.premiumPrice ?? "");
+                            setEditSelfServicePrice(item.selfServicePrice ?? "");
                             setEditSession(item.session);
                             setEditCategoryId(item.categoryId);
                           }}

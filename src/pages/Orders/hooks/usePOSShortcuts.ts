@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 type Props = {
   bill: any;
@@ -16,27 +16,22 @@ type Props = {
     key: string,
     value: any
   ) => void;
-
   toggleQoType: () => void;
   orderType?: string;
+  quickFinishOrder: () => void;
+  cyclePriceMode: () => void;
+  premiumMode: boolean;
 };
 
-export function usePOSShortcuts({
-  bill,
-  remaining,
-  payments,
-  PAYMENT_MODES,
-  setShowPayments,
-  sendToKitchen,
-  generateBill,
-  addPaymentRow,
-  confirmPayment,
-  goBackToOrders,
-  updatePayment,
-  toggleQoType,
-  orderType,
-}: Props) {
+export function usePOSShortcuts(props: Props) {
+  const stateRef = useRef(props);
+
   useEffect(() => {
+    stateRef.current = props;
+  });
+
+  useEffect(() => {
+
     const playBeep = (
       type: "success" | "error" | "normal" = "normal"
     ) => {
@@ -66,6 +61,24 @@ export function usePOSShortcuts({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+
+      const {
+        bill,
+        remaining,
+        payments,
+        PAYMENT_MODES,
+        setShowPayments,
+        sendToKitchen,
+        generateBill,
+        addPaymentRow,
+        confirmPayment,
+        goBackToOrders,
+        updatePayment,
+        toggleQoType,
+        quickFinishOrder,
+        cyclePriceMode
+      } = stateRef.current;
+
       const target = e.target as HTMLElement;
 
       const isTyping =
@@ -82,19 +95,21 @@ export function usePOSShortcuts({
 
       if (e.code === "NumpadMultiply") {
         e.preventDefault();
+
         if (!bill) {
           playBeep();
           generateBill();
         } else {
           playBeep("error");
         }
+
         return;
       }
 
       if (e.code === "NumpadAdd") {
         e.preventDefault();
         playBeep();
-        addPaymentRow();
+        cyclePriceMode();
         return;
       }
 
@@ -112,7 +127,15 @@ export function usePOSShortcuts({
         return;
       }
 
+      if (e.code === "Space") {
+        e.preventDefault();
+        playBeep("success");
+        quickFinishOrder();
+        return;
+      }
+
       if (e.key === "Enter" || e.code === "NumpadEnter") {
+
         if (!bill) return;
 
         if (remaining !== 0) {
@@ -130,8 +153,11 @@ export function usePOSShortcuts({
       }
 
       if (!isTyping && bill && payments.length > 0) {
+
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+
           e.preventDefault();
+
           setShowPayments(true);
 
           const index = 0;
@@ -148,8 +174,7 @@ export function usePOSShortcuts({
 
           if (e.key === "ArrowUp")
             newIndex =
-              (currentIndex - 1 +
-                PAYMENT_MODES.length) %
+              (currentIndex - 1 + PAYMENT_MODES.length) %
               PAYMENT_MODES.length;
 
           updatePayment(
@@ -168,18 +193,6 @@ export function usePOSShortcuts({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [
-    bill,
-    remaining,
-    payments,
-    PAYMENT_MODES,
-    sendToKitchen,
-    generateBill,
-    addPaymentRow,
-    confirmPayment,
-    goBackToOrders,
-    updatePayment,
-    toggleQoType,
-    orderType,
-  ]);
+
+  }, []);
 }
