@@ -553,6 +553,61 @@ export function MenuPanel() {
               ⏎
             </button>
           </div>
+
+          {/* SHORTCUT GUIDE */}
+          <div
+            style={{
+              marginTop: 10,
+              paddingTop: 25,
+              paddingBottom: 25,
+              borderTop: "1px solid #1f2937",
+              display: "grid",
+              gridTemplateColumns: "repeat(2, 1fr)",
+              gap: 6,
+              fontSize: 13,
+              textAlign: "center"
+            }}
+          >
+            {[
+              ["Space", "Finish"],
+              ["/", "Kitchen"],
+              ["*", "Advanced"],
+              ["+", "Price Mode"],
+              [".", "Order Toggle"],
+              ["Enter", "Shift"],
+              ["Esc", "Back"],
+              ["↑ ↓", "PayMode"],
+            ].map(([key,label]) => (
+              <div
+                key={key}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  color: "#94a3b8"
+                }}
+              >
+                <span
+                  style={{
+                    background: "#020617",
+                    border: "1px solid #334155",
+                    borderRadius: 4,
+                    padding: "1px 6px",
+                    fontWeight: 600,
+                    color: "#e2e8f0",
+                    fontSize: 11
+                  }}
+                >
+                  {key}
+                </span>
+
+                <span style={{ fontSize: 11 }}>
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -141,9 +141,20 @@ export function BillingPanel() {
 
     await pay(currentBill.total, "CASH");
 
+    window.open(
+      `http://localhost:3000/order/${currentBill.orderId}/receipt`,
+      "_blank"
+    );
+
     const latestOrder = useOrderStore.getState().order;
 
     useBillingStore.getState().reset();
+
+    useOrderStore.setState({
+      premiumMode: false,
+      selfServiceMode: false
+    });
+
     setShowPayments(false);
 
     if (latestOrder?.orderType === "QO") {

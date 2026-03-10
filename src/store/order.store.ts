@@ -299,11 +299,13 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       order: null,
       items: [],
       sentToKitchen: false,
+      premiumMode: false,
+      selfServiceMode: false
     });
   },
 
   loadOrder: async (order, items) => {
-    set({ order, items, sentToKitchen: false });
+    set({ order, items, sentToKitchen: false, premiumMode: false, selfServiceMode: false });
   },
 
   loadActiveOrders: async () => {

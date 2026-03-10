@@ -154,7 +154,7 @@ export default function OrderPage() {
                   <MenuPanel />
                 </div>
 
-                <div style={{ flex: "0 0 auto" }}>
+                <div style={{ flex: "0 0 460px", maxWidth: 460 }}>
                   <OrderPanel />
                 </div>
               </div>
