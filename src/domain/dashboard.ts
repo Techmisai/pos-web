@@ -28,3 +28,13 @@ export type DashboardSummary = {
   lastDayClose: DayClose | null;
   audits: AuditLog[];
 };
+
+export type SalesGraphPoint = {
+  time: string;
+  sales: number;
+};
+
+export type TopItem = {
+  name: string;
+  qty: number;
+};

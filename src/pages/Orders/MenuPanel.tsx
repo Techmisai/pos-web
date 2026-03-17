@@ -49,7 +49,7 @@ export function MenuPanel() {
   const { selectedTable , reset: resetTable } = useTableStore();
 
   const [serialInput, setSerialInput] = useState("");
-  const [qtyInput, setQtyInput] = useState("1");
+  const [qtyInput, setQtyInput] = useState("");
   const [matchedItem, setMatchedItem] =
     useState<MenuItem | null>(null);
 
@@ -144,7 +144,7 @@ export function MenuPanel() {
     await handleAdd(matchedItem.id, qty);
 
     setSerialInput("");
-    setQtyInput("1");
+    setQtyInput("");
     setMatchedItem(null);
     serialRef.current?.focus();
   };
@@ -163,7 +163,7 @@ export function MenuPanel() {
 
   const backspace = () => {
     if (document.activeElement === qtyRef.current) {
-      setQtyInput((p) => p.slice(0, -1) || "1");
+      setQtyInput((p) => p.slice(0, -1));
     } else {
       setSerialInput((p) => p.slice(0, -1));
     }
@@ -171,7 +171,7 @@ export function MenuPanel() {
 
   const clearAll = () => {
     setSerialInput("");
-    setQtyInput("1");
+    setQtyInput("");
     setMatchedItem(null);
   };
 
@@ -443,6 +443,7 @@ export function MenuPanel() {
           style={{
             background: "#0f172a",
             padding: 10,
+            paddingTop: 20,
             borderRadius: 10,
             height: "fit-content",
           }}
@@ -450,7 +451,7 @@ export function MenuPanel() {
           <div style={{ display: "flex", gap: 8 }}>
             <input
               ref={serialRef}
-              placeholder="Item No"
+              placeholder="Item No/Name"
               value={serialInput}
               onChange={(e) =>
                 setSerialInput(e.target.value)

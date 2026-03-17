@@ -9,26 +9,38 @@ import {
   Clock,
 } from "lucide-react";
 
-import { DayClose, SalesSummary, AuditLog } from "@/domain/dashboard";
+import { DayClose, SalesSummary, AuditLog, TopItem, SalesGraphPoint } from "@/domain/dashboard";
 import {
   getDashboardSummary,
   closeDayApi,
+  getTopItems,
+  getSalesGraph,
 } from "@/api/dashboard.api";
 
 export default function DashboardPage() {
   const [sales, setSales] = useState<SalesSummary | null>(null);
-  const [lastDayClose, setLastDayClose] =
-    useState<DayClose | null>(null);
+  const [salesGraph, setSalesGraph] = useState<SalesGraphPoint[]>([]);
+  const [topItems, setTopItems] = useState<TopItem[]>([]);
+  const [lastDayClose, setLastDayClose] = useState<DayClose | null>(null);
   const [audits, setAudits] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(false);
 
   const loadDashboard = async () => {
     setLoading(true);
+
     try {
-      const res = await getDashboardSummary();
-      setSales(res.data.sales);
-      setLastDayClose(res.data.lastDayClose);
-      setAudits(res.data.audits ?? []);
+      const [summary, graph, items] = await Promise.all([
+        getDashboardSummary(),
+        getSalesGraph(),
+        getTopItems(),
+      ]);
+
+      setSales(summary.data.sales);
+      setLastDayClose(summary.data.lastDayClose);
+      setAudits(summary.data.audits ?? []);
+
+      setSalesGraph(graph.data);
+      setTopItems(items.data);
     } finally {
       setLoading(false);
     }
@@ -95,11 +107,18 @@ export default function DashboardPage() {
       </div>
 
       {/* ───── BOTTOM ───── */}
+      {/* ───── SALES GRAPH + TOP ITEMS ───── */}
+      <div className="dashboard-middle">
+        <SalesGraph graph={salesGraph} />
+        <TopItemsCard items={topItems} />
+      </div>
+
+      {/* ───── BOTTOM ───── */}
       <div className="dashboard-bottom">
-        <DayCloseCard
+        {/* <DayCloseCard
           lastDayClose={lastDayClose}
           onClose={handleDayClose}
-        />
+        /> */}
         <AuditTimeline audits={audits} />
       </div>
     </div>
@@ -208,6 +227,49 @@ function AuditTimeline({ audits }: { audits: AuditLog[] }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function SalesGraph({ graph }: { graph: SalesGraphPoint[] }) {
+  const max = Math.max(...graph.map((g) => g.sales), 1);
+
+  return (
+    <div className="graph-card">
+      <h3>Sales Today</h3>
+
+      <div className="graph-bars">
+        {graph.map((g) => (
+          <div key={g.time} className="graph-bar">
+            <div
+              className="bar"
+              style={{
+                height: `${(g.sales / max) * 180}px`
+              }}
+            />
+            <span className="bar-label">{g.time}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TopItemsCard({ items }: { items: TopItem[] }) {
+  return (
+    <div className="top-items-card">
+      <h3>Top Selling Items</h3>
+
+      {items.length === 0 && (
+        <div className="audit-empty">No data</div>
+      )}
+
+      {items.map((i, idx) => (
+        <div key={idx} className="top-item">
+          <span className="item-name">{i.name}</span>
+          <span className="item-qty">{i.qty}</span>
+        </div>
+      ))}
     </div>
   );
 }

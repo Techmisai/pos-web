@@ -30,13 +30,20 @@ export default function MergeOrderDialog({
   const getOrderCategory = (o: MergeOrder) => {
     if (o.orderType === "DINE_IN") return "TABLE";
     if (o.orderType === "QO" && o.qoType === "PARCEL") return "PARCEL";
+    if (o.orderType === "QO" && o.qoType === "REGULAR") return "REGULAR";
     return "OTHER";
   };
 
   const currentCategory = useMemo(() => {
     if (currentOrderType === "DINE_IN") return "TABLE";
-    return "PARCEL";
-  }, [currentOrderType]);
+
+    const currentOrder = orders.find(o => o.id === currentOrderId);
+
+    if (currentOrder?.qoType === "REGULAR") return "REGULAR";
+    if (currentOrder?.qoType === "PARCEL") return "PARCEL";
+
+    return "OTHER";
+  }, [currentOrderType, currentOrderId, orders]);
 
   const candidates = useMemo(() => {
     return orders.filter((o) => {
@@ -52,10 +59,10 @@ export default function MergeOrderDialog({
       if (!searchMatch) return false;
 
       if (currentCategory === "TABLE") {
-        return category === "TABLE" || category === "PARCEL";
+        return category === "TABLE" || category === "PARCEL" || category === "REGULAR";
       }
       if (currentCategory === "PARCEL") {
-        return category === "TABLE";
+        return category === "TABLE" || category === "REGULAR";
       }
       return false;
     });

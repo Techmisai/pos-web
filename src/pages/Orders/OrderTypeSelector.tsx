@@ -7,7 +7,7 @@ const ORDER_TYPES: {
 }[] = [
   { type: "QO", label: "Quick Order" },
   { type: "DINE_IN", label: "Dine In" },
-  { type: "DELIVERY", label: "Delivery" },
+  // { type: "DELIVERY", label: "Delivery" },
 ];
 
 export function OrderTypeSelector({
@@ -31,9 +31,9 @@ export function OrderTypeSelector({
         onChange("DINE_IN");
       }
 
-      if (e.key === "3") {
-        onChange("DELIVERY");
-      }
+      // if (e.key === "3") {
+      //   onChange("DELIVERY");
+      // }
     };
 
     window.addEventListener("keydown", handleKeyDown);
