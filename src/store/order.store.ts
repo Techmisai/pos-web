@@ -11,6 +11,8 @@ import {
   completeDeliveryOrderApi,
   deleteOrderItem,
   clearOrderItemsApi,
+  setQoPriceModeApi,
+  setOrderAssignmentsApi
 } from "@/api";
 import { cancelOrderApi } from "@/api";
 import { sendToKitchenApi } from "@/api/kitchen.api";
@@ -45,6 +47,10 @@ interface OrderState {
   setPremiumMode: (value: boolean) => void;
   setSelfServiceMode: (value: boolean) => void;
   cyclePriceMode: () => void;
+  setAssignments: (payload: {
+    cashierId?: string;
+    waiterId?: string;
+  }) => Promise<void>;
   closeOrderDialog: () => void;
   reset: () => void;
 }
@@ -126,31 +132,52 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       selfServiceMode: value
     }),
 
-  cyclePriceMode: () => {
-    const { premiumMode, selfServiceMode } = get();
+  cyclePriceMode: async () => {
+    const { premiumMode, selfServiceMode, order } = get();
+
+    if (!order) return;
 
     if (!premiumMode && !selfServiceMode) {
       set({
         selfServiceMode: true,
-        premiumMode: false
+        premiumMode: false,
+        order: { ...order, qoPriceMode: "SELF_SERVICE" }
       });
+
+      await setQoPriceModeApi(order.id, "SELF_SERVICE");
       return;
     }
 
     if (selfServiceMode) {
       set({
         premiumMode: true,
-        selfServiceMode: false
+        selfServiceMode: false,
+        order: { ...order, qoPriceMode: "PREMIUM" }
       });
+
+      await setQoPriceModeApi(order.id, "PREMIUM");
       return;
     }
 
     if (premiumMode) {
       set({
         premiumMode: false,
-        selfServiceMode: false
+        selfServiceMode: false,
+        order: { ...order, qoPriceMode: "NORMAL" }
       });
+
+      await setQoPriceModeApi(order.id, "NORMAL");
     }
+  },
+
+  setAssignments: async ({ cashierId, waiterId }) => {
+    const { order } = get();
+    if (!order) return;
+
+    await setOrderAssignmentsApi(order.id, {
+      cashierId,
+      waiterId,
+    });
   },
 
   addItem: async (menuItemId, qty) => {
@@ -305,7 +332,13 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   },
 
   loadOrder: async (order, items) => {
-    set({ order, items, sentToKitchen: false, premiumMode: false, selfServiceMode: false });
+    set({
+      order,
+      items,
+      sentToKitchen: false,
+      premiumMode: order.qoPriceMode === "PREMIUM",
+      selfServiceMode: order.qoPriceMode === "SELF_SERVICE"
+    });
   },
 
   loadActiveOrders: async () => {
@@ -331,10 +364,14 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   loadOrderWithBill: async (orderId: string) => {
     const res = await getOrderWithBill(orderId);
 
+    const loadedOrder = res.data.order as Order;
+
     set({
-      order: res.data.order as Order,
+      order: loadedOrder,
       items: res.data.items,
       sentToKitchen: false,
+      premiumMode: loadedOrder.qoPriceMode === "PREMIUM",
+      selfServiceMode: loadedOrder.qoPriceMode === "SELF_SERVICE"
     });
 
     useBillingStore.getState().loadBill(res.data.bill);

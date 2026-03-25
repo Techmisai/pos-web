@@ -78,3 +78,24 @@ export const mergeOrdersApi = (
   targetOrderId: string
 ) =>
   api.post("/orders/merge", { sourceOrderId, targetOrderId });
+
+export const setQoPriceModeApi = (
+  orderId: string,
+  qoPriceMode: "NORMAL" | "PARCEL" | "PREMIUM" | "SELF_SERVICE"
+) =>
+  api.patch(`/orders/${orderId}/qo-price-mode`, {
+    qoPriceMode,
+  }, { silent: true });
+
+export const setOrderAssignmentsApi = (
+  orderId: string,
+  payload: {
+    cashierId?: string;
+    waiterId?: string;
+  }
+) =>
+  api.patch(
+    `/orders/${orderId}/assignments`,
+    payload,
+    { silent: true }
+  );

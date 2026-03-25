@@ -30,6 +30,7 @@ const DEFAULT_SETTINGS = {
     showGstBreakup: true,
   },
   qoType: 2,
+  classicUi: true,
   parcelPriceInclusive: true,
   premiumPriceInclusive: true,
   selfServicePriceInclusive: true,
@@ -81,6 +82,9 @@ export default function SettingsPage() {
             break;
           case "qoType":
             merged.qoType = Number(s.value) || 2;
+            break;
+          case "classicUi":
+            merged.classicUi = !!s.value;
             break;
           case "parcelPriceInclusive":
             merged.parcelPriceInclusive = !!s.value;
@@ -178,6 +182,8 @@ export default function SettingsPage() {
 
       await Promise.all([
         updateSetting("qoType", settings.qoType),
+
+        updateSetting("classicUi", settings.classicUi),
 
         updateSetting("parcelPriceInclusive", parcelInclusive),
 
@@ -404,6 +410,20 @@ export default function SettingsPage() {
                 </option>
               ))}
             </select>
+          </SettingsRow>
+
+          <SettingsRow label="Classic UI">
+            <div style={{ paddingTop: 8 }}>
+              <Toggle
+                checked={settings.classicUi}
+                onChange={(v: any) =>
+                  setSettings(s => ({
+                    ...s,
+                    classicUi: v,
+                  }))
+                }
+              />
+            </div>
           </SettingsRow>
 
           <SettingsRow label="Parcel Price Inclusive">

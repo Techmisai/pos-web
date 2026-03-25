@@ -84,7 +84,7 @@ export function AppLayout({
                 borderRadius: 8,
                 overflowY: "auto",
                 overflowX: "hidden",
-                padding: 8,
+                padding: 0,
               }}
             >
               {children}

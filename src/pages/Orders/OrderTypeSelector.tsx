@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { OrderType } from "@/domain";
+import { useSettingsStore } from "@/store/settings.store";
 
 const ORDER_TYPES: {
   type: OrderType;
@@ -18,6 +19,12 @@ export function OrderTypeSelector({
   onChange: (type: OrderType) => void;
 }) {
 
+  const { classicUi, loadClassicUi } = useSettingsStore();
+
+  useEffect(() => {
+    loadClassicUi();
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
@@ -27,7 +34,7 @@ export function OrderTypeSelector({
         onChange("QO");
       }
 
-      if (e.key === "2") {
+      if (classicUi && e.key === "2") {
         onChange("DINE_IN");
       }
 
@@ -41,7 +48,11 @@ export function OrderTypeSelector({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onChange]);
+  }, [onChange, classicUi]);
+
+  const visibleTypes = classicUi
+    ? ORDER_TYPES
+    : ORDER_TYPES.filter((t) => t.type === "QO");
 
   return (
     <div
@@ -55,7 +66,7 @@ export function OrderTypeSelector({
         width: "fit-content",
       }}
     >
-      {ORDER_TYPES.map(({ type, label }, index) => {
+      {visibleTypes.map(({ type, label }) => {
         const active = value === type;
 
         return (

@@ -208,16 +208,18 @@ export function BillingPanel() {
     const latestOrder = useOrderStore.getState().order;
 
     useBillingStore.getState().reset();
+
+    useOrderStore.setState({
+      premiumMode: false,
+      selfServiceMode: false
+    });
+
     setShowPayments(false);
 
     if (latestOrder?.orderType === "QO") {
-
       await loadOrCreateQOOrder(latestOrder.qoType!);
-
     } else {
-
-      resetOrder();
-
+      await useOrderStore.getState().createNewOrder("DINE_IN");
     }
   };
 
@@ -542,8 +544,9 @@ export function BillingPanel() {
             flex: 1,
             overflowY: "auto",
             paddingRight: hasScroll ? 10 : 0,
+            minHeight: 0,
             // paddingRight: 10,
-            paddingBottom: 0
+            paddingBottom: 70
           }}
         >
         {/* <div ref={bodyScrollRef} className="billing-body-scroll"> */}

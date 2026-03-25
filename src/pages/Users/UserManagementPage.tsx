@@ -29,6 +29,14 @@ export default function UserManagementPage() {
 
   async function loadUsers() {
     const data = await getUsers();
+
+    data.sort((a, b) => {
+      if (a.role !== b.role) {
+        return a.role.localeCompare(b.role);
+      }
+      return (a.sequence ?? 0) - (b.sequence ?? 0);
+    });
+
     setUsers(data);
   }
 
@@ -87,6 +95,7 @@ export default function UserManagementPage() {
           <option value="cashier_manager">Cashier / Manager</option>
           <option value="captain">Captain</option>
           <option value="kitchenUser">Kitchen</option>
+          <option value="waiter">Waiter</option>
           {/* <option value="owner">Owner</option> */}
         </select>
 
@@ -97,6 +106,7 @@ export default function UserManagementPage() {
 
       {/* TABLE HEADER */}
       <div className="user-table-header">
+        <span>Seq</span>
         <span>Name</span>
         <span>Role</span>
         <span>Status</span>
@@ -123,6 +133,9 @@ export default function UserManagementPage() {
               key={u.id}
               className={`user-row ${!u.isActive ? "disabled" : ""}`}
             >
+              {/* SEQUENCE */}
+              <span className="seq">{u.sequence ?? "-"}</span>
+              
               {/* NAME */}
               <span className="name">
                 {u.name}

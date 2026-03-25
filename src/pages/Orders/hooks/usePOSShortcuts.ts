@@ -11,6 +11,8 @@ type Props = {
   addPaymentRow: () => void;
   confirmPayment: () => void;
   goBackToOrders: () => void;
+  clearOrderItems: () => void;
+  cancelOrder: (reason: string) => void;
   updatePayment: (
     index: number,
     key: string,
@@ -62,22 +64,24 @@ export function usePOSShortcuts(props: Props) {
 
     const handleKeyDown = (e: KeyboardEvent) => {
 
-      const {
-        bill,
-        remaining,
-        payments,
-        PAYMENT_MODES,
-        setShowPayments,
-        sendToKitchen,
-        generateBill,
-        addPaymentRow,
-        confirmPayment,
-        goBackToOrders,
-        updatePayment,
-        toggleQoType,
-        quickFinishOrder,
-        cyclePriceMode
-      } = stateRef.current;
+    const {
+      bill,
+      remaining,
+      payments,
+      PAYMENT_MODES,
+      setShowPayments,
+      sendToKitchen,
+      generateBill,
+      addPaymentRow,
+      confirmPayment,
+      goBackToOrders,
+      clearOrderItems,
+      cancelOrder,
+      updatePayment,
+      toggleQoType,
+      quickFinishOrder,
+      cyclePriceMode
+    } = stateRef.current;
 
       const target = e.target as HTMLElement;
 
@@ -131,6 +135,28 @@ export function usePOSShortcuts(props: Props) {
         e.preventDefault();
         playBeep("success");
         quickFinishOrder();
+        return;
+      }
+
+      if (e.key === "-") {
+        e.preventDefault();
+
+        const ok = window.confirm("Clear all items?");
+        if (!ok) return;
+
+        playBeep();
+        clearOrderItems();
+        return;
+      }
+
+      if (e.key === "Delete") {
+        e.preventDefault();
+
+        const reason = window.prompt("Cancel reason?");
+        if (!reason) return;
+
+        playBeep("error");
+        cancelOrder(reason);
         return;
       }
 

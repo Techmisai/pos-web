@@ -16,10 +16,17 @@ export type OrderStatus =
 
 export type OrderSource = "POS" | "SWIGGY" | "ZOMATO";
 
+export type PriceSource =
+  | "NORMAL"
+  | "PARCEL"
+  | "PREMIUM"
+  | "SELF_SERVICE";
+
 export interface Order {
   id: string;
   orderType: OrderType;
   qoType?: QOType;
+  qoPriceMode?: PriceSource;
   
   status: OrderStatus;
   tableNo?: string;
