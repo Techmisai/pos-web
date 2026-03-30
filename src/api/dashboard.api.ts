@@ -1,4 +1,4 @@
-import { DashboardSummary, SalesGraphPoint, TopItem } from "@/domain/dashboard";
+import { DashboardSummary, EmployeeSales, SalesGraphPoint, TopItem } from "@/domain/dashboard";
 import { api } from "./http";
 
 export const getDashboardSummary = () =>
@@ -12,3 +12,6 @@ export const getSalesGraph = () =>
 
 export const getTopItems = () =>
   api.get<TopItem[]>("/dashboard/top-items");
+
+export const getEmployeeSales = () =>
+  api.get<EmployeeSales[]>("/dashboard/employee-sales");

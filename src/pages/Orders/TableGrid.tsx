@@ -353,7 +353,7 @@ export function TableGrid() {
                               {t.status}
                             </small>
                             <small style={{ fontSize: 10, opacity: 0.8 }}>
-                              {order ? `#${order.id.slice(0, 6)}` : "#"}
+                              {order ? `#${order.sequence}` : "#"}
                             </small>
                           </div>
                         );
@@ -443,7 +443,7 @@ export function TableGrid() {
                 }}
               >
                 <strong>
-                  Table {o.tableNo} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
+                  Table {o.tableNo} – {o?.id ? `#${o.sequence}` : "-"}
                 </strong>
 
                 <div

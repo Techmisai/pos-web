@@ -12,7 +12,8 @@ import {
   deleteOrderItem,
   clearOrderItemsApi,
   setQoPriceModeApi,
-  setOrderAssignmentsApi
+  setOrderAssignmentsApi,
+  addCustomItemToOrder
 } from "@/api";
 import { cancelOrderApi } from "@/api";
 import { sendToKitchenApi } from "@/api/kitchen.api";
@@ -51,6 +52,11 @@ interface OrderState {
     cashierId?: string;
     waiterId?: string;
   }) => Promise<void>;
+  addCustomItem: (
+    name: string,
+    price: number,
+    qty: number
+  ) => Promise<void>;
   closeOrderDialog: () => void;
   reset: () => void;
 }
@@ -202,6 +208,60 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       premiumMode,
       selfServiceMode 
     );
+    const backendItem = res.data;
+
+    set((state) => {
+      const existing = state.items.find(
+        (i) => i.id === backendItem.id
+      );
+
+      if (existing) {
+        return {
+          items: state.items.map((i) =>
+            i.id === backendItem.id
+              ? { ...i, qty: backendItem.qty }
+              : i
+          ),
+          sentToKitchen: false,
+        };
+      }
+
+      return {
+        items: [...state.items, backendItem],
+        sentToKitchen: false,
+      };
+    });
+
+    if (isFirstItem && order.orderType === "DINE_IN") {
+      const { selectedTable, setStatus } =
+        useTableStore.getState();
+
+      if (selectedTable) {
+        await setStatus(selectedTable.id, "OCCUPIED");
+      }
+    }
+  },
+
+  addCustomItem: async (name, price, qty) => {
+    const { order, items } = get();
+    if (!order) return;
+
+    if (
+      order.orderType === "DELIVERY" &&
+      order.source !== "POS"
+    ) {
+      throw new Error("External delivery orders cannot be edited");
+    }
+
+    const isFirstItem = items.length === 0;
+
+    const res = await addCustomItemToOrder(
+      order.id,
+      name,
+      price,
+      qty
+    );
+
     const backendItem = res.data;
 
     set((state) => {

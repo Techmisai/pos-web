@@ -38,3 +38,12 @@ export type TopItem = {
   name: string;
   qty: number;
 };
+
+export type EmployeeSales = {
+  userId: string;
+  name: string;
+  sequence: number;
+  role: "WAITER" | "CASHIER";
+  totalOrders: number;
+  totalSales: number;
+};

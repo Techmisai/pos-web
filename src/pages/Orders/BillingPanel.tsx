@@ -389,7 +389,13 @@ export function BillingPanel() {
     orderType: order?.orderType,
     quickFinishOrder,
     cyclePriceMode,
-    premiumMode
+    premiumMode,
+    clearOrderItems: function (): void {
+      throw new Error("Function not implemented.");
+    },
+    cancelOrder: function (reason: string): void {
+      throw new Error("Function not implemented.");
+    }
   });
 
   const billAddons = React.useMemo(() => {

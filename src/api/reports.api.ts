@@ -14,3 +14,11 @@ export const getPaymentsReport = (params: any) =>
 
 export const getRefundsReport = (params: any) =>
   api.get("/reports/refunds", { params });
+
+export const getEmployeeOrdersReport = (params: {
+  year: number;
+  month: number;
+  role?: "WAITER" | "CASHIER";
+  userId?: string;
+}) =>
+  api.get("/reports/employee-orders", { params });

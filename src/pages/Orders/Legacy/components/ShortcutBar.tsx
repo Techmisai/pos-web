@@ -1,11 +1,13 @@
 import React from "react";
-import { useOrderStore } from "@/store";
+import { useBillingStore, useOrderStore, useTableStore } from "@/store";
 
 export default function ShortcutBar() {
   const items = useOrderStore((s) => s.items);
   const sendToKitchen = useOrderStore((s) => s.sendToKitchen);
   const clearOrderItems = useOrderStore((s) => s.clearOrderItems);
   const cancelOrder = useOrderStore((s) => s.cancelOrder);
+  const { reset: resetOrder } = useOrderStore();
+  const { reset: resetBilling } = useBillingStore();
   const order = useOrderStore((s) => s.order);
 
   return (
@@ -53,6 +55,16 @@ export default function ShortcutBar() {
         >
           <span className="key">Del</span>
           <span>Cancel</span>
+        </button>
+
+        <button
+          className="shortcut-btn-b"
+          onClick={async () => {
+            resetOrder();
+            resetBilling();
+          }}
+        >
+          <span>Go back</span>
         </button>
       </div>
 

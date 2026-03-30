@@ -454,8 +454,12 @@ export function QOEntryPanel({
                           : mode} – {o.sequence}
                       </strong> */}
 
-                      <strong>
+                      {/* <strong>
                         {mode === "QO" ? "QO" : mode} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
+                      </strong> */}
+
+                      <strong>
+                        {mode === "QO" ? "QO" : mode} – {o?.id ? `#${o.sequence}` : "-"}
                       </strong>
 
                       {/* {o.qoType === "PARCEL" && (
@@ -566,7 +570,7 @@ export function QOEntryPanel({
                 }}
               >
                 <strong>
-                  {mode} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
+                  {mode} – {o?.id ? `#${o.sequence}` : "-"}
                 </strong>
 
                 <div

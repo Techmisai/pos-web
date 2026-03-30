@@ -3,7 +3,8 @@ export type ReportType =
   | "order-items"
   | "bills"
   | "payments"
-  | "refunds";
+  | "refunds"
+  | "employee-orders";;
 
 type Column = {
   label: string;
@@ -49,7 +50,9 @@ export const REPORT_COLUMNS: Record<ReportType, Column[]> = {
             : row?.orderType ?? "—",
 
     },
+
     { label: "Status", key: "status" },
+    { label: "Employees", key: "employees" },
     { label: "Amount", key: "totalAmount", format: currency },
     { label: "Session", key: "session" },
     { label: "Duration", key: "createdAt", format: durationFromNow },
@@ -105,5 +108,16 @@ export const REPORT_COLUMNS: Record<ReportType, Column[]> = {
     { label: "Bill Total", key: "bill.billTotal", format: currency },
     { label: "Bill Status", key: "bill.billStatus" },
     { label: "Refunded At", key: "createdAt", format: dateTime },
+  ],
+  
+  "employee-orders": [
+    { label: "Employee ID", key: "userId" },
+    { label: "Name", key: "name" },
+    { label: "Role", key: "role" },
+    { label: "Sequence", key: "sequence" },
+    { label: "Total Orders", key: "totalOrders" },
+    { label: "Subtotal", key: "subtotal", format: currency },
+    { label: "GST", key: "gstAmount", format: currency },
+    { label: "Total Sales", key: "totalSales", format: currency },
   ],
 };

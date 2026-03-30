@@ -106,7 +106,7 @@ export default function HeaderBar() {
                 : "order-regular"
             }`}
           >
-            #{order.id.slice(0, 6)} -{" "}
+            #{order.sequence} -{" "}
             {order.orderType === "QO"
               ? order.qoType
               : order.orderType}

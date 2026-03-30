@@ -22,6 +22,18 @@ export const addItemToOrder = (
     { silent: true }
   );
 
+export const addCustomItemToOrder = (
+  orderId: string,
+  name: string,
+  price: number,
+  qty: number
+) =>
+  api.post<OrderItem>(
+    `/orders/${orderId}/custom-items`,
+    { name, price, qty },
+    { silent: true }
+  );
+
 export const updateOrderItemQty = (
   orderItemId: string,
   delta: 1 | -1

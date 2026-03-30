@@ -8,7 +8,8 @@ import {
   Smartphone,
   Clock,
 } from "lucide-react";
-
+import { getEmployeeSales } from "@/api/dashboard.api";
+import { EmployeeSales } from "@/domain/dashboard";
 import { DayClose, SalesSummary, AuditLog, TopItem, SalesGraphPoint } from "@/domain/dashboard";
 import {
   getDashboardSummary,
@@ -18,6 +19,7 @@ import {
 } from "@/api/dashboard.api";
 
 export default function DashboardPage() {
+  const [employeeSales, setEmployeeSales] = useState<EmployeeSales[]>([]);
   const [sales, setSales] = useState<SalesSummary | null>(null);
   const [salesGraph, setSalesGraph] = useState<SalesGraphPoint[]>([]);
   const [topItems, setTopItems] = useState<TopItem[]>([]);
@@ -29,10 +31,11 @@ export default function DashboardPage() {
     setLoading(true);
 
     try {
-      const [summary, graph, items] = await Promise.all([
+      const [summary, graph, items, employees] = await Promise.all([
         getDashboardSummary(),
         getSalesGraph(),
         getTopItems(),
+        getEmployeeSales(),
       ]);
 
       setSales(summary.data.sales);
@@ -41,6 +44,7 @@ export default function DashboardPage() {
 
       setSalesGraph(graph.data);
       setTopItems(items.data);
+      setEmployeeSales(employees.data);
     } finally {
       setLoading(false);
     }
@@ -110,6 +114,7 @@ export default function DashboardPage() {
       {/* ───── SALES GRAPH + TOP ITEMS ───── */}
       <div className="dashboard-middle">
         <SalesGraph graph={salesGraph} />
+        <EmployeeSalesCard employees={employeeSales} />
         <TopItemsCard items={topItems} />
       </div>
 
@@ -268,6 +273,43 @@ function TopItemsCard({ items }: { items: TopItem[] }) {
         <div key={idx} className="top-item">
           <span className="item-name">{i.name}</span>
           <span className="item-qty">{i.qty}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmployeeSalesCard({
+  employees,
+}: {
+  employees: EmployeeSales[];
+}) {
+  return (
+    <div className="employee-sales-card">
+      <h3>Employee Sales Today</h3>
+
+      {employees.length === 0 && (
+        <div className="audit-empty">No data</div>
+      )}
+
+      {employees.map((e) => (
+        <div key={e.userId + e.role} className="employee-sales-row">
+          <div className="employee-info">
+            <span className="employee-seq">
+              {e.sequence}
+            </span>
+            <span className="employee-name">
+              {e.name}
+            </span>
+            <span className="employee-role">
+              {e.role}
+            </span>
+          </div>
+
+          <div className="employee-sales-values">
+            <span>{e.totalOrders} orders</span>
+            <span>₹{e.totalSales}</span>
+          </div>
         </div>
       ))}
     </div>

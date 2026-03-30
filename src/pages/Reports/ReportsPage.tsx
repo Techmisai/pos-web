@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { REPORT_COLUMNS, ReportType } from "./reportColumns";
 import ReportTable from "./ReportTable";
 import { Pagination } from "./Pagination";
@@ -11,6 +11,7 @@ const REPORT_ENDPOINTS: Record<ReportType, string> = {
   bills: "/reports/bills",
   payments: "/reports/payments",
   refunds: "/reports/refunds",
+  "employee-orders": "/reports/employee-orders",
 };
 
 const PAGE_SIZE = 50;
@@ -20,6 +21,7 @@ export default function ReportsPage() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [page, setPage] = useState(1);
+  const [role, setRole] = useState<string>("");
 
   const [data, setData] = useState<any[]>([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -29,14 +31,26 @@ export default function ReportsPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [type, year, month]);
+  }, [type, year, month, role]);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
+
       try {
+        const params: Record<string, any> = {
+          year,
+          month,
+          page,
+          pageSize: PAGE_SIZE,
+        };
+
+        if (type === "employee-orders" && role) {
+          params.role = role;
+        }
+
         const res = await api.get(REPORT_ENDPOINTS[type], {
-          params: { year, month, page, pageSize: PAGE_SIZE },
+          params,
         });
 
         const meta = res.data.meta ?? {};
@@ -44,21 +58,23 @@ export default function ReportsPage() {
         setData(res.data.data ?? []);
         setTotalPages(meta.totalPages ?? 1);
         setTotalEntries(meta.total ?? 0);
-      }
-      finally {
+      } finally {
         setLoading(false);
       }
     };
 
     load();
-  }, [type, year, month, page]);
+  }, [type, year, month, page, role]);
 
-  const filteredData = data.filter((row) => {
-    if (!search) return true;
-    return JSON.stringify(row)
-      .toLowerCase()
-      .includes(search.toLowerCase());
-  });
+  const filteredData = useMemo(() => {
+    if (!search) return data;
+
+    const lower = search.toLowerCase();
+
+    return data.filter((row) =>
+      JSON.stringify(row).toLowerCase().includes(lower)
+    );
+  }, [data, search]);
 
   const startEntry =
     totalEntries === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
@@ -74,10 +90,12 @@ export default function ReportsPage() {
         year={year}
         month={month}
         search={search}
+        role={role}
         onTypeChange={setType}
         onYearChange={setYear}
         onMonthChange={setMonth}
         onSearchChange={setSearch}
+        onRoleChange={setRole}
       />
 
       <ReportTable
@@ -86,7 +104,6 @@ export default function ReportsPage() {
         loading={loading}
       />
 
-      {/* ✅ Total entries summary */}
       <div className="report-summary">
         Showing <strong>{startEntry}</strong>–<strong>{endEntry}</strong> of{" "}
         <strong>{totalEntries}</strong> entries

@@ -9,6 +9,7 @@ export default function OrderGrid() {
     updateItemQty,
     removeItem,
     addItem,
+    addCustomItem, 
     premiumMode,
     selfServiceMode,
     order,
@@ -26,14 +27,18 @@ export default function OrderGrid() {
     loadSelfServicePriceInclusive();
   }, []);
 
-
   const [code, setCode] = useState("");
   const [qty, setQty] = useState("");
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [isCodeFocused, setIsCodeFocused] = useState(true);
+  const [customPrice, setCustomPrice] = useState("");
+  const [customName, setCustomName] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const qtyRef = useRef<HTMLInputElement>(null);
+  const priceRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const clean = code.trim();
 
@@ -148,7 +153,11 @@ export default function OrderGrid() {
 
   useEffect(() => {
     setHighlightIndex(0);
-  }, [clean]);
+    if (!isAdding) {
+      setCustomName("");
+      setCustomPrice("");
+    }
+  }, [clean, isAdding]);
 
   const beep = () => {
     try {
@@ -161,18 +170,43 @@ export default function OrderGrid() {
     } catch {}
   };
 
-  const handleAdd = (id: string) => {
+  const handleAdd = async (id: string, customItemName?: string, customItemPrice?: number) => {
     const quantity = Math.max(1, Number(qty) || 1);
 
-    addItem(id, quantity);
-    beep();
+    setIsAdding(true);
+    
+    try {
+      if (id === "0" && customItemName && customItemPrice !== undefined) {
+        await addCustomItem(customItemName, customItemPrice, quantity);
+        beep();
+      }
+      else {
+        await addItem(id, quantity);
+        beep();
+      }
 
-    setCode("");
-    setQty("");
-    setHighlightIndex(0);
-
-    inputRef.current?.focus();
+      setCode("");
+      setQty("");
+      setCustomName("");
+      setCustomPrice("");
+      setHighlightIndex(0);
+      
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+    }
+    catch (error) {
+      alert("Failed to add item. Please check the console for details.");
+    }
+    finally {
+      setIsAdding(false);
+    }
   };
+
+  const isCustomItem = clean && !exactMatch;
+  const customItemPriceValue = Number(customPrice) || 0;
+
+  const isCustomItemValid = customName.trim() && customPrice && customItemPriceValue > 0;
 
   return (
     <table className="legacy-table">
@@ -197,10 +231,12 @@ export default function OrderGrid() {
 
           return (
             <tr key={g.rows[0].id} className="order-row">
-              <td>{menu?.serialNo}</td>
+              <td>
+                {menu?.serialNo ?? "0"}
+              </td>
 
               <td className="item-name">
-                {menu?.name}
+                {menu?.name ?? item.customName}
 
                 {item.priceSource === "PREMIUM" && (
                   <span style={{
@@ -230,7 +266,6 @@ export default function OrderGrid() {
                   </span>
                 )}
 
-                {/* {item.priceSource === "PARCEL" && ( */}
                 {isParcel && (  
                   <span style={{
                     marginLeft: 6,
@@ -304,6 +339,7 @@ export default function OrderGrid() {
               ref={inputRef}
               value={code}
               autoFocus
+              disabled={isAdding}
               onFocus={() => setIsCodeFocused(true)}
               onBlur={() => setIsCodeFocused(false)}
               onChange={(e) => setCode(e.target.value)}
@@ -324,8 +360,13 @@ export default function OrderGrid() {
 
                 if (e.key === "Tab") {
                   e.preventDefault();
-                  qtyRef.current?.focus();
-                  setTimeout(() => qtyRef.current?.select(), 0);
+                  if (isCustomItem) {
+                    nameRef.current?.focus();
+                    setTimeout(() => nameRef.current?.select(), 0);
+                  } else {
+                    qtyRef.current?.focus();
+                    setTimeout(() => qtyRef.current?.select(), 0);
+                  }
                 }
 
                 if (e.key === "Enter") {
@@ -339,11 +380,18 @@ export default function OrderGrid() {
 
                   if (filtered.length > 0) {
                     handleAdd(filtered[highlightIndex].id);
+                  } 
+
+                  else if (isCustomItem) {
+                    nameRef.current?.focus();
+                    setTimeout(() => nameRef.current?.select(), 0);
                   }
                 }
 
                 if (e.key === "Escape") {
                   setCode("");
+                  setCustomName("");
+                  setCustomPrice("");
                 }
               }}
               className="legacy-input"
@@ -374,22 +422,94 @@ export default function OrderGrid() {
           </td>
 
           <td className="item-name">
-            {exactMatch?.name ||
-              (clean ? (
-                <span className="not-found">Not found</span>
-              ) : (
-                ""
-              ))}
+            {exactMatch ? (
+              exactMatch.name
+            ) : isCustomItem ? (
+              <input
+                ref={nameRef}
+                value={customName}
+                disabled={isAdding}
+                onFocus={(e) => {
+                  setIsCodeFocused(false);
+                  e.target.select();
+                }}
+                onChange={(e) => setCustomName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (customName) {
+                      priceRef.current?.focus();
+                      setTimeout(() => priceRef.current?.select(), 0);
+                    }
+                  }
+                  if (e.key === "Escape") {
+                    inputRef.current?.focus();
+                  }
+                  if (e.key === "Tab") {
+                    e.preventDefault();
+                    priceRef.current?.focus();
+                    setTimeout(() => priceRef.current?.select(), 0);
+                  }
+                }}
+                className="legacy-input"
+                placeholder="Enter item name"
+                style={{ width: "100%" }}
+              />
+            ) : clean ? (
+              <span className="not-found">Not found</span>
+            ) : (
+              ""
+            )}
           </td>
 
           <td className="price">
-            ₹{getPrice(exactMatch)}
+            {exactMatch ? (
+              `₹${getPrice(exactMatch)}`
+            ) : isCustomItem ? (
+              <input
+                ref={priceRef}
+                value={customPrice}
+                disabled={isAdding}
+                onFocus={(e) => {
+                  setIsCodeFocused(false);
+                  e.target.select();
+                }}
+                onChange={(e) =>
+                  setCustomPrice(
+                    e.target.value.replace(/[^0-9.]/g, "")
+                  )
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (customPrice && customName && clean) {
+                      qtyRef.current?.focus();
+                      setTimeout(() => qtyRef.current?.select(), 0);
+                    }
+                  }
+                  if (e.key === "Escape") {
+                    inputRef.current?.focus();
+                  }
+                  if (e.key === "Tab") {
+                    e.preventDefault();
+                    qtyRef.current?.focus();
+                    setTimeout(() => qtyRef.current?.select(), 0);
+                  }
+                }}
+                className="legacy-input"
+                placeholder="Enter price"
+                style={{ width: "100%" }}
+              />
+            ) : (
+              `₹${getPrice(exactMatch)}`
+            )}
           </td>
 
           <td>
             <input
               ref={qtyRef}
               value={qty}
+              disabled={isAdding}
               onFocus={(e) => {
                 setIsCodeFocused(false);
                 e.target.select();
@@ -410,11 +530,18 @@ export default function OrderGrid() {
 
                   if (filtered.length > 0) {
                     handleAdd(filtered[highlightIndex].id);
+                  } else if (isCustomItem && isCustomItemValid) {
+                    handleAdd("0", customName, customItemPriceValue);
                   }
                 }
 
                 if (e.key === "Escape") {
                   inputRef.current?.focus();
+                }
+
+                if (e.key === "Tab" && isCustomItem) {
+                  e.preventDefault();
+                  nameRef.current?.focus();
                 }
               }}
               className="legacy-input"
@@ -423,8 +550,9 @@ export default function OrderGrid() {
 
           <td className="amount">
             ₹
-            {getPrice(exactMatch) *
-              (Number(qty) || 0)}
+            {isCustomItem
+              ? customItemPriceValue * (Number(qty) || 0)
+              : getPrice(exactMatch) * (Number(qty) || 0)}
           </td>
 
           <td></td>
