@@ -302,11 +302,11 @@ export function QOEntryPanel({
           marginBottom: 12,
         }}
       >
-        <h3 style={{ margin: 0 }}>
+        <h3 style={{ margin: 0, color: "var(--text-primary)" }}>
           {mode === "QO" ? "QO Orders" : "Delivery Orders"}
         </h3>
 
-        <h3 style={{ margin: 0, paddingBottom: 10 }}>
+        <h3 style={{ margin: 0, paddingBottom: 10, color: "var(--text-primary)" }}>
           Recent orders
         </h3>
       </div>
@@ -322,7 +322,7 @@ export function QOEntryPanel({
         {/* ───── LEFT: ACTIVE ───── */}
         <div>
           {active.length === 0 && mode.toLowerCase() === "delivery" && (
-            <p style={{ opacity: 0.6 }}>
+            <p style={{ opacity: 0.6, color: "var(--text-secondary)" }}>
               No active {mode.toLowerCase()} orders
             </p>
           )}
@@ -349,14 +349,15 @@ export function QOEntryPanel({
                     minHeight: 85,
                     padding: 12,
                     paddingBottom: 22,
-                    background: "#2a2a2a",
-                    color: "#bbb",
+                    background: "var(--bg-tertiary)",
+                    color: "var(--text-secondary)",
                     cursor: "pointer",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 6,
+                    border: "2px dashed var(--border-color)",
                   }}
                 >
                   <div style={{ fontSize: 28 }}>+</div>
@@ -378,8 +379,9 @@ export function QOEntryPanel({
                       textAlign: "left",
                       background: ORDER_COLORS[o.status],
                       color: "#fff",
-                      border: "1px solid #444",
+                      border: "1px solid var(--border-color)",
                       position: "relative",
+                      cursor: "pointer",
                     }}
                   >
                     {o.qoType === "PARCEL" && (
@@ -389,6 +391,7 @@ export function QOEntryPanel({
                           position: "absolute",
                           top: 8,
                           left: 10,
+                          color: "#fff",
                         }}
                       />
                     )}
@@ -400,6 +403,7 @@ export function QOEntryPanel({
                           position: "absolute",
                           top: 8,
                           left: 10,
+                          color: "#fff",
                         }}
                       />
                     )}
@@ -408,7 +412,7 @@ export function QOEntryPanel({
                     {summary?.pendingItems > 0 && (
                       <CookingPot
                         size={14}
-                        color="#ffa726"
+                        color="var(--accent-warning)"
                         style={{
                           position: "absolute",
                           top: 6,
@@ -439,7 +443,7 @@ export function QOEntryPanel({
                         >
                           <CookingPot
                             size={16}
-                            color="#259af9"
+                            color="var(--accent-primary)"
                             style={{
                               animation:
                                 "pulse-ready 1.2s ease-in-out infinite",
@@ -448,27 +452,9 @@ export function QOEntryPanel({
                         </button>
                       )}
 
-                      {/* <strong>
-                        {mode === "QO"
-                          ? `QO (${o.qoType})`
-                          : mode} – {o.sequence}
-                      </strong> */}
-
-                      {/* <strong>
-                        {mode === "QO" ? "QO" : mode} – {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
-                      </strong> */}
-
-                      <strong>
+                      <strong style={{ color: "#fff" }}>
                         {mode === "QO" ? "QO" : mode} – {o?.id ? `#${o.sequence}` : "-"}
                       </strong>
-
-                      {/* {o.qoType === "PARCEL" && (
-                        <Package size={14} style={{ marginLeft: 5, paddingTop: 2 }} />
-                      )}
-
-                      {o.qoType === "REGULAR" && (
-                        <ShoppingBag size={12} style={{ marginLeft: 4 }} />
-                      )} */}
 
                     <div
                       style={{
@@ -476,6 +462,7 @@ export function QOEntryPanel({
                         gap: 6,
                         marginTop: 6,
                         fontSize: 12,
+                        color: "rgba(255,255,255,0.9)",
                       }}
                     >
                       <span>{formatTime(o.createdAt)}</span>
@@ -500,8 +487,11 @@ export function QOEntryPanel({
                   disabled={page === 0}
                   style={{
                     borderRadius: 8,
-                    border: "1px solid #fffb00",
-                    color: "#e5e7eb",
+                    border: "1px solid var(--accent-warning)",
+                    color: "var(--text-primary)",
+                    background: "transparent",
+                    cursor: "pointer",
+                    padding: "6px 12px",
                   }}
                   onClick={() =>
                     setPage((p) => Math.max(0, p - 1))
@@ -514,6 +504,7 @@ export function QOEntryPanel({
                   style={{
                     fontSize: 12,
                     opacity: 0.7,
+                    color: "var(--text-secondary)",
                   }}
                 >
                   Page {page + 1} / {totalPages}
@@ -523,8 +514,11 @@ export function QOEntryPanel({
                   disabled={page >= totalPages - 1}
                   style={{
                     borderRadius: 8,
-                    border: "1px solid #fffb00",
-                    color: "#e5e7eb",
+                    border: "1px solid var(--accent-warning)",
+                    color: "var(--text-primary)",
+                    background: "transparent",
+                    cursor: "pointer",
+                    padding: "6px 12px",
                   }}
                   onClick={() =>
                     setPage((p) =>
@@ -545,7 +539,7 @@ export function QOEntryPanel({
         {/* ───── RIGHT: RECENT ───── */}
         <div>
           {pagedRecentOrders.length === 0 && (
-            <p style={{ opacity: 0.6 }}>
+            <p style={{ opacity: 0.6, color: "var(--text-secondary)" }}>
               No completed / cancelled orders
             </p>
           )}
@@ -564,9 +558,11 @@ export function QOEntryPanel({
                 style={{
                   textAlign: "left",
                   padding: 10,
-                  border: "1px solid #444",
-                  background: "#1e1e1e",
-                  color: "#fff",
+                  border: "1px solid var(--border-color)",
+                  background: "var(--bg-secondary)",
+                  color: "var(--text-primary)",
+                  cursor: "pointer",
+                  borderRadius: 8,
                 }}
               >
                 <strong>
@@ -589,7 +585,7 @@ export function QOEntryPanel({
                       width: 10,
                       height: 10,
                       backgroundColor:
-                        ORDER_COLORS[o.status] ?? "#999",
+                        ORDER_COLORS[o.status] ?? "var(--text-tertiary)",
                       display: "inline-block",
                       borderRadius: 2,
                     }}
@@ -611,8 +607,11 @@ export function QOEntryPanel({
                 disabled={recentPage === 0}
                 style={{
                   borderRadius: 8,
-                  border: "1px solid #fffb00",
-                  color: "#e5e7eb",
+                  border: "1px solid var(--accent-warning)",
+                  color: "var(--text-primary)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "6px 12px",
                 }}
                 onClick={() =>
                   setRecentPage(p => Math.max(0, p - 1))
@@ -621,7 +620,7 @@ export function QOEntryPanel({
                 ⬅ Prev
               </button>
 
-              <span style={{ fontSize: 12, opacity: 0.7 }}>
+              <span style={{ fontSize: 12, opacity: 0.7, color: "var(--text-secondary)" }}>
                 Page {recentPage + 1} / {recentTotalPages}
               </span>
 
@@ -631,8 +630,11 @@ export function QOEntryPanel({
                 }
                 style={{
                   borderRadius: 8,
-                  border: "1px solid #fffb00",
-                  color: "#e5e7eb",
+                  border: "1px solid var(--accent-warning)",
+                  color: "var(--text-primary)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "6px 12px",
                 }}
                 onClick={() =>
                   setRecentPage(p =>

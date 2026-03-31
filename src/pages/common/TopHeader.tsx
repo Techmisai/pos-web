@@ -1,6 +1,7 @@
 import React from "react";
 import { useAuthStore } from "@/store/auth.store";
 import { LogOut, User } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function TopHeader() {
   const user = useAuthStore((s) => s.user);
@@ -36,6 +37,8 @@ export function TopHeader() {
           fontSize: 12,
         }}
       >
+        <ThemeToggle />
+
         <div
           style={{
             display: "flex",
@@ -60,7 +63,7 @@ export function TopHeader() {
             gap: 6,
             background: "transparent",
             border: "none",
-            color: "#ff6b6b",
+            color: "var(--accent-danger)",
             cursor: "pointer",
             fontSize: 12,
           }}

@@ -23,16 +23,16 @@ export function AppLayout({
         style={{
           display: "flex",
           height: "100vh",
-          background: "#0f0f0f",
-          color: "#eaeaea",
+          background: "var(--bg-primary)",
+          color: "var(--text-primary)",
           overflow: "hidden",
         }}
       >
         <aside
           style={{
             width: 230,
-            background: "#161616",
-            borderRight: "1px solid #2a2a2a",
+            background: "var(--sidebar-bg)",
+            borderRight: "1px solid var(--border-color)",
             display: "flex",
             flexDirection: "column",
             flexShrink: 0,
@@ -55,8 +55,8 @@ export function AppLayout({
               top: 0,
               zIndex: 100,
               height: 52,
-              background: "#1e1e1e",
-              borderBottom: "1px solid #2a2a2a",
+              background: "var(--header-bg)",
+              borderBottom: "1px solid var(--border-color)",
               display: "flex",
               alignItems: "center",
               padding: "0 16px",
@@ -80,7 +80,7 @@ export function AppLayout({
             <div
               style={{
                 height: "100%",
-                background: "#121212",
+                background: "var(--bg-secondary)",
                 borderRadius: 8,
                 overflowY: "auto",
                 overflowX: "hidden",

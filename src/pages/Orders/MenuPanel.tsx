@@ -257,12 +257,13 @@ export function MenuPanel() {
           gap: 12,
         }}
       >
-        <h3 style={{ margin: 0 }}>Menu</h3>
+        <h3 style={{ margin: 0, color: "var(--text-primary)" }}>Menu</h3>
 
         <div
           style={{
             fontSize: 13,
             opacity: 0.7,
+            color: "var(--text-secondary)",
           }}
         >
           ({items.length} Items)
@@ -291,14 +292,14 @@ export function MenuPanel() {
                   padding: "8px 20px",
                   borderRadius: 999,
                   border: isActive
-                    ? "2px solid #f43f5e"
-                    : "1px solid #1f2937",
+                    ? "2px solid var(--accent-danger)"
+                    : "1px solid var(--border-dark)",
                   background: isActive
-                    ? "linear-gradient(145deg,#881337,#4c0519)"
-                    : "#0f172a",
+                    ? "linear-gradient(145deg, var(--accent-danger), #4c0519)"
+                    : "var(--bg-card)",
                   color: isActive
                     ? "#ffe4e6"
-                    : "#cbd5e1",
+                    : "var(--text-secondary)",
                   fontSize: 14,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -343,10 +344,10 @@ export function MenuPanel() {
                     marginTop: 4,
                     marginBottom: 16,
                     padding: "6px 10px",
-                    background: "#1e293b",
+                    background: "var(--bg-tertiary)",
                     borderRadius: 8,
-                    color: "#facc15",
-                    border: "2px solid #facc15",
+                    color: "var(--accent-warning)",
+                    border: "2px solid var(--accent-warning)",
                   }}
                 >
                   {categoryName}
@@ -393,11 +394,11 @@ export function MenuPanel() {
                           padding: 10,
                           borderRadius: 12,
                           border: isMatched
-                            ? "2px solid #22c55e"
-                            : "1px solid #1f2937",
+                            ? "2px solid var(--accent-success)"
+                            : "1px solid var(--border-dark)",
                           background: isMatched
-                            ? "linear-gradient(145deg,#052e16,#064e3b)"
-                            : "#111827",
+                            ? "linear-gradient(145deg, var(--accent-success), #064e3b)"
+                            : "var(--bg-card)",
                         }}
                       >
                         <div
@@ -408,6 +409,7 @@ export function MenuPanel() {
                             whiteSpace: "nowrap",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
+                            color: "var(--text-primary)",
                           }}
                           title={`#${i.serialNo} - ${i.name}`}
                         >
@@ -416,18 +418,11 @@ export function MenuPanel() {
 
                         <div
                           style={{
-                            color: "#22c55e",
+                            color: "var(--accent-success)",
                             fontSize: 13,
                           }}
                         >
                           ₹ {displayPrice}
-                          {/* ₹
-                          {order?.orderType === "QO" &&
-                          order?.qoType === "PARCEL"
-                            ? parcelPriceInclusive
-                              ? i.parcelPrice ?? i.price
-                              : i.price
-                            : i.price} */}
                         </div>
                       </button>
                     );
@@ -441,7 +436,7 @@ export function MenuPanel() {
         {/* RIGHT KEYPAD */}
         <div
           style={{
-            background: "#0f172a",
+            background: "var(--bg-card)",
             padding: 10,
             paddingTop: 20,
             borderRadius: 10,
@@ -474,10 +469,10 @@ export function MenuPanel() {
               style={{
                 ...inputStyle,
                 border: isInvalidSerial
-                  ? "1px solid #f52323"
+                  ? "1px solid var(--accent-danger)"
                   : inputStyle.border,
                 background: isInvalidSerial
-                  ? "#5a1515"
+                  ? "var(--accent-danger)"
                   : inputStyle.background,
               }}
             />
@@ -561,7 +556,7 @@ export function MenuPanel() {
               marginTop: 10,
               paddingTop: 25,
               paddingBottom: 25,
-              borderTop: "1px solid #1f2937",
+              borderTop: "1px solid var(--border-dark)",
               display: "grid",
               gridTemplateColumns: "repeat(2, 1fr)",
               gap: 6,
@@ -586,17 +581,17 @@ export function MenuPanel() {
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 6,
-                  color: "#94a3b8"
+                  color: "var(--text-secondary)"
                 }}
               >
                 <span
                   style={{
-                    background: "#020617",
-                    border: "1px solid #334155",
+                    background: "var(--bg-card)",
+                    border: "1px solid var(--border-dark)",
                     borderRadius: 4,
                     padding: "1px 6px",
                     fontWeight: 600,
-                    color: "#e2e8f0",
+                    color: "var(--text-primary)",
                     fontSize: 11
                   }}
                 >
@@ -622,30 +617,30 @@ const inputStyle: React.CSSProperties = {
   padding: "8px 10px",
   fontSize: 16,
   borderRadius: 6,
-  border: "1px solid #334155",
-  background: "#020617",
-  color: "#e5e7eb",
+  border: "1px solid var(--border-dark)",
+  background: "var(--bg-card)",
+  color: "var(--input-text)",
 };
 
 const keypadBtn: React.CSSProperties = {
   padding: "14px 0",
   fontSize: 18,
   borderRadius: 8,
-  border: "1px solid #334155",
-  background: "#020617",
-  color: "#e5e7eb",
+  border: "1px solid var(--border-dark)",
+  background: "var(--bg-card)",
+  color: "var(--text-primary)",
 };
 
 const keypadBtnDanger: React.CSSProperties = {
   ...keypadBtn,
-  background: "#450a0a",
-  border: "1px solid #7f1d1d",
-  color: "#fecaca",
+  background: "var(--accent-danger)",
+  border: "1px solid var(--accent-danger)",
+  color: "#fff",
 };
 
 const keypadBtnEnter: React.CSSProperties = {
   ...keypadBtn,
-  background: "#166534",
-  border: "1px solid #14532d",
-  color: "#dcfce7",
+  background: "var(--accent-success)",
+  border: "1px solid var(--accent-success)",
+  color: "#fff",
 };

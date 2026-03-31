@@ -43,9 +43,9 @@ export default function SessionManagementPage() {
       {autoSessionEnabled && (
         <div
           style={{
-            background: "#1f2933",
-            border: "1px solid #f59e0b",
-            color: "#fbbf24",
+            background: "var(--bg-tertiary)",
+            border: "1px solid var(--accent-warning)",
+            color: "var(--accent-warning)",
             padding: "12px 16px",
             borderRadius: 12,
             marginBottom: 16,
@@ -63,6 +63,11 @@ export default function SessionManagementPage() {
           value={newName}
           disabled={autoSessionEnabled}
           onChange={(e) => setNewName(e.target.value)}
+          style={{
+            background: "var(--input-bg)",
+            border: "1px solid var(--input-border)",
+            color: "var(--input-text)",
+          }}
         />
 
         <button
@@ -72,19 +77,27 @@ export default function SessionManagementPage() {
             create(newName.trim());
             setNewName("");
           }}
+          style={{
+            background: "var(--accent-primary)",
+            color: "#fff",
+            border: "none",
+            cursor: autoSessionEnabled ? "not-allowed" : "pointer",
+            opacity: autoSessionEnabled ? 0.5 : 1,
+          }}
         >
           Add Session
         </button>
 
         <button
           style={{
-            background: "#b91c1c",
+            background: "var(--accent-danger)",
             color: "#fff",
             borderRadius: 10,
             padding: "10px 16px",
             border: "none",
             fontWeight: 700,
-            width: "180px"
+            width: "180px",
+            cursor: "pointer",
           }}
           onClick={async () => {
             if (confirm("Deactivate ALL sessions?")) {
@@ -123,9 +136,14 @@ export default function SessionManagementPage() {
                 value={editName}
                 disabled={autoSessionEnabled}
                 onChange={(e) => setEditName(e.target.value)}
+                style={{
+                  background: "var(--input-bg)",
+                  border: "1px solid var(--input-border)",
+                  color: "var(--input-text)",
+                }}
               />
             ) : (
-              <span>{s.name}</span>
+              <span style={{ color: "var(--text-primary)" }}>{s.name}</span>
             )}
 
             {/* STATUS */}
@@ -147,9 +165,14 @@ export default function SessionManagementPage() {
                 type="time"
                 value={editStartTime}
                 onChange={(e) => setEditStartTime(e.target.value)}
+                style={{
+                  background: "var(--input-bg)",
+                  border: "1px solid var(--input-border)",
+                  color: "var(--input-text)",
+                }}
               />
             ) : (
-              <span>{s.startTime}</span>
+              <span style={{ color: "var(--text-primary)" }}>{s.startTime}</span>
             )}
 
             {/* END */}
@@ -158,9 +181,14 @@ export default function SessionManagementPage() {
                 type="time"
                 value={editEndTime}
                 onChange={(e) => setEditEndTime(e.target.value)}
+                style={{
+                  background: "var(--input-bg)",
+                  border: "1px solid var(--input-border)",
+                  color: "var(--input-text)",
+                }}
               />
             ) : (
-              <span>{s.endTime}</span>
+              <span style={{ color: "var(--text-primary)" }}>{s.endTime}</span>
             )}
 
             {/* ACTIONS */}

@@ -87,29 +87,29 @@ export default function MergeOrderDialog({
         style={{
           width: 460,
           maxHeight: "75vh",
-          background: "#111827",
+          background: "var(--bg-card)",
           borderRadius: 16,
-          border: "1px solid #374151",
+          border: "1px solid var(--border-dark)",
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.6)",
+          boxShadow: "var(--shadow-lg)",
         }}
       >
         <div
           style={{
             padding: "16px 20px",
-            borderBottom: "1px solid #374151",
+            borderBottom: "1px solid var(--border-dark)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
           }}
         >
           <div>
-            <div style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
+            <div style={{ color: "var(--text-primary)", fontWeight: 600, fontSize: 16 }}>
               Merge Order
             </div>
-            <div style={{ color: "#9ca3af", fontSize: 12 }}>
+            <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
               Select order to merge into current order
             </div>
           </div>
@@ -119,7 +119,7 @@ export default function MergeOrderDialog({
             style={{
               background: "transparent",
               border: "none",
-              color: "#9ca3af",
+              color: "var(--text-secondary)",
               fontSize: 20,
               cursor: "pointer",
             }}
@@ -131,7 +131,7 @@ export default function MergeOrderDialog({
         <div
           style={{
             padding: 16,
-            borderBottom: "1px solid #374151",
+            borderBottom: "1px solid var(--border-dark)",
           }}
         >
           <input
@@ -142,9 +142,9 @@ export default function MergeOrderDialog({
               width: "100%",
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #374151",
-              background: "#1f2937",
-              color: "#fff",
+              border: "1px solid var(--border-dark)",
+              background: "var(--bg-secondary)",
+              color: "var(--text-primary)",
               outline: "none",
             }}
           />
@@ -158,7 +158,7 @@ export default function MergeOrderDialog({
           }}
         >
           {candidates.length === 0 && (
-            <div style={{ color: "#9ca3af", textAlign: "center" }}>
+            <div style={{ color: "var(--text-secondary)", textAlign: "center" }}>
               No available orders
             </div>
           )}
@@ -190,26 +190,33 @@ export default function MergeOrderDialog({
                   width: "100%",
                   padding: "12px 16px",
                   borderRadius: 12,
-                  border: "1px solid #374151",
-                  background: "#1f2937",
-                  color: "#fff",
+                  border: "1px solid var(--border-dark)",
+                  background: "var(--bg-secondary)",
+                  color: "var(--text-primary)",
                   marginBottom: 10,
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
                   cursor: "pointer",
+                  transition: "background 0.2s ease",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "var(--bg-hover)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "var(--bg-secondary)";
                 }}
               >
                 <div style={{ textAlign: "left" }}>
-                  <div style={{ fontWeight: 600 }}>
+                  <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                     {label}
                   </div>
-                  <div style={{ fontSize: 12, color: "#9ca3af" }}>
+                  <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
                     #{o.id.slice(0, 6)}
                   </div>
                 </div>
 
-                <div style={{ color: "#22c55e", fontWeight: 500 }}>
+                <div style={{ color: "var(--accent-success)", fontWeight: 500 }}>
                   Merge →
                 </div>
               </button>
@@ -220,7 +227,7 @@ export default function MergeOrderDialog({
         <div
           style={{
             padding: 16,
-            borderTop: "1px solid #374151",
+            borderTop: "1px solid var(--border-dark)",
           }}
         >
           <button
@@ -229,10 +236,17 @@ export default function MergeOrderDialog({
               width: "100%",
               padding: "10px",
               borderRadius: 10,
-              background: "#1f2937",
-              border: "1px solid #374151",
-              color: "#fff",
+              background: "var(--bg-secondary)",
+              border: "1px solid var(--border-dark)",
+              color: "var(--text-primary)",
               cursor: "pointer",
+              transition: "background 0.2s ease",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "var(--bg-hover)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "var(--bg-secondary)";
             }}
           >
             Cancel

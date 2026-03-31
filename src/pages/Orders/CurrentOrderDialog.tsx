@@ -74,21 +74,22 @@ export function CurrentOrderDialog({ onClose }: Props) {
         style={{
           width: 440,
           maxHeight: "85vh",
-          background: "#0f172a",
+          background: "var(--bg-card)",
           borderRadius: 14,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          boxShadow: "0 20px 60px rgba(0,0,0,.6)",
+          boxShadow: "var(--shadow-lg)",
         }}
       >
         <div
           style={{
             padding: "14px 16px",
-            borderBottom: "1px solid #1f2937",
+            borderBottom: "1px solid var(--border-dark)",
             fontWeight: 700,
             fontSize: 18,
             letterSpacing: ".04em",
+            color: "var(--text-primary)",
           }}
         >
           Current Order
@@ -102,7 +103,7 @@ export function CurrentOrderDialog({ onClose }: Props) {
           }}
         >
           {groupedRows.length === 0 && (
-            <div style={{ opacity: 0.6, textAlign: "center", padding: 20 }}>
+            <div style={{ opacity: 0.6, textAlign: "center", padding: 20, color: "var(--text-secondary)" }}>
               No items added
             </div>
           )}
@@ -112,7 +113,7 @@ export function CurrentOrderDialog({ onClose }: Props) {
               key={r.key}
               style={{
                 padding: "10px 6px",
-                borderBottom: "1px solid #1f2937",
+                borderBottom: "1px solid var(--border-dark)",
               }}
             >
               <div
@@ -120,6 +121,7 @@ export function CurrentOrderDialog({ onClose }: Props) {
                   fontSize: 15,
                   fontWeight: 500,
                   marginBottom: 4,
+                  color: "var(--text-primary)",
                 }}
               >
                 {r.name}
@@ -131,12 +133,13 @@ export function CurrentOrderDialog({ onClose }: Props) {
                   justifyContent: "space-between",
                   fontSize: 13,
                   opacity: 0.8,
+                  color: "var(--text-secondary)",
                 }}
               >
                 <span>
                   ₹{r.price} × {r.qty}
                 </span>
-                <span style={{ fontWeight: 600 }}>
+                <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                   ₹{r.total.toFixed(2)}
                 </span>
               </div>
@@ -146,9 +149,9 @@ export function CurrentOrderDialog({ onClose }: Props) {
 
         <div
           style={{
-            borderTop: "1px solid #1f2937",
+            borderTop: "1px solid var(--border-dark)",
             padding: "14px 16px",
-            background: "#020617",
+            background: "var(--bg-secondary)",
           }}
         >
           <div
@@ -160,8 +163,8 @@ export function CurrentOrderDialog({ onClose }: Props) {
               marginBottom: 10,
             }}
           >
-            <span>Total</span>
-            <span style={{ color: "#4ade80" }}>
+            <span style={{ color: "var(--text-primary)" }}>Total</span>
+            <span style={{ color: "var(--accent-success)" }}>
               ₹{grandTotal.toFixed(2)}
             </span>
           </div>
@@ -172,9 +175,9 @@ export function CurrentOrderDialog({ onClose }: Props) {
               width: "100%",
               padding: "10px",
               borderRadius: 8,
-              background: "#1f2937",
-              border: "1px solid #374151",
-              color: "#fff",
+              background: "var(--bg-tertiary)",
+              border: "1px solid var(--border-dark)",
+              color: "var(--text-primary)",
               cursor: "pointer",
               fontWeight: 600,
             }}

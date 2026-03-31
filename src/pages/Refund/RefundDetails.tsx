@@ -69,12 +69,12 @@ export function RefundDetails({ order }: { order: any }) {
           padding: 14,
           borderRadius: 12,
           background:
-            "linear-gradient(180deg, #1f2933, #111827)",
-          border: "1px solid #2a2a2a",
+            "linear-gradient(180deg, var(--bg-tertiary), var(--bg-secondary))",
+          border: "1px solid var(--border-color)",
         }}
       >
         
-      <div style={{ fontWeight: 700 }}>
+      <div style={{ fontWeight: 700, color: "var(--text-primary)" }}>
         Refund – Order {order?.id ? `#${order.id.slice(0, 6)}` : "-"}
       </div>
 
@@ -83,6 +83,7 @@ export function RefundDetails({ order }: { order: any }) {
             fontSize: 12,
             opacity: 0.7,
             marginTop: 4,
+            color: "var(--text-secondary)",
           }}
         >
           {order.orderType}
@@ -120,8 +121,8 @@ export function RefundDetails({ order }: { order: any }) {
           padding: 14,
           paddingTop: 0,
           borderRadius: 12,
-          background: "#0f172a",
-          border: "1px solid #262626",
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-dark)",
         }}
       >
         <h4
@@ -129,7 +130,7 @@ export function RefundDetails({ order }: { order: any }) {
             marginBottom: 10,
             fontSize: 14,
             fontWeight: 700,
-            color: "#e5e7eb",
+            color: "var(--text-primary)",
           }}
         >
           Process Refund
@@ -156,9 +157,9 @@ export function RefundDetails({ order }: { order: any }) {
             style={{
               padding: "10px 12px",
               borderRadius: 8,
-              border: "1px solid #374151",
-              background: "#0f172a",
-              color: "#e5e7eb",
+              border: "1px solid var(--border-dark)",
+              background: "var(--bg-secondary)",
+              color: "var(--text-primary)",
               fontSize: 13,
               fontWeight: 600,
             }}
@@ -172,9 +173,9 @@ export function RefundDetails({ order }: { order: any }) {
             style={{
               padding: "10px 12px",
               borderRadius: 8,
-              border: "1px solid #374151",
-              background: "#0f172a",
-              color: "#e5e7eb",
+              border: "1px solid var(--border-dark)",
+              background: "var(--bg-secondary)",
+              color: "var(--text-primary)",
               fontSize: 13,
               fontWeight: 600,
               cursor: "pointer",
@@ -195,9 +196,9 @@ export function RefundDetails({ order }: { order: any }) {
             width: "100%",
             padding: "10px 12px",
             borderRadius: 8,
-            border: "1px solid #374151",
-            background: "#0f172a",
-            color: "#e5e7eb",
+            border: "1px solid var(--border-dark)",
+            background: "var(--bg-secondary)",
+            color: "var(--text-primary)",
             fontSize: 13,
             resize: "none",
             marginBottom: 10,
@@ -208,7 +209,12 @@ export function RefundDetails({ order }: { order: any }) {
         <button
           style={{
             marginTop: 8,
-            background: "#1f2933",
+            background: "var(--bg-tertiary)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border-dark)",
+            padding: "8px 16px",
+            borderRadius: 8,
+            cursor: "pointer",
           }}
           disabled={refundableAmount <= 0}
           onClick={() => {
@@ -224,9 +230,14 @@ export function RefundDetails({ order }: { order: any }) {
             marginTop: 10,
             marginLeft: 10,
             background: canRefund
-              ? "#c62828"
-              : "#555",
+              ? "var(--accent-danger)"
+              : "var(--bg-tertiary)",
             color: "#fff",
+            border: "none",
+            padding: "8px 16px",
+            borderRadius: 8,
+            cursor: canRefund ? "pointer" : "not-allowed",
+            opacity: canRefund ? 1 : 0.6,
           }}
           disabled={!canRefund}
           onClick={() => setConfirmOpen(true)}
@@ -241,14 +252,14 @@ export function RefundDetails({ order }: { order: any }) {
           padding: 14,
           paddingTop: 0,
           borderRadius: 12,
-          background: "#0b1220",
-          border: "1px solid #262626",
+          background: "var(--bg-secondary)",
+          border: "1px solid var(--border-dark)",
         }}
       >
-        <h4>Refund History</h4>
+        <h4 style={{ color: "var(--text-primary)" }}>Refund History</h4>
 
         {refunds.length === 0 && (
-          <div style={{ opacity: 0.6 }}>
+          <div style={{ opacity: 0.6, color: "var(--text-secondary)" }}>
             No refunds issued yet
           </div>
         )}
@@ -259,24 +270,24 @@ export function RefundDetails({ order }: { order: any }) {
             style={{
               display: "flex",
               justifyContent: "space-between",
-              borderBottom:
-                "1px solid #1f2933",
+              borderBottom: "1px solid var(--border-dark)",
               padding: "6px 0",
               fontSize: 12,
             }}
           >
-            <div>
+            <div style={{ color: "var(--text-primary)" }}>
               ₹{r.amount} · {r.mode}
               <div
                 style={{
                   fontSize: 11,
                   opacity: 0.6,
+                  color: "var(--text-secondary)",
                 }}
               >
                 {r.reason}
               </div>
             </div>
-            <div style={{ opacity: 0.6 }}>
+            <div style={{ opacity: 0.6, color: "var(--text-secondary)" }}>
               {new Date(
                 r.createdAt
               ).toLocaleString()}
@@ -300,16 +311,16 @@ export function RefundDetails({ order }: { order: any }) {
         >
           <div
             style={{
-              background: "#0f172a",
+              background: "var(--bg-card)",
               padding: 16,
               borderRadius: 12,
               width: 360,
-              border: "1px solid #333",
+              border: "1px solid var(--border-color)",
             }}
           >
-            <h4>Confirm Refund</h4>
+            <h4 style={{ color: "var(--text-primary)" }}>Confirm Refund</h4>
 
-            <p style={{ fontSize: 13 }}>
+            <p style={{ fontSize: 13, color: "var(--text-primary)" }}>
               Refund <b>₹{amount}</b> via{" "}
               <b>{mode}</b>?
             </p>
@@ -318,6 +329,7 @@ export function RefundDetails({ order }: { order: any }) {
               style={{
                 fontSize: 12,
                 opacity: 0.7,
+                color: "var(--text-secondary)",
               }}
             >
               Reason: {reason}
@@ -335,11 +347,26 @@ export function RefundDetails({ order }: { order: any }) {
                 onClick={() =>
                   setConfirmOpen(false)
                 }
+                style={{
+                  background: "var(--bg-secondary)",
+                  color: "var(--text-primary)",
+                  border: "1px solid var(--border-dark)",
+                  padding: "8px 16px",
+                  borderRadius: 8,
+                  cursor: "pointer",
+                }}
               >
                 Cancel
               </button>
               <button
-                style={{ background: "#c62828" }}
+                style={{ 
+                  background: "var(--accent-danger)", 
+                  color: "#fff",
+                  border: "none",
+                  padding: "8px 16px",
+                  borderRadius: 8,
+                  cursor: "pointer",
+                }}
                 onClick={submitRefund}
               >
                 Confirm Refund
@@ -368,15 +395,16 @@ function SummaryBox({
         padding: 10,
         borderRadius: 10,
         background: highlight
-          ? "#1b5e20"
-          : "#111827",
-        border: "1px solid #262626",
+          ? "var(--accent-success)"
+          : "var(--bg-card)",
+        border: "1px solid var(--border-dark)",
       }}
     >
       <div
         style={{
           fontSize: 11,
           opacity: 0.7,
+          color: highlight ? "#fff" : "var(--text-secondary)",
         }}
       >
         {label}
@@ -385,6 +413,7 @@ function SummaryBox({
         style={{
           fontSize: 16,
           fontWeight: 700,
+          color: highlight ? "#fff" : "var(--text-primary)",
         }}
       >
         ₹{value}

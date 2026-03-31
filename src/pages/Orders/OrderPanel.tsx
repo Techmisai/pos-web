@@ -93,14 +93,14 @@ export function OrderPanel() {
         minHeight: 0,
         borderLeft:
           order?.qoType === "PARCEL"
-            ? "4px solid #f97316"
+            ? "4px solid var(--accent-warning)"
             : order?.qoType === "REGULAR"
-            ? "4px solid #22c55e"
+            ? "4px solid var(--accent-success)"
             : order?.qoType === "DINE_IN"
-            ? "4px solid #3b82f6"
-            : "1px solid #1f2937",
+            ? "4px solid var(--accent-primary)"
+            : "1px solid var(--border-dark)",
 
-        background: "#020617",
+        background: "var(--bg-card)",
       }}
     >
       {bill && (
@@ -123,13 +123,13 @@ export function OrderPanel() {
             className="order-panel-header"
             style={{
               padding: "14px 16px",
-              borderBottom: "1px solid #1f2937",
-              background: "#020617",
+              borderBottom: "1px solid var(--border-dark)",
+              background: "var(--bg-card)",
             }}
           >
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h3 className="order-panel-title" style={{ margin: 0 }}>
+                <h3 className="order-panel-title" style={{ margin: 0, color: "var(--text-primary)" }}>
                   Current Order ({order?.id ? `#${order.id.slice(0, 6)}` : "-"})
                 </h3>
 
@@ -140,7 +140,7 @@ export function OrderPanel() {
                         style={{
                           padding: "2px 8px",
                           borderRadius: 6,
-                          background: "#1d4ed8",
+                          background: "var(--accent-primary)",
                           color: "#fff",
                           fontSize: 11,
                           fontWeight: 700
@@ -155,7 +155,7 @@ export function OrderPanel() {
                         style={{
                           padding: "2px 8px",
                           borderRadius: 6,
-                          background: "#f07a0c",
+                          background: "var(--accent-warning)",
                           color: "#fff",
                           fontSize: 11,
                           fontWeight: 700
@@ -185,19 +185,19 @@ export function OrderPanel() {
                     fontWeight: 700,
                     background:
                       order?.qoType === "PARCEL"
-                        ? "#7c2d12"
+                        ? "var(--accent-warning)"
                         : order?.qoType === "REGULAR"
-                        ? "#14532d"
+                        ? "var(--accent-success)"
                         : order?.qoType === "DINE_IN"
-                        ? "#1e3a8a"
-                        : "#1f2937",
+                        ? "var(--accent-primary)"
+                        : "var(--bg-tertiary)",
                     color: "#fff"
                   }}
                 >
                   {order.qoType ? order.qoType : order.orderType}
                 </span>
 
-                <span style={{ opacity: 0.75 }}>
+                <span style={{ opacity: 0.75, color: "var(--text-secondary)" }}>
                   Items: {groupedItems.length}
                 </span>
 
@@ -224,7 +224,7 @@ export function OrderPanel() {
             }}
           >
             {groupedItems.length === 0 && (
-              <div className="order-empty">
+              <div className="order-empty" style={{ color: "var(--text-secondary)" }}>
                 No items added yet
               </div>
             )}
@@ -240,11 +240,11 @@ export function OrderPanel() {
                   style={{
                     padding: "10px 12px",
                     borderRadius: 10,
-                    background: "#0f172a",
-                    border: "1px solid #1f2937",
+                    background: "var(--bg-secondary)",
+                    border: "1px solid var(--border-dark)",
                   }}
                 >
-                  <div className="order-item-name">
+                  <div className="order-item-name" style={{ color: "var(--text-primary)" }}>
                     #{menuItem?.serialNo ?? "00"} - {menuItem?.name ?? "Item"}
 
                     {i.priceSource === "PARCEL" && (
@@ -253,7 +253,7 @@ export function OrderPanel() {
                         padding: "1px 6px",
                         borderRadius: 6,
                         fontSize: 11,
-                        background: "#92400e",
+                        background: "var(--accent-warning)",
                         color: "#fff"
                       }}>
                         P
@@ -266,7 +266,7 @@ export function OrderPanel() {
                         padding: "1px 6px",
                         borderRadius: 6,
                         fontSize: 11,
-                        background: "#1d4ed8",
+                        background: "var(--accent-primary)",
                         color: "#fff"
                       }}>
                         ★
@@ -280,7 +280,7 @@ export function OrderPanel() {
                           padding: "1px 6px",
                           borderRadius: 6,
                           fontSize: 11,
-                          background: "#065f46",
+                          background: "var(--accent-success)",
                           color: "#fff"
                         }}
                       >
@@ -300,7 +300,7 @@ export function OrderPanel() {
                       ✕
                     </button>
 
-                    <div className="order-qty">
+                    <div className="order-qty" style={{ color: "var(--text-primary)" }}>
                       × {g.qty}
                     </div>
 
@@ -354,8 +354,8 @@ export function OrderPanel() {
                 borderRadius: 10,
                 border: "none",
                 background: sentToKitchen
-                  ? "linear-gradient(145deg,#064e3b,#065f46)"
-                  : "linear-gradient(145deg,#166534,#15803d)",
+                  ? "linear-gradient(145deg, var(--accent-success), #065f46)"
+                  : "linear-gradient(145deg, var(--accent-success), #15803d)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -382,7 +382,7 @@ export function OrderPanel() {
                 padding: "12px 12px",
                 borderRadius: 10,
                 border: "none",
-                background: "linear-gradient(145deg,#78350f,#92400e)",
+                background: "linear-gradient(145deg, var(--accent-warning), #92400e)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -413,7 +413,7 @@ export function OrderPanel() {
                 padding: "12px 12px",
                 borderRadius: 10,
                 border: "none",
-                background: "linear-gradient(145deg,#7f1d1d,#991b1b)",
+                background: "linear-gradient(145deg, var(--accent-danger), #991b1b)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",

@@ -46,10 +46,10 @@ function Toast({
 
   const bg =
     type === "success"
-      ? "#1f7a3f"
+      ? "var(--accent-success)"
       : type === "error"
-      ? "#8b1e1e"
-      : "#2c2c2c";
+      ? "var(--accent-danger)"
+      : "var(--bg-tertiary)";
 
   return (
     <div
@@ -59,8 +59,8 @@ function Toast({
         padding: "10px 14px",
         borderRadius: 6,
         background: bg,
-        color: "#fff",
-        boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
+        color: "var(--text-primary)",
+        boxShadow: "var(--shadow-md)",
         pointerEvents: "auto",
         fontSize: 14,
       }}

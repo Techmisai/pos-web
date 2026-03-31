@@ -8,18 +8,18 @@ import { CookingPot } from "lucide-react";
 import { notifyCaptainApi } from "@/api/kitchen.api";
 
 const TABLE_COLORS: Record<string, string> = {
-  FREE: "#2e7d32",
-  OCCUPIED: "#c62828",
-  BILLING: "#e99817",
-  MAINTENANCE: "#424242",
+  FREE: "var(--accent-success)",
+  OCCUPIED: "var(--accent-danger)",
+  BILLING: "var(--accent-warning)",
+  MAINTENANCE: "var(--text-tertiary)",
 };
 
 const ORDER_COLORS: Record<string, string> = {
   CREATED: "#546e7a",
-  BILLING: "#e99817",
-  READY: "#259af9",
-  COMPLETED: "#2e7d32",
-  CANCELLED: "#424242",
+  BILLING: "var(--accent-warning)",
+  READY: "var(--accent-primary)",
+  COMPLETED: "var(--accent-success)",
+  CANCELLED: "var(--text-tertiary)",
   MERGED: "#f4f800",
 };
 
@@ -118,11 +118,6 @@ export function TableGrid() {
       const billRes = await getBillByOrder(res.data.id);
       loadBill(billRes.data ?? null);
 
-      // const summary = summaries[res.data.id];
-      // if (summary && summary.isReady && !summary.isCapNotified) {
-      //   notifyCaptainApi(res.data.id).catch(() => {});
-      // }
-
       return;
     }
 
@@ -193,11 +188,11 @@ export function TableGrid() {
         }}
       >
         <div style={{ flex: 1 }}>
-          <h3 style={{ margin: 0 }}>Table Orders</h3>
+          <h3 style={{ margin: 0, color: "var(--text-primary)" }}>Table Orders</h3>
         </div>
 
         <div style={{ flex: 0.6 }}>
-          <h3 style={{ margin: 0, paddingLeft: 16, paddingBottom: 10 }}>Recent orders</h3>
+          <h3 style={{ margin: 0, paddingLeft: 16, paddingBottom: 10, color: "var(--text-primary)" }}>Recent orders</h3>
         </div>
       </div>
 
@@ -229,12 +224,12 @@ export function TableGrid() {
                         fontSize: 14,
                         marginBottom: 10,
                         paddingBottom: 8,
-                        borderBottom: "1px solid #333",
+                        borderBottom: "1px solid var(--border-color)",
                         opacity: 0.9,
-                        color: "#f8c007",
+                        color: "var(--accent-warning)",
                         position: "sticky",
                         top: 0,
-                        background: "#121212",
+                        background: "var(--bg-primary)",
                         zIndex: 2,
                       }}
                     >
@@ -304,7 +299,7 @@ export function TableGrid() {
                             {summary && summary.pendingItems > 0 && (
                               <CookingPot
                                 size={14}
-                                color="#ffa726"
+                                color="var(--accent-warning)"
                                 style={{
                                   position: "absolute",
                                   top: 6,
@@ -378,8 +373,11 @@ export function TableGrid() {
                 disabled={page === 0}
                 style={{
                   borderRadius: 8,
-                  border: "1px solid #fffb00",
-                  color: "#e5e7eb",
+                  border: "1px solid var(--accent-warning)",
+                  color: "var(--text-primary)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "6px 12px",
                 }}
                 onClick={() =>
                   setPage(p => Math.max(0, p - 1))
@@ -388,7 +386,7 @@ export function TableGrid() {
                 ⬅ Prev
               </button>
 
-              <span style={{ fontSize: 12, opacity: 0.7 }}>
+              <span style={{ fontSize: 12, opacity: 0.7, color: "var(--text-secondary)" }}>
                 Page {page + 1} / {totalPages}
               </span>
 
@@ -396,8 +394,11 @@ export function TableGrid() {
                 disabled={page >= totalPages - 1}
                 style={{
                   borderRadius: 8,
-                  border: "1px solid #fffb00",
-                  color: "#e5e7eb",
+                  border: "1px solid var(--accent-warning)",
+                  color: "var(--text-primary)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "6px 12px",
                 }}
                 onClick={() =>
                   setPage(p =>
@@ -423,7 +424,8 @@ export function TableGrid() {
               <p style={{ 
                 opacity: 0.6,
                 marginTop: 4,
-                marginBottom: 0
+                marginBottom: 0,
+                color: "var(--text-secondary)"
               }}>
                 No completed / cancelled orders
               </p>
@@ -436,10 +438,11 @@ export function TableGrid() {
                 style={{
                   textAlign: "left",
                   padding: 10,
-                  border: "1px solid #444",
-                  background: "#1e1e1e",
-                  color: "#fff",
+                  border: "1px solid var(--border-color)",
+                  background: "var(--bg-secondary)",
+                  color: "var(--text-primary)",
                   cursor: "pointer",
+                  borderRadius: 8,
                 }}
               >
                 <strong>
@@ -462,7 +465,7 @@ export function TableGrid() {
                       width: 10,
                       height: 10,
                       backgroundColor:
-                        ORDER_COLORS[o.status] ?? "#999",
+                        ORDER_COLORS[o.status] ?? "var(--text-tertiary)",
                       display: "inline-block",
                       borderRadius: 2,
                     }}
@@ -485,8 +488,11 @@ export function TableGrid() {
                 disabled={recentPage === 0}
                 style={{
                   borderRadius: 8,
-                  border: "1px solid #fffb00",
-                  color: "#e5e7eb",
+                  border: "1px solid var(--accent-warning)",
+                  color: "var(--text-primary)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "6px 12px",
                 }}
                 onClick={() =>
                   setRecentPage(p => Math.max(0, p - 1))
@@ -495,7 +501,7 @@ export function TableGrid() {
                 ⬅ Prev
               </button>
 
-              <span style={{ fontSize: 12, opacity: 0.7 }}>
+              <span style={{ fontSize: 12, opacity: 0.7, color: "var(--text-secondary)" }}>
                 Page {recentPage + 1} / {recentTotalPages}
               </span>
 
@@ -505,8 +511,11 @@ export function TableGrid() {
                 }
                 style={{
                   borderRadius: 8,
-                  border: "1px solid #fffb00",
-                  color: "#e5e7eb",
+                  border: "1px solid var(--accent-warning)",
+                  color: "var(--text-primary)",
+                  background: "transparent",
+                  cursor: "pointer",
+                  padding: "6px 12px",
                 }}
                 onClick={() =>
                   setRecentPage(p =>

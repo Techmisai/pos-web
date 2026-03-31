@@ -61,8 +61,8 @@ export function OrderTypeSelector({
         gap: 4,
         padding: 4,
         borderRadius: 10,
-        background: "#1a1a1a",
-        border: "1px solid #333",
+        background: "var(--bg-secondary)",
+        border: "1px solid var(--border-color)",
         width: "fit-content",
       }}
     >
@@ -80,8 +80,8 @@ export function OrderTypeSelector({
               cursor: "pointer",
               fontSize: 13,
               fontWeight: 500,
-              background: active ? "#3b82f6" : "transparent",
-              color: active ? "#fff" : "#aaa",
+              background: active ? "var(--accent-primary)" : "transparent",
+              color: active ? "#fff" : "var(--text-secondary)",
               transition: "all 0.15s ease",
             }}
           >

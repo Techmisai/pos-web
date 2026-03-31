@@ -56,8 +56,8 @@ export default function RefundsPage() {
       {/* ================= LEFT : ORDER LIST ================= */}
       <div
         style={{
-          background: "#0f0f0f",
-          border: "1px solid #262626",
+          background: "var(--bg-primary)",
+          border: "1px solid var(--border-dark)",
           borderRadius: 12,
           padding: 12,
           paddingTop: 0,
@@ -66,19 +66,19 @@ export default function RefundsPage() {
           flexDirection: "column",
         }}
       >
-        <h3 style={{ marginBottom: 12 }}>
+        <h3 style={{ marginBottom: 12, color: "var(--text-primary)" }}>
           Refund Orders (Last {DAYS} days)
         </h3>
 
         <div style={{ flex: 1, overflowY: "auto", paddingRight: 6, scrollbarGutter: "stable" }}>
           {loading && (
-            <div style={{ opacity: 0.6 }}>
+            <div style={{ opacity: 0.6, color: "var(--text-secondary)" }}>
               Loading orders…
             </div>
           )}
 
           {!loading && orders.length === 0 && (
-            <div style={{ opacity: 0.6 }}>
+            <div style={{ opacity: 0.6, color: "var(--text-secondary)" }}>
               No orders found
             </div>
           )}
@@ -97,12 +97,23 @@ export default function RefundsPage() {
                 borderRadius: 10,
                 cursor: "pointer",
                 background: isSelected
-                  ? "linear-gradient(180deg, #2e7d32, #1b5e20)"
-                  : "#1a1a1a",
+                  ? "linear-gradient(180deg, var(--accent-success), #1b5e20)"
+                  : "var(--bg-secondary)",
                 border: isSelected
-                  ? "1px solid #4caf50"
-                  : "1px solid #2a2a2a",
-                color: "#fff",
+                  ? "1px solid var(--accent-success)"
+                  : "1px solid var(--border-color)",
+                color: "var(--text-primary)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                if (!isSelected) {
+                  e.currentTarget.style.background = "var(--bg-hover)";
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isSelected) {
+                  e.currentTarget.style.background = "var(--bg-secondary)";
+                }
               }}
             >
               {/* Order ID */}
@@ -110,6 +121,7 @@ export default function RefundsPage() {
                 style={{
                   fontSize: 13,
                   fontWeight: 700,
+                  color: "var(--text-primary)",
                 }}
               >
                 Order {o?.id ? `#${o.id.slice(0, 6)}` : "-"}
@@ -119,8 +131,10 @@ export default function RefundsPage() {
               <div
                 style={{
                   fontSize: 12,
+                  fontWeight: 700,
                   opacity: 0.7,
                   marginTop: 4,
+                  color: "var(--text-primary)",
                 }}
               >
                 {o.orderType}
@@ -130,9 +144,11 @@ export default function RefundsPage() {
               {/* Status */}
               <div
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
+                  fontWeight: 700,
                   marginTop: 6,
                   opacity: 0.85,
+                  color: "var(--text-primary)",
                 }}
               >
                 {o.status}
@@ -144,6 +160,8 @@ export default function RefundsPage() {
                   fontSize: 11,
                   marginTop: 6,
                   opacity: 0.55,
+                  fontWeight: 500,
+                  color: "var(--text-primary)",
                 }}
               >
                 {new Date(o.createdAt).toLocaleString("en-IN", {
@@ -172,6 +190,15 @@ export default function RefundsPage() {
             onClick={() =>
               setPage((p) => Math.max(1, p - 1))
             }
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid var(--accent-warning)",
+              background: "transparent",
+              color: "var(--text-primary)",
+              cursor: page === 1 ? "not-allowed" : "pointer",
+              opacity: page === 1 ? 0.5 : 1,
+            }}
           >
             ⬅ Prev
           </button>
@@ -180,6 +207,7 @@ export default function RefundsPage() {
             style={{
               fontSize: 12,
               opacity: 0.7,
+              color: "var(--text-secondary)",
             }}
           >
             Page {page} / {totalPages}
@@ -190,6 +218,15 @@ export default function RefundsPage() {
             onClick={() =>
               setPage((p) => p + 1)
             }
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid var(--accent-warning)",
+              background: "transparent",
+              color: "var(--text-primary)",
+              cursor: page >= totalPages ? "not-allowed" : "pointer",
+              opacity: page >= totalPages ? 0.5 : 1,
+            }}
           >
             Next ➡
           </button>
@@ -199,8 +236,8 @@ export default function RefundsPage() {
       {/* ================= RIGHT : REFUND ================= */}
       <div
         style={{
-          background: "#0f0f0f",
-          border: "1px solid #262626",
+          background: "var(--bg-primary)",
+          border: "1px solid var(--border-dark)",
           borderRadius: 12,
           padding: 16,
           overflow: "auto",
@@ -217,6 +254,7 @@ export default function RefundsPage() {
               alignItems: "start",
               justifyContent: "center",
               paddingTop: 100,
+              color: "var(--text-secondary)",
             }}
           >
             Select an order to process refund

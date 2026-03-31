@@ -162,8 +162,8 @@ export default function OrderPage() {
               bottom: 0,
               zIndex: 1000,
               padding: 8,
-              background: "#121212",
-              borderTop: "1px solid #333",
+              background: "var(--bg-primary)",
+              borderTop: "1px solid var(--border-primary)",
               display: "flex",
               justifyContent: "center",
             }}

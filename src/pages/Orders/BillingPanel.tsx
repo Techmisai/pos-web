@@ -447,23 +447,23 @@ export function BillingPanel() {
             gap: 8,
             padding: "6px 12px",
             borderRadius: 4,
-            border: "1px solid #3f3f46",
-            background: "linear-gradient(180deg,#1f2937,#111827)",
+            border: "1px solid var(--border-dark)",
+            background: "linear-gradient(180deg, var(--bg-tertiary), var(--bg-secondary))",
             boxShadow: "0 0 0 1px rgba(255,255,255,0.04) inset",
             fontSize: 13,
             fontWeight: 700,
-            color: "#e5e7eb",
+            color: "var(--text-primary)",
             letterSpacing: 0.3,
             whiteSpace: "nowrap",
           }}
         >
-          <span style={{ color: "#9ca3af", fontWeight: 600 }}>
+          <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>
             Order
           </span>
 
           <span
             style={{
-              color: "#facc15",
+              color: "var(--accent-warning)",
               fontWeight: 800,
             }}
           >
@@ -474,12 +474,12 @@ export function BillingPanel() {
             style={{
               height: 14,
               width: 1,
-              background: "#374151",
+              background: "var(--border-dark)",
               display: "inline-block",
             }}
           />
 
-          <span style={{ color: "#93c5fd", fontWeight: 700 }}>
+          <span style={{ color: "var(--accent-primary)", fontWeight: 700 }}>
             {order.qoType || order.orderType}
           </span>
         </span>
@@ -506,9 +506,9 @@ export function BillingPanel() {
               padding: "12px 12px",
               borderRadius: 8,
               width: "100%",
-              border: "1px solid #fffb00",
+              border: "1px solid var(--accent-warning)",
               background: "transparent",
-              color: "#e5e7eb",
+              color: "var(--text-primary)",
               cursor: "pointer",
             }}
           >
@@ -530,8 +530,8 @@ export function BillingPanel() {
                 padding: "12px 14px",
                 width: "100%",
                 borderRadius: 8,
-                border: "1px solid #7f1d1d",
-                background: "#dc2626",
+                border: "1px solid var(--accent-danger)",
+                background: "var(--accent-danger)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -551,11 +551,9 @@ export function BillingPanel() {
             overflowY: "auto",
             paddingRight: hasScroll ? 10 : 0,
             minHeight: 0,
-            // paddingRight: 10,
             paddingBottom: 70
           }}
         >
-        {/* <div ref={bodyScrollRef} className="billing-body-scroll"> */}
           {!bill && (
             <button
               className="billing-primary-btn"
@@ -576,7 +574,7 @@ export function BillingPanel() {
                 opacity: liveTotal === 0 ? 0.5 : 1,
                 cursor: liveTotal === 0 ? "not-allowed" : "pointer",
                 background:
-                  liveTotal === 0 ? "#374151" : undefined,
+                  liveTotal === 0 ? "var(--border-dark)" : undefined,
               }}
             >
               Generate Bill – ₹{liveTotal}
@@ -587,7 +585,7 @@ export function BillingPanel() {
             <div
               style={{
                 height: 1,
-                background: "#1f2937",
+                background: "var(--border-dark)",
                 marginBottom: "8px",
                 marginLeft: "6px",
                 marginRight: "6px",
@@ -645,32 +643,30 @@ export function BillingPanel() {
                             <div className="addon-price">+ ₹{a.amount}</div>
                           </div>
 
-                          {/* {qty > 0 && ( */}
-                            <div className="addon-chip-qty">
-                              <button
-                                disabled={isPending || qty === 0}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (qty === 0) return;
-                                  useBillingStore.getState().changeAddonQty(a.id, -1, a.amount);
-                                }}
-                              >
-                                -
-                              </button>
+                          <div className="addon-chip-qty">
+                            <button
+                              disabled={isPending || qty === 0}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (qty === 0) return;
+                                useBillingStore.getState().changeAddonQty(a.id, -1, a.amount);
+                              }}
+                            >
+                              -
+                            </button>
 
-                              <span>{qty}</span>
+                            <span>{qty}</span>
 
-                              <button
-                                disabled={isPending}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  useBillingStore.getState().changeAddonQty(a.id, 1, a.amount);
-                                }}
-                              >
-                                +
-                              </button>
-                            </div>
-                          {/* )} */}
+                            <button
+                              disabled={isPending}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                useBillingStore.getState().changeAddonQty(a.id, 1, a.amount);
+                              }}
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
@@ -683,7 +679,7 @@ export function BillingPanel() {
                   className="billing-divider"
                   style={{
                     height: 1,
-                    background: "#1f2937",
+                    background: "var(--border-dark)",
                     margin: "10px 6px 8px 6px",
                   }}
                 />
@@ -832,7 +828,7 @@ export function BillingPanel() {
                       <span
                         style={{
                           fontWeight: 800,
-                          background: "linear-gradient(180deg,#4ade80,#16a34a)",
+                          background: "linear-gradient(180deg, var(--accent-success), var(--accent-success))",
                           WebkitBackgroundClip: "text",
                           WebkitTextFillColor: "transparent",
                         }}

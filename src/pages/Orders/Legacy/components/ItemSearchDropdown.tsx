@@ -102,7 +102,7 @@ export default function ItemSearchDropdown({
             style={{
               fontSize: 12,
               fontWeight: 700,
-              color: "#22c55e",
+              color: "var(--accent-success)",
               marginTop: 2
             }}
           >

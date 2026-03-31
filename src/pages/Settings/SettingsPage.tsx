@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { getAllSettings, updateSetting } from "@/api/settings.api";
 import { QO_TYPE_OPTIONS } from "@/domain";
+import { getVersion } from "@/api/settings.api";
 
 /* ───────── DEFAULT SHAPE (MATCHES BACKEND) ───────── */
 const DEFAULT_SETTINGS = {
@@ -52,6 +53,7 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<SettingsMap>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+  const [version, setVersion] = useState("");
   
   const clampPercent = (n: any) => Math.min(100, Math.max(0, Number(n) || 0));
   const toNumberOrDefault = (v: any, def: number) => v === "" || v === null || v === undefined ? def : Number(v);
@@ -59,10 +61,18 @@ export default function SettingsPage() {
   /* ───────── LOAD SETTINGS ───────── */
   useEffect(() => {
     (async () => {
-      const res = await getAllSettings();
-      const merged: SettingsMap = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      const [settingsRes, versionRes] = await Promise.all([
+        getAllSettings(),
+        getVersion(),
+      ]);
 
-      for (const s of res.data) {
+      setVersion(versionRes);
+
+      const merged: SettingsMap = JSON.parse(
+        JSON.stringify(DEFAULT_SETTINGS)
+      );
+
+      for (const s of settingsRes.data) {
         switch (s.key) {
           case "gst":
             merged.gst = { ...merged.gst, ...s.value };
@@ -227,18 +237,37 @@ export default function SettingsPage() {
       <div className="settings-header">
         {posLocked && (
           <div style={{
-            background: "#fff3cd",
-            border: "1px solid #ffeeba",
+            background: "var(--bg-tertiary)",
+            border: "1px solid var(--accent-warning)",
             padding: "10px 14px",
             borderRadius: 6,
             marginBottom: 16,
-            color: "#856404",
+            color: "var(--accent-warning)",
             fontWeight: 600
           }}>
             POS is currently locked — Unlock from System settings to resume billing
           </div>
         )}
-        <h2 className="settings-title">Settings</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <h2 className="settings-title" style={{ margin: 0 }}>
+            Settings
+          </h2>
+
+          {version && (
+            <span
+              style={{
+                fontSize: 12,
+                opacity: 0.6,
+                background: "var(--bg-tertiary)",
+                padding: "2px 8px",
+                borderRadius: 6,
+                fontWeight: 500,
+              }}
+            >
+              v{version} - v1.0.0 (B - F)
+            </span>
+          )}
+        </div>
         <p className="settings-subtitle">
           Control POS behavior, billing & automation
         </p>

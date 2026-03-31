@@ -212,12 +212,12 @@ export default function OrderGrid() {
     <table className="legacy-table">
       <thead>
         <tr>
-          <th style={{ width: 140 }}>Code</th>
-          <th>Name</th>
-          <th style={{ width: 90 }}>Rate</th>
-          <th style={{ width: 120 }}>Qty</th>
-          <th style={{ width: 110 }}>Amount</th>
-          <th style={{ width: 50 }}></th>
+          <th style={{ width: 140, color: "var(--text-secondary)" }}>Code</th>
+          <th style={{ color: "var(--text-secondary)" }}>Name</th>
+          <th style={{ width: 90, color: "var(--text-secondary)" }}>Rate</th>
+          <th style={{ width: 120, color: "var(--text-secondary)" }}>Qty</th>
+          <th style={{ width: 110, color: "var(--text-secondary)" }}>Amount</th>
+          <th style={{ width: 50, color: "var(--text-secondary)" }}></th>
         </tr>
       </thead>
 
@@ -231,11 +231,11 @@ export default function OrderGrid() {
 
           return (
             <tr key={g.rows[0].id} className="order-row">
-              <td>
+              <td style={{ color: "var(--text-primary)" }}>
                 {menu?.serialNo ?? "0"}
               </td>
 
-              <td className="item-name">
+              <td className="item-name" style={{ color: "var(--text-primary)" }}>
                 {menu?.name ?? item.customName}
 
                 {item.priceSource === "PREMIUM" && (
@@ -244,7 +244,7 @@ export default function OrderGrid() {
                     padding: "1px 6px",
                     borderRadius: 6,
                     fontSize: 11,
-                    background: "#1d4ed8",
+                    background: "var(--accent-primary)",
                     color: "#fff",
                     fontWeight: 700
                   }}>
@@ -258,7 +258,7 @@ export default function OrderGrid() {
                     padding: "1px 6px",
                     borderRadius: 6,
                     fontSize: 11,
-                    background: "#f97316",
+                    background: "var(--accent-warning)",
                     color: "#fff",
                     fontWeight: 700
                   }}>
@@ -272,7 +272,7 @@ export default function OrderGrid() {
                     padding: "1px 6px",
                     borderRadius: 6,
                     fontSize: 11,
-                    background: "#92400e",
+                    background: "var(--accent-warning)",
                     color: "#fff",
                     fontWeight: 700
                   }}>
@@ -281,7 +281,7 @@ export default function OrderGrid() {
                 )}
               </td>
 
-              <td className="price">₹{item.price}</td>
+              <td className="price" style={{ color: "var(--accent-primary)" }}>₹{item.price}</td>
 
               <td>
                 <div className="qty-control">
@@ -292,23 +292,31 @@ export default function OrderGrid() {
                         -1
                       )
                     }
+                    style={{
+                      background: "var(--bg-tertiary)",
+                      color: "var(--text-primary)",
+                    }}
                   >
                     −
                   </button>
 
-                  <span>{g.qty}</span>
+                  <span style={{ color: "var(--text-primary)" }}>{g.qty}</span>
 
                   <button
                     onClick={() =>
                       updateItemQty(item.id, +1)
                     }
+                    style={{
+                      background: "var(--bg-tertiary)",
+                      color: "var(--text-primary)",
+                    }}
                   >
                     +
                   </button>
                 </div>
               </td>
 
-              <td className="amount">
+              <td className="amount" style={{ color: "var(--accent-success)" }}>
                 ₹{item.price * g.qty}
               </td>
 
@@ -413,7 +421,7 @@ export default function OrderGrid() {
                         : ""
                     }`}
                   >
-                    <b>{item.serialNo}</b> - {item.name} - ₹
+                    <b style={{ color: "inherit" }}>{item.serialNo}</b> - {item.name} - ₹
                     {getPrice(item)}
                   </div>
                 ))}
@@ -423,7 +431,7 @@ export default function OrderGrid() {
 
           <td className="item-name">
             {exactMatch ? (
-              exactMatch.name
+              <span style={{ color: "var(--text-primary)" }}>{exactMatch.name}</span>
             ) : isCustomItem ? (
               <input
                 ref={nameRef}
@@ -456,7 +464,7 @@ export default function OrderGrid() {
                 style={{ width: "100%" }}
               />
             ) : clean ? (
-              <span className="not-found">Not found</span>
+              <span className="not-found" style={{ color: "var(--accent-danger)" }}>Not found</span>
             ) : (
               ""
             )}
@@ -464,7 +472,7 @@ export default function OrderGrid() {
 
           <td className="price">
             {exactMatch ? (
-              `₹${getPrice(exactMatch)}`
+              <span style={{ color: "var(--accent-primary)" }}>₹{getPrice(exactMatch)}</span>
             ) : isCustomItem ? (
               <input
                 ref={priceRef}
@@ -501,7 +509,7 @@ export default function OrderGrid() {
                 style={{ width: "100%" }}
               />
             ) : (
-              `₹${getPrice(exactMatch)}`
+              <span style={{ color: "var(--accent-primary)" }}>₹{getPrice(exactMatch)}</span>
             )}
           </td>
 
@@ -548,7 +556,7 @@ export default function OrderGrid() {
             />
           </td>
 
-          <td className="amount">
+          <td className="amount" style={{ color: "var(--accent-success)" }}>
             ₹
             {isCustomItem
               ? customItemPriceValue * (Number(qty) || 0)

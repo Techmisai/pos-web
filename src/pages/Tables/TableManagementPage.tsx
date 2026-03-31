@@ -5,8 +5,11 @@ import {
   FiSave,
   FiX,
   FiTrash2,
+  FiXOctagon,
 } from "react-icons/fi";
 import CategoryManagementSection from "./CategoryManagementSection";
+import { GrVmMaintenance } from "react-icons/gr";
+import { Settings, Settings2, Workflow } from "lucide-react";
 
 export default function TableManagementPage() {
   const {
@@ -50,14 +53,10 @@ export default function TableManagementPage() {
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case "FREE":
-        return { border: "2px solid #22c55e" };
-      case "OCCUPIED":
-        return { border: "2px solid #f97316" };
-      case "BILLING":
-        return { border: "2px solid #3b82f6" };
-      case "MAINTENANCE":
-        return { border: "2px solid #6b7280" };
+      case "FREE": return { border: "2px solid var(--accent-success)" };
+      case "OCCUPIED": return { border: "2px solid var(--accent-danger)" };
+      case "BILLING": return { border: "2px solid var(--accent-primary)" };
+      case "MAINTENANCE": return { border: "2px solid var(--text-tertiary)" };
       default:
         return {};
     }
@@ -65,16 +64,11 @@ export default function TableManagementPage() {
 
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
-      case "FREE":
-        return "#22c55e";
-      case "OCCUPIED":
-        return "#f97316";
-      case "BILLING":
-        return "#3b82f6";
-      case "MAINTENANCE":
-        return "#6b7280";
-      default:
-        return "#6b7280";
+      case "FREE": return "var(--accent-success)";
+      case "OCCUPIED": return "var(--accent-danger)";
+      case "BILLING": return "var(--accent-primary)";
+      case "MAINTENANCE": return "var(--text-tertiary)";
+      default: return "var(--text-tertiary)";
     }
   };
 
@@ -361,7 +355,7 @@ export default function TableManagementPage() {
                               setStatus(table.id, "MAINTENANCE")
                             }
                           >
-                            MAINT
+                            <FiXOctagon />
                           </button>
                         )}
 

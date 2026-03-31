@@ -21,7 +21,7 @@ export function MergedOrderView() {
       {targetId && (
         <p>
           Merged Into:{" "}
-          <strong style={{ color: "#22c55e" }}
+          <strong style={{ color: "var(--accent-success)" }}
         //   onClick={() => {
         //     useOrderStore.getState().loadOrderWithBill(targetId);
         //   }}
@@ -31,7 +31,7 @@ export function MergedOrderView() {
         </p>
       )}
 
-      <p style={{ color: "#0284c7", fontWeight: 600 }}>
+      <p style={{ color: "var(--text-primary)", fontWeight: 600 }}>
         This order was merged into another order.
       </p>
 
@@ -50,9 +50,9 @@ export function MergedOrderView() {
           padding: "12px 12px",
           borderRadius: 8,
           width: "100%",
-          border: "1px solid #fffb00",
+          border: "1px solid var(--accent-warning)",
           background: "transparent",
-          color: "#e5e7eb",
+          color: "var(--text-primary)",
           cursor: "pointer",
         }}
       >

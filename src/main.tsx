@@ -5,6 +5,7 @@ import "./index.css";
 import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "./routes/AppRoutes";
 import { useAuthStore } from "./store";
+import { ThemeProvider } from "./context/ThemeContext";
 
 const root = createRoot(
   document.getElementById("root") as HTMLElement
@@ -17,8 +18,10 @@ if (stored) {
 
 root.render(
   <StrictMode>
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </ThemeProvider>
   </StrictMode>
 );

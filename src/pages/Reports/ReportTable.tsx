@@ -59,9 +59,9 @@ export default function ReportTable({
   const statusColorLookup = useMemo(() => STATUS_COLORS, []);
   const [assigneeDialog, setAssigneeDialog] = useState<string | null>(null);
 
-  if (loading) return <div className="table-state">Loading…</div>;
+  if (loading) return <div className="table-state" style={{ color: "var(--text-secondary)" }}>Loading…</div>;
   if (!data.length)
-    return <div className="table-state">No records found</div>;
+    return <div className="table-state" style={{ color: "var(--text-secondary)" }}>No records found</div>;
 
   const handleIdClick = (columnKey: string, raw: string) => {
     if (
@@ -81,7 +81,7 @@ export default function ReportTable({
   return (
     <>
       <div className="report-table">
-        <div className="report-table-header">
+        <div className="report-table-header" style={{ color: "var(--text-secondary)" }}>
           {columns.map((c, i) => (
             <span key={i}>
               {c.label === "Employees" ? "Assignees" : c.label}
@@ -104,6 +104,7 @@ export default function ReportTable({
                       style={{
                         cursor: "pointer",
                         fontSize: "18px",
+                        color: "var(--text-primary)",
                       }}
                       onClick={() => setAssigneeDialog(raw)}
                     >
@@ -164,6 +165,9 @@ export default function ReportTable({
                         fontWeight: 600,
                         textTransform: "uppercase",
                       }),
+                      ...(!statusColor && {
+                        color: "var(--text-primary)",
+                      }),
                     }}
                   >
                     {value}
@@ -194,12 +198,12 @@ export default function ReportTable({
             style={{
               width: 420,
               borderRadius: 18,
-              background: "#111827",
-              color: "#f9fafb",
+              background: "var(--bg-card)",
+              color: "var(--text-primary)",
               padding: 24,
-              boxShadow: "0 25px 60px rgba(0,0,0,0.45)",
+              boxShadow: "var(--shadow-lg)",
               position: "relative",
-              border: "1px solid rgba(255,255,255,0.08)",
+              border: "1px solid var(--border-dark)",
             }}
           >
             <button
@@ -211,7 +215,7 @@ export default function ReportTable({
                 background: "transparent",
                 border: "none",
                 fontSize: 20,
-                color: "#9ca3af",
+                color: "var(--text-secondary)",
                 cursor: "pointer",
               }}
             >
@@ -223,8 +227,9 @@ export default function ReportTable({
                 fontSize: 18,
                 fontWeight: 600,
                 marginBottom: 14,
-                borderBottom: "1px solid rgba(255,255,255,0.08)",
+                borderBottom: "1px solid var(--border-dark)",
                 paddingBottom: 10,
+                color: "var(--text-primary)",
               }}
             >
               Assigned Employees
@@ -241,12 +246,13 @@ export default function ReportTable({
                 <span
                   key={i}
                   style={{
-                    background: "#1f2937",
+                    background: "var(--bg-secondary)",
                     padding: "7px 12px",
                     borderRadius: 10,
                     fontSize: 13,
                     fontWeight: 500,
-                    border: "1px solid rgba(255,255,255,0.06)",
+                    border: "1px solid var(--border-dark)",
+                    color: "var(--text-primary)",
                   }}
                 >
                   {emp.trim()}

@@ -29,8 +29,9 @@ export function Sidebar() {
           padding: "14px 16px",
           fontWeight: 700,
           fontSize: 16,
-          borderBottom: "1px solid #2a2a2a",
+          borderBottom: "1px solid var(--border-color)",
           letterSpacing: 0.5,
+          color: "var(--text-primary)",
         }}
       >
         POS SYSTEM
@@ -132,7 +133,7 @@ function SidebarBtn({
         background: active ? "#2e7d32" : "transparent",
         border: "none",
         borderRadius: 6,
-        color: active ? "#fff" : "#cfcfcf",
+        color: active ? "#fff" : "var(--sidebar-text)",
         cursor: "pointer",
         fontSize: 14,
         fontWeight: active ? 600 : 500,
@@ -140,7 +141,7 @@ function SidebarBtn({
         transition: "background 0.15s ease",
       }}
       onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = "#222";
+        if (!active) e.currentTarget.style.background = "var(--sidebar-hover)";
       }}
       onMouseLeave={(e) => {
         if (!active) e.currentTarget.style.background = "transparent";

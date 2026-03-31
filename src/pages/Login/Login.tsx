@@ -48,8 +48,7 @@ export default function LoginPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background:
-          "radial-gradient(circle at top, #1a1a1a, #0b0b0b)",
+        background: `radial-gradient(circle at top, var(--bg-tertiary), var(--bg-primary))`,
         position: "relative",
       }}
     >
@@ -59,9 +58,9 @@ export default function LoginPage() {
         style={{
           width: 380,
           padding: 28,
-          background: "#161616",
+          background: "var(--bg-secondary)",
           borderRadius: 12,
-          boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
+          boxShadow: "var(--shadow-lg)",
           display: "flex",
           flexDirection: "column",
           gap: 18,
@@ -74,6 +73,7 @@ export default function LoginPage() {
               fontSize: 22,
               fontWeight: 700,
               letterSpacing: 0.5,
+              color: "var(--text-primary)",
             }}
           >
             POS Login
@@ -83,6 +83,7 @@ export default function LoginPage() {
               marginTop: 6,
               fontSize: 13,
               opacity: 0.6,
+              color: "var(--text-secondary)",
             }}
           >
             Sign in to continue
@@ -109,11 +110,12 @@ export default function LoginPage() {
         {error && (
           <div
             style={{
-              background: "#3f1d1d",
-              color: "#fecaca",
+              background: "var(--accent-danger)",
+              color: "var(--text-primary)",
               padding: "8px 10px",
               borderRadius: 6,
               fontSize: 13,
+              opacity: 0.9,
             }}
           >
             {error}
@@ -127,7 +129,7 @@ export default function LoginPage() {
             marginTop: 4,
             height: 44,
             borderRadius: 10,
-            background: loading ? "#1f2937" : "#2563eb",
+            background: loading ? "var(--bg-tertiary)" : "var(--accent-primary)",
             color: "#fff",
             fontWeight: 600,
             fontSize: 14,
@@ -137,6 +139,13 @@ export default function LoginPage() {
             alignItems: "center",
             justifyContent: "center",
             gap: 8,
+            transition: "all 0.2s ease",
+          }}
+          onMouseEnter={(e) => {
+            if (!loading) e.currentTarget.style.background = "var(--accent-hover)";
+          }}
+          onMouseLeave={(e) => {
+            if (!loading) e.currentTarget.style.background = "var(--accent-primary)";
           }}
         >
           <LogIn size={16} />
@@ -168,10 +177,11 @@ function InputField({
         display: "flex",
         alignItems: "center",
         gap: 10,
-        background: "#0f0f0f",
-        border: "1px solid #2a2a2a",
+        background: "var(--input-bg)",
+        border: "1px solid var(--input-border)",
         borderRadius: 10,
         padding: "10px 12px",
+        transition: "border-color 0.2s ease",
       }}
     >
       <span
@@ -182,6 +192,7 @@ function InputField({
           alignItems: "center",
           justifyContent: "center",
           opacity: 0.7,
+          color: "var(--text-secondary)",
         }}
       >
         {icon}
@@ -200,7 +211,7 @@ function InputField({
           background: "transparent",
           border: "none",
           outline: "none",
-          color: "#e5e7eb",
+          color: "var(--input-text)",
           fontSize: 14,
         }}
       />

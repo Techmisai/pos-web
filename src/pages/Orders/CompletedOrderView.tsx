@@ -33,7 +33,6 @@ export function CompletedOrderView({
       style={{
         display: "flex",
         justifyContent: "center",
-        // padding: 16,
       }}
     >
       <div
@@ -41,7 +40,7 @@ export function CompletedOrderView({
         style={{
           width: "100%",
           maxWidth: "100%",
-          background: "#0f0f0f",
+          background: "var(--bg-primary)",
           padding: 18,
           display: "flex",
           flexDirection: "column",
@@ -63,9 +62,9 @@ export function CompletedOrderView({
             gap: 8,
             padding: "10px 14px",
             background: "transparent",
-            border: "1px solid #fffb00",
+            border: "1px solid var(--accent-warning)",
             borderRadius: 8,
-            color: "#e5e7eb",
+            color: "var(--text-primary)",
             cursor: "pointer",
             fontSize: 14,
             width: "fit-content",
@@ -79,26 +78,26 @@ export function CompletedOrderView({
         <div
           className="card header-card"
           style={{
-            background: "#111827",
+            background: "var(--bg-card)",
             borderRadius: 12,
             padding: 16,
             display: "flex",
             gap: 14,
           }}
         >
-          <Receipt size={24} />
+          <Receipt size={24} color="var(--text-primary)" />
           <div>
-            <h3 style={{ margin: 0, fontSize: 17 }}>
+            <h3 style={{ margin: 0, fontSize: 17, color: "var(--text-primary)" }}>
               Completed Order
             </h3>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div className="muted" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               ID:{" "}
               <a
                 href={`http://localhost:3000/order/${order.id}/receipt`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  color: "#60a5fa",
+                  color: "var(--accent-primary)",
                   textDecoration: "underline",
                   cursor: "pointer",
                 }}
@@ -106,7 +105,7 @@ export function CompletedOrderView({
                 {order.id}
               </a>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div className="muted" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               {order.orderType} ·{" "}
               {new Date(order.createdAt).toLocaleString()}
             </div>
@@ -117,7 +116,7 @@ export function CompletedOrderView({
         <div
           className="card items-card"
           style={{
-            background: "#020617",
+            background: "var(--bg-secondary)",
             borderRadius: 12,
             padding: 14,
             maxHeight: 300,
@@ -132,24 +131,24 @@ export function CompletedOrderView({
                 display: "flex",
                 justifyContent: "space-between",
                 padding: "10px 0",
-                borderBottom: "1px dashed #1f2937",
+                borderBottom: "1px dashed var(--border-dark)",
               }}
             >
               <div>
                 <div
                   className="item-name"
-                  style={{ fontWeight: 600, fontSize: 14 }}
+                  style={{ fontWeight: 600, fontSize: 14, color: "var(--text-primary)" }}
                 >
                   {getMenuNameById(i.menuItemId)}
                 </div>
                 <div
                   className="muted"
-                  style={{ fontSize: 12 }}
+                  style={{ fontSize: 12, color: "var(--text-secondary)" }}
                 >
                   ₹{i.price} × {i.qty}
                 </div>
               </div>
-              <strong>₹{i.price * i.qty}</strong>
+              <strong style={{ color: "var(--text-primary)" }}>₹{i.price * i.qty}</strong>
             </div>
           ))}
         </div>
@@ -158,7 +157,7 @@ export function CompletedOrderView({
         <div
           className="bill-card"
           style={{
-            background: "#111827",
+            background: "var(--bg-card)",
             borderRadius: 12,
             padding: 16,
           }}
@@ -176,7 +175,7 @@ export function CompletedOrderView({
             className="bill-divider"
             style={{
               height: 1,
-              background: "#1f2937",
+              background: "var(--border-dark)",
               margin: "12px 0",
             }}
           />
@@ -212,7 +211,7 @@ function BillRow({
         justifyContent: "space-between",
         fontSize: total ? 17 : 14,
         fontWeight: total ? 700 : 500,
-        color: total ? "#22c55e" : "#e5e7eb",
+        color: total ? "var(--accent-success)" : "var(--text-primary)",
         marginTop: total ? 6 : 0,
       }}
     >

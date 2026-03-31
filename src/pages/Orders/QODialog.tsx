@@ -57,16 +57,16 @@ export function QODialog({
       <div
         style={{
           width: 360,
-          background: "#1f1f1f",
+          background: "var(--bg-secondary)",
           padding: 24,
           borderRadius: 12,
-          boxShadow: "0 10px 30px rgba(0,0,0,0.6)",
+          boxShadow: "var(--shadow-lg)",
           display: "flex",
           flexDirection: "column",
           gap: 14,
         }}
       >
-        <h3 style={{ margin: 0 }}>
+        <h3 style={{ margin: 0, color: "var(--text-primary)" }}>
           Select Quick Order Type
         </h3>
 
@@ -88,7 +88,8 @@ export function QODialog({
           onClick={onClose}
           style={{
             ...buttonStyle,
-            background: "#333",
+            background: "var(--bg-tertiary)",
+            color: "var(--text-primary)",
           }}
         >
           Esc ❌ Cancel
@@ -102,7 +103,7 @@ const buttonStyle: React.CSSProperties = {
   padding: "12px 14px",
   borderRadius: 8,
   border: "none",
-  background: "#2563eb",
+  background: "var(--accent-primary)",
   color: "#fff",
   fontWeight: 600,
   cursor: "pointer",
