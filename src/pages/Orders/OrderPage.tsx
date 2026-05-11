@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { MenuPanel } from "./MenuPanel";
 import { OrderPanel } from "./OrderPanel";
 import { TableGrid } from "./TableGrid";
@@ -13,12 +13,13 @@ import LegacyOrderScreen from "./Legacy/LegacyOrderScreen";
 import { useTableStore } from "@/store/table.store";
 import { useOrderStore } from "@/store";
 import { useBillingStore } from "@/store/billing.store";
+import { useSettingsStore } from "@/store/settings.store";
 
 import { createOrder } from "@/api/orders.api";
+import { getPriceTypes } from "@/api/priceType.api"; // NEW
 
 import { useLocation } from "react-router-dom";
-import { OrderType } from "@/domain";
-import { useSettingsStore } from "@/store/settings.store";
+import { OrderType, PriceType } from "@/domain";
 
 export default function OrderPage() {
   const {
@@ -28,6 +29,8 @@ export default function OrderPage() {
     reset,
     loadOrder,
     activeOrders,
+    currentOrderMode,
+    setOrderMode,
   } = useOrderStore();
 
   const { selectedTable } = useTableStore();
@@ -35,27 +38,45 @@ export default function OrderPage() {
   const { classicUi, loadClassicUi } = useSettingsStore();
 
   const [viewingHistory, setViewingHistory] = useState(false);
+  const [priceTypes, setPriceTypes] = useState<PriceType[]>([]);
 
   const location = useLocation();
 
-  const [mode, setMode] = useState<OrderType>(
-    (location.state?.orderMode as OrderType) ?? "QO"
+  // ========== ORDER TYPE STATE ==========
+  const [orderType, setOrderType] = useState<OrderType>(
+    (location.state?.orderType as OrderType) ?? "QO"
   );
 
   const isCompleted = order?.status === "COMPLETED";
   const isCancelled = order?.status === "CANCELLED";
   const isMerged = order?.status === "MERGED";
 
+  // ========== LOAD SETTINGS ==========
   useEffect(() => {
     loadClassicUi();
   }, []);
 
+  // ========== LOAD PRICE TYPES ==========
   useEffect(() => {
-    if (location.state?.orderMode) {
+    const fetchPriceTypes = async () => {
+      try {
+        const res = await getPriceTypes();
+        setPriceTypes(res.data);
+      } catch (err) {
+        console.error("Failed to load price types", err);
+      }
+    };
+    fetchPriceTypes();
+  }, []);
+
+  // ========== CLEAR LOCATION STATE ==========
+  useEffect(() => {
+    if (location.state?.orderType) {
       window.history.replaceState({}, document.title, location.pathname);
     }
   }, [location.state, location.pathname]);
 
+  // ========== HANDLE DELIVERY ORDERS ==========
   useEffect(() => {
     if (
       order?.orderType === "DELIVERY" &&
@@ -63,10 +84,11 @@ export default function OrderPage() {
       order.status !== "CANCELLED"
     ) {
       reset();
-      setMode("DELIVERY");
+      setOrderType("DELIVERY");
     }
   }, [order, reset]);
 
+  // ========== AUTO-CREATE NEXT QO ORDER ==========
   useEffect(() => {
     if (!order) return;
     if (order.orderType !== "QO") return;
@@ -74,13 +96,13 @@ export default function OrderPage() {
     if (viewingHistory) return;
 
     const startNextOrder = async () => {
-      const qoType = order.qoType;
+      const currentMode = order.orderMode || "REGULAR";
 
       const emptyOrder = activeOrders.find(
         (o) =>
           o.orderType === "QO" &&
-          o.qoType === qoType &&
-          o.status === "CREATED"
+          o.status === "CREATED" &&
+          (o.orderMode === currentMode || o.qoType === order.qoType)
       );
 
       if (emptyOrder) {
@@ -88,12 +110,27 @@ export default function OrderPage() {
         return;
       }
 
-      const res = await createOrder("QO", undefined, qoType);
+      const res = await createOrder("QO", undefined, currentMode);
       loadOrder(res.data, []);
     };
 
     startNextOrder();
   }, [order?.status, viewingHistory, activeOrders, loadOrder]);
+
+  // ========== HANDLE ORDER TYPE CHANGE ==========
+  const handleOrderTypeChange = useCallback((type: OrderType) => {
+    setOrderType(type);
+    if (type === "QO") {
+      setOrderMode("REGULAR");
+    }
+  }, [setOrderMode]);
+
+  // ========== HANDLE ORDER MODE CHANGE ==========
+  const handleOrderModeChange = useCallback(async (mode: string) => {
+    if (order) {
+      await setOrderMode(mode);
+    }
+  }, [order, setOrderMode]);
 
   const UI = classicUi;
 
@@ -101,21 +138,23 @@ export default function OrderPage() {
     <>
       <div className="order-page-root">
         <div className="order-page-content">
+          {/* ========== NO ORDER - SHOW SELECTORS ========== */}
           {!order && (
             <>
-              {mode === "DINE_IN" && !selectedTable && (
+              {orderType === "DINE_IN" && !selectedTable && (
                 <TableGrid />
               )}
 
-              {mode !== "DINE_IN" && (
+              {orderType !== "DINE_IN" && (
                 <QOEntryPanel
-                  mode={mode}
+                  mode={orderType}
                   setViewingHistory={setViewingHistory}
                 />
               )}
             </>
           )}
 
+          {/* ========== ACTIVE ORDER ========== */}
           {order &&
             !isCompleted &&
             !isCancelled &&
@@ -146,15 +185,19 @@ export default function OrderPage() {
               </>
             ))}
 
+          {/* ========== COMPLETED ORDER ========== */}
           {order && isCompleted && (
             <CompletedOrderView setViewingHistory={setViewingHistory} />
           )}
 
+          {/* ========== CANCELLED ORDER ========== */}
           {order && isCancelled && <CancelledOrderView />}
 
+          {/* ========== MERGED ORDER ========== */}
           {order && isMerged && <MergedOrderView />}
         </div>
 
+        {/* ========== BOTTOM BAR - TYPE & MODE SELECTOR ========== */}
         {!order && (
           <div
             style={{
@@ -168,11 +211,18 @@ export default function OrderPage() {
               justifyContent: "center",
             }}
           >
-            <OrderTypeSelector value={mode} onChange={setMode} />
+            <OrderTypeSelector
+              value={orderType}
+              onChange={handleOrderTypeChange}
+              orderMode={currentOrderMode}
+              onOrderModeChange={handleOrderModeChange}
+              availableModes={priceTypes}
+            />
           </div>
         )}
       </div>
 
+      {/* ========== ORDER DIALOG ========== */}
       {showOrderDialog && (
         <CurrentOrderDialog onClose={closeOrderDialog} />
       )}
